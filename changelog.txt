@@ -1,3 +1,9 @@
+[v3.5.4]
+ru:
+- Починено срабатывание защитных предметов (Glimmer Cape, Ghost Scepter и др.): убран слишком жёсткий порог HP<=45% — теперь включённый Glimmer Cape стабильно прожимается в комбо (в бою <=850u / при угрозе / сразу после Phase Shift) и вне комбо при атаке/угрозе, а Ghost Scepter срабатывает при атаке врага вблизи или просадке HP
+en:
+- Fixed defensive items triggering (Glimmer Cape, Ghost Scepter, etc.): removed overly strict HP<=45% gate — enabled Glimmer Cape now reliably triggers in combo (<=850u / threat / instant post-Phase Shift) and outside combo under attack/threat, and Ghost Scepter triggers when attacked nearby or on low HP
+
 [v3.5.3]
 ru:
 - Увеличена дистанция срабатывания Ethereal Jaunt в комбо: теперь Пак даёт орбе отлететь чуть дальше от цели (~600u+ от врага и >=380u от Пака вместо 420u/240u), прежде чем прыгнуть на неё и подняться в Wind Waker / Eul

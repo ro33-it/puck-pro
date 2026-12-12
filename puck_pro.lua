@@ -1,4 +1,4 @@
--- Puck Pro v3.5.3 for Umbrella API v2.0
+-- Puck Pro v3.5.4 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.5.3",
+		pkp_upd_status_lbl = "v3.5.4",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -595,7 +595,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.5.3",
+		pkp_upd_status_lbl = "v3.5.4",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -879,7 +879,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.5.3",
+	VERSION = "v3.5.4",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -893,13 +893,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Увеличена дистанция срабатывания Ethereal Jaunt в комбо: теперь Пак даёт орбе отлететь чуть дальше от цели (~600u+ от врага и >=380u от Пака вместо 420u/240u), прежде чем прыгнуть на неё и подняться в Wind Waker / Eul",
+			"Починено срабатывание защитных предметов (Glimmer Cape, Ghost Scepter и др.): убран слишком жёсткий порог HP<=45% — теперь включённый Glimmer Cape стабильно прожимается в комбо (в бою <=850u / при угрозе / сразу после Phase Shift) и вне комбо при атаке/угрозе, а Ghost Scepter срабатывает при атаке врага вблизи или просадке HP",
 		},
 		en = {
-			"Increased Ethereal Jaunt flank distance in Combo: Puck now lets the curved Orb travel farther from the target (~600u+ from enemy and >=380u from Puck instead of 420u/240u) before Jaunting and casting Wind Waker / Eul",
+			"Fixed defensive items triggering (Glimmer Cape, Ghost Scepter, etc.): removed overly strict HP<=45% gate — enabled Glimmer Cape now reliably triggers in combo (<=850u / threat / instant post-Phase Shift) and outside combo under attack/threat, and Ghost Scepter triggers when attacked nearby or on low HP",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.4",
+			ru = {
+				"Починено срабатывание защитных предметов (Glimmer Cape, Ghost Scepter и др.): убран слишком жёсткий порог HP<=45% — теперь включённый Glimmer Cape стабильно прожимается в комбо (в бою <=850u / при угрозе / сразу после Phase Shift) и вне комбо при атаке/угрозе, а Ghost Scepter срабатывает при атаке врага вблизи или просадке HP",
+			},
+			en = {
+				"Fixed defensive items triggering (Glimmer Cape, Ghost Scepter, etc.): removed overly strict HP<=45% gate — enabled Glimmer Cape now reliably triggers in combo (<=850u / threat / instant post-Phase Shift) and outside combo under attack/threat, and Ghost Scepter triggers when attacked nearby or on low HP",
+			},
+		},
 		{
 			ver = "v3.5.3",
 			ru = {
@@ -4114,10 +4123,14 @@ function H.try_self_items(me, now, allow_in_phase, in_combo, post_phase_trigger)
 				elseif id == "glimmer" then
 					fire = (not NPC.HasModifier(me, "modifier_item_glimmer_cape_fade"))
 						and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE)
-						and nearby > 0 and (hp_pct <= bkb_hp_thr or ((not in_combo) and incoming_threat and hp_pct <= bkb_hp_thr + 15))
+						and nearby > 0
+						and ((in_combo and (closest_d <= 850 or nearby >= 2 or enemy_attacking_me or incoming_threat or hp_pct <= bkb_hp_thr + 25))
+							or ((not in_combo) and (hp_pct <= bkb_hp_thr or ((incoming_threat or enemy_attacking_me) and hp_pct <= bkb_hp_thr + 30))))
 				elseif id == "ghost" then
 					fire = (not NPC.HasModifier(me, "modifier_ghost_state"))
-						and nearby > 0 and (hp_pct <= bkb_hp_thr or ((not in_combo) and enemy_attacking_me and hp_pct <= bkb_hp_thr + 15))
+						and nearby > 0
+						and ((in_combo and (hp_pct <= bkb_hp_thr + 15 or (enemy_attacking_me and closest_d <= 650)))
+							or ((not in_combo) and (hp_pct <= bkb_hp_thr or (enemy_attacking_me and closest_d <= 650 and hp_pct <= bkb_hp_thr + 25))))
 				elseif id == "manta" then
 					fire = silenced_or_rooted
 						or (nearby > 0 and (hp_pct <= bkb_hp_thr or (in_combo and hp_pct <= bkb_hp_thr + 20)))
