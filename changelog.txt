@@ -1,3 +1,9 @@
+[v3.4.6]
+ru:
+- Исправлен мгновенный Ethereal Jaunt сразу после броска Illusory Orb в основном комбо (H.run_combo_pro и Phase Shift): добавлена обязательная проверка минимального времени полёта (>=0.55с) и дистанции орбы (>=280u), чтобы Пак никогда не прыгал на орбу на месте
+en:
+- Fixed instant Ethereal Jaunt right after casting Illusory Orb in main Combo (H.run_combo_pro and Phase Shift): added minimum Orb flight age (>=0.55s) and travel distance (>=280u) guards so Puck never Jaunts in place
+
 [v3.4.5]
 ru:
 - Оптимизация FPS в рендере и OnUpdate: убраны сотни вызовов World.GetGroundZ за кадр в 3D-кольцах, добавлено кэширование cos/sin-таблиц и Render.TextSize, отсечение внеэкранных колец до проекции, троттлинг расчёта лучшего Dream Coil (0.08с вне клавиши) и пропуск LinearProjectiles.GetAll() без активной орбы

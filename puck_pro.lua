@@ -1,4 +1,4 @@
--- Puck Pro v3.4.5 for Umbrella API v2.0
+-- Puck Pro v3.4.6 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo, Self Wind Waker Combo, Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.4.5",
+		pkp_upd_status_lbl = "v3.4.6",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -599,7 +599,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.4.5",
+		pkp_upd_status_lbl = "v3.4.6",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -887,7 +887,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.4.5",
+	VERSION = "v3.4.6",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -901,13 +901,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Оптимизация FPS в рендере и OnUpdate: убраны сотни вызовов World.GetGroundZ за кадр в 3D-кольцах, добавлено кэширование cos/sin-таблиц и Render.TextSize, отсечение внеэкранных колец до проекции, троттлинг расчёта лучшего Dream Coil (0.08с вне клавиши) и пропуск LinearProjectiles.GetAll() без активной орбы",
+			"Исправлен мгновенный Ethereal Jaunt сразу после броска Illusory Orb в основном комбо (H.run_combo_pro и Phase Shift): добавлена обязательная проверка минимального времени полёта (>=0.55с) и дистанции орбы (>=280u), чтобы Пак никогда не прыгал на орбу на месте",
 		},
 		en = {
-			"Major FPS optimization in OnDraw and OnUpdate: eliminated hundreds of per-frame World.GetGroundZ calls in 3D rings, added cached cos/sin LUTs and Render.TextSize cache, off-screen ring culling before projection, 0.08s idle throttling on Best Dream Coil search, and skipped LinearProjectiles.GetAll() when no Orb is active",
+			"Fixed instant Ethereal Jaunt right after casting Illusory Orb in main Combo (H.run_combo_pro and Phase Shift): added minimum Orb flight age (>=0.55s) and travel distance (>=280u) guards so Puck never Jaunts in place",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.4.6",
+			ru = {
+				"Исправлен мгновенный Ethereal Jaunt сразу после броска Illusory Orb в основном комбо (H.run_combo_pro и Phase Shift): добавлена обязательная проверка минимального времени полёта (>=0.55с) и дистанции орбы (>=280u), чтобы Пак никогда не прыгал на орбу на месте",
+			},
+			en = {
+				"Fixed instant Ethereal Jaunt right after casting Illusory Orb in main Combo (H.run_combo_pro and Phase Shift): added minimum Orb flight age (>=0.55s) and travel distance (>=280u) guards so Puck never Jaunts in place",
+			},
+		},
 		{
 			ver = "v3.4.5",
 			ru = {
@@ -6387,13 +6396,16 @@ function H.combo_handle_phase(me, target, now)
 			end
 		end
 
-		-- Priority A: 0-tick Ethereal Jaunt onto flying curved Orb (during Dream Coil, NEVER Jaunt far >660u away from enemy!)
+		-- Priority A: 0-tick Ethereal Jaunt onto flying curved Orb (NEVER insta-Jaunt in place; respects Dream Coil leash <=660u!)
 		if allow_reposition and (not want_self_ww or emergency) and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt and state.orb then
+			local orb_age = now - (state.orb.cast_time or now)
 			local orb_in_coil_leash = (not ctx.coil_active) or emergency or (not ctx.tp) or (ctx.orb_to_enemy <= 660)
 			local orb_safe = orb_in_coil_leash and ((not ctx.tp) or (ctx.orb_to_enemy >= (ctx.coil_active and 360 or 450)) or emergency)
-			local jaunt_now = (ctx.orb_rem <= 0.45 and orb_safe)
-				or (phase_rem <= 0.30 and orb_safe and ctx.orb_dist >= 220)
+			local jaunt_now = (orb_age >= 0.55 and ctx.orb_dist >= 260) and (
+				(ctx.orb_rem <= 0.45 and orb_safe)
+				or (phase_rem <= 0.30 and orb_safe)
 				or ((not ctx.scepter_coil_active) and (not emergency) and orb_safe and ctx.orb_to_enemy >= (ctx.coil_active and 460 or 620) and ctx.orb_to_enemy <= (ctx.coil_active and 660 or 1150) and now >= (state.combo_phase_started_at + 0.40))
+			)
 			if jaunt_now then
 				local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
 				if sent then
@@ -6823,9 +6835,10 @@ function H.run_combo_pro(ctx)
 		return
 	end
 
-	-- 2. ACTIVE CURVED ORB REPOSITION & CHASE JAUNT (respects Dream Coil leash — never Jaunts >660u away from coiled enemy!)
+	-- 2. ACTIVE CURVED ORB REPOSITION & CHASE JAUNT (NEVER insta-Jaunts right after Orb cast; respects Dream Coil leash <=660u!)
 	if state.orb and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt then
-		if use_auto_repop then
+		local orb_age = ctx.now - (state.orb.cast_time or ctx.now)
+		if use_auto_repop and orb_age >= 0.55 and ctx.orb_dist >= 280 then
 			local orb_in_leash = (not ctx.coil_active) or (ctx.orb_to_enemy <= 660)
 			local min_orb_d = ctx.coil_active and 360 or 450
 			local max_flank_d = ctx.coil_active and 660 or 1150
@@ -6846,7 +6859,7 @@ function H.run_combo_pro(ctx)
 			end
 		end
 		-- Aggressive Jaunt Chase (from Full Damage: catches fleeing targets when healthy!)
-		if ui.jaunt_chase:Get() and ctx.my_hp > (ctx.exit_hp + 10) and ctx.dist > 650
+		if ui.jaunt_chase:Get() and orb_age >= 0.45 and ctx.orb_dist >= 260 and ctx.my_hp > (ctx.exit_hp + 10) and ctx.dist > 650
 			and ctx.orb_to_enemy <= 310 and ctx.orb_to_enemy < (ctx.dist - 150) then
 			local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
 			if sent then
