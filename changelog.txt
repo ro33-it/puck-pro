@@ -1,3 +1,9 @@
+[v3.3.1]
+ru:
+- Исправлена логика «Связка Wind Waker / Eul»: больше НЕ кидает ветра на врага и НЕ жмёт их просто посреди прокаста — строго поднимает СЕБЯ в конце Phase Shift (с отлётом на фланг под Аганим Coil) или при реальном сближении врага вплотную (<=350u)
+en:
+- Fixed Wind Waker / Eul Bridge: no longer casts cyclone on enemies or triggers randomly mid-combo — strictly self-casts at the end of Phase Shift (gliding to a flank during Scepter Coil) or when an enemy closes into melee (<=350u)
+
 [v3.3.0]
 ru:
 - Объединены «Фулл урон» и «Фулл сейф» в единый идеальный про-прокаст на базе сейфовой логики каста: максимум урона (Ethereal перед скиллами, Scepter Coil, Refresher R2, Shard, Dagon, закрученный Curveball Орб) + неуловимый про-кайт и увороты

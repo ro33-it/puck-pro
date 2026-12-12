@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.3.0",
+		pkp_upd_status_lbl = "v3.3.1",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -590,7 +590,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.3.0",
+		pkp_upd_status_lbl = "v3.3.1",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -869,7 +869,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.3.0",
+	VERSION = "v3.3.1",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -883,17 +883,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Объединены «Фулл урон» и «Фулл сейф» в единый идеальный про-прокаст на базе сейфовой логики каста: максимум урона (Ethereal перед скиллами, Scepter Coil, Refresher R2, Shard, Dagon, закрученный Curveball Орб) + неуловимый про-кайт и увороты",
-			"Исправлена связка Wind Waker / Eul: убран баг таймера Phase Shift (2.95с обрезал окно 0.28с!), расширена дистанция срабатывания и исправлен полёт в Wind Waker (учитывает реальный модификатор modifier_eul_cyclone)",
-			"Убран лишний переключатель режимов комбо — все 8 настроек про-прокаста удобно вынесены в шестерёнку на «Клавише комбо»",
+			"Исправлена логика «Связка Wind Waker / Eul»: больше НЕ кидает ветра на врага и НЕ жмёт их просто посреди прокаста — строго поднимает СЕБЯ в конце Phase Shift (с отлётом на фланг под Аганим Coil) или при реальном сближении врага вплотную (<=350u)",
 		},
 		en = {
-			"Unified Full Damage and Full Safe into one Pro Combo built on the Full Safe cast/kite engine: full damage (Ethereal Before Spells, Scepter Coil, Refresher R2, Shard, Dagon, Curveball Orb) + untouchable pro kiting & dodging",
-			"Fixed Wind Waker / Eul Bridge: resolved Phase Shift timer bug (2.95s cap exited at 0.30s before the 0.28s Wind Waker window!), expanded trigger range, and fixed Wind Waker gliding on modifier_eul_cyclone",
-			"Removed redundant Combo Mode dropdown — all 8 Pro Combo settings now live cleanly in the gear on Combo Key",
+			"Fixed Wind Waker / Eul Bridge: no longer casts cyclone on enemies or triggers randomly mid-combo — strictly self-casts at the end of Phase Shift (gliding to a flank during Scepter Coil) or when an enemy closes into melee (<=350u)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.3.1",
+			ru = {
+				"Исправлена логика «Связка Wind Waker / Eul»: больше НЕ кидает ветра на врага и НЕ жмёт их просто посреди прокаста — строго поднимает СЕБЯ в конце Phase Shift (с отлётом на фланг под Аганим Coil) или при реальном сближении врага вплотную (<=350u)",
+			},
+			en = {
+				"Fixed Wind Waker / Eul Bridge: no longer casts cyclone on enemies or triggers randomly mid-combo — strictly self-casts at the end of Phase Shift (gliding to a flank during Scepter Coil) or when an enemy closes into melee (<=350u)",
+			},
+		},
 		{
 			ver = "v3.3.0",
 			ru = {
@@ -4217,7 +4222,12 @@ function H.pick_smart_item(me, target, dist, tr, now, pre_spell_only, allow_in_p
 										item_ok = false
 									end
 								elseif id == "eul" or id == "wind_waker" then
-									if (not (sit and sit.is_channeling)) and (tr.is_coiled or hard_rem > 0.25 or air_rem > 0.20) then
+									-- When "Wind Waker / Eul Bridge" is ON, reserve Wind Waker / Eul strictly for SELF (only allow interrupting enemy channels!)
+									if ui.elusive_use_windwaker and ui.elusive_use_windwaker:Get() then
+										if not (sit and sit.is_channeling) then
+											item_ok = false
+										end
+									elseif (not (sit and sit.is_channeling)) and (tr.is_coiled or hard_rem > 0.25 or air_rem > 0.20) then
 										item_ok = false
 									end
 								elseif id == "atos" or id == "gleipnir" then
@@ -5807,19 +5817,23 @@ function H.combo_handle_phase(me, target, now)
 			end
 		end
 
-		-- Priority D: Self Wind Waker / Eul Bridge at end of Phase Shift (triggers reliably at phase_rem <= 0.34!)
-		if use_ww and phase_rem <= 0.34
-			and (emergency or ctx.danger_close or ctx.closest_enemy_d <= 950 or ctx.scepter_coil_active)
-			and not (allow_reposition and ctx.ok_jaunt and state.orb)
-			and not (allow_reposition and ctx.ok_blink) then
-			local ok_c, cid = H.cast_self_cyclone(me, ctx.mp, now, false)
-			if ok_c then
-				state.combo_phase_mode = nil
-				state.combo_phase_stalled_round = false
-				state.safe_casts = 0
-				state.safe_used = {}
-				H.dbg("Combo: Phase Shift -> Self " .. tostring(cid) .. " Bridge!")
-				return true, false
+		-- Priority D: Self Wind Waker / Eul Bridge STRICTLY at end of Phase Shift (glides to flank while Scepter Coil fires!)
+		if use_ww and phase_rem <= 0.34 then
+			local has_ww_ready = H.can_cast_action(me, "wind_waker", true)
+			local scepter_ww_bridge = ctx.scepter_coil_active and has_ww_ready and not (allow_reposition and ctx.ok_jaunt and state.orb)
+			local normal_ww_bridge = (emergency or ctx.closest_enemy_d <= 700)
+				and not (allow_reposition and ctx.ok_jaunt and state.orb)
+				and not (allow_reposition and ctx.ok_blink)
+			if scepter_ww_bridge or normal_ww_bridge then
+				local ok_c, cid = H.cast_self_cyclone(me, ctx.mp, now, false)
+				if ok_c then
+					state.combo_phase_mode = nil
+					state.combo_phase_stalled_round = false
+					state.safe_casts = 0
+					state.safe_used = {}
+					H.dbg("Combo: Phase Shift -> Self " .. tostring(cid) .. " Bridge!")
+					return true, false
+				end
 			end
 		end
 
@@ -6244,8 +6258,10 @@ function H.run_combo_pro(ctx)
 		if use_auto_repop and ctx.ok_blink then
 			if H.combo_cast_reposition_blink(ctx, false, false) then return end
 		end
-		-- Wind Waker / Eul Self-Bridge when Phase Shift & Blink are unavailable (glides to flank while Scepter Coil fires!)
-		if use_ww and (not ctx.ok_phase or not use_phase_stall) and not (use_auto_repop and ctx.ok_jaunt and state.orb) then
+		-- Wind Waker / Eul Self-Bridge ONLY when enemy truly closes into melee (<= 350u) and Phase/Blink/Jaunt are unavailable!
+		if use_ww and ctx.closest_enemy_d <= 350 and (not ctx.ok_phase or not use_phase_stall)
+			and not (use_auto_repop and ctx.ok_jaunt and state.orb)
+			and not (use_auto_repop and ctx.ok_blink) then
 			local ok_c, cid = H.cast_self_cyclone(ctx.me, ctx.mp, ctx.now, false)
 			if ok_c then
 				H.dbg("Combo: Close-Range Self " .. tostring(cid) .. " Bridge!")
@@ -6382,17 +6398,6 @@ function H.run_combo_pro(ctx)
 				H.dbg("Combo: Refresher Round 2!")
 				return
 			end
-		end
-	end
-
-	-- 7K. Wind Waker / Eul Bridge after Phase Shift is on CD if enemy still threatens us!
-	if use_ww and (not ctx.ok_phase) and (ctx.danger_close or ctx.closest_enemy_d <= 560)
-		and not (use_auto_repop and ctx.ok_jaunt and state.orb)
-		and not (use_auto_repop and ctx.ok_blink) then
-		local ok_c, cid = H.cast_self_cyclone(ctx.me, ctx.mp, ctx.now, false)
-		if ok_c then
-			H.dbg("Combo: Post-Burst Self " .. tostring(cid) .. " Bridge!")
-			return
 		end
 	end
 
