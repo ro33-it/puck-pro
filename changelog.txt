@@ -1,12 +1,12 @@
 [v3.4.1]
 ru:
-- Полностью переработано «Комбо через Ветра (на себя)» с нуля (отдельный движок H.run_combo_windwaker): чёткая логика по фазам — сначала полный прокаст (Blink -> Ампы/Контроль -> Dream Coil -> Waning Rift -> Orb -> Dagon), затем гарантированная связка Phase Shift (без сбития!) -> Wind Waker (с отлётом на фланг) / Eul на себя -> мгновенный 2-й круг на приземлении
-- Починен Фонтан-Jaunt: убран преждевременный сброс в момент завершения TP, добавлен 0-turn бросок орбы + мгновенный TP + прямой чек готовности Ethereal Jaunt и консервативный тайминг — теперь стабильно жмёт Ethereal Jaunt после рефилла на фонтане
+- Полностью переработано «Комбо через Ветра (на себя)» с нуля (отдельный движок H.run_combo_windwaker): чёткая связка — полный прокаст (Blink -> Ампы/Контроль -> Dream Coil -> Waning Rift -> Orb -> Dagon) -> Phase Shift -> Ethereal Jaunt -> мгновенный Wind Waker (с отлётом на фланг) / Eul на себя -> 2-й круг на приземлении
+- Починен Фонтан-Jaunt: теперь кидает Illusory Orb строго в сторону фонтана (макс. широкая дуга Curveball до ~4.5–5с или полная прямая 3.55с), исправлен преждевременный переход в refill до старта TP (в т.ч. в Demo Hero), добавлен трекинг modifier_teleporting и гарантированный Ethereal Jaunt сразу после получения ауры фонтана и рефилла Bottle
 - Починен Ghost Scepter в эскейпе и добавлен Ethereal Blade на себя в «Предметы для эскейпа»
 - Разделены Silver Edge и Shadow Blade в эскейпе и добавлена защита инвиза (H.is_stealth_protected): после активации Silver Edge / Shadow Blade / Glimmer скрипт больше НЕ сбивает собственный инвиз скиллами, предметами или авто-Jaunt (пока враг не раскроет Dust / True Sight)
 en:
-- Rebuilt Wind Waker / Eul Self-Combo from scratch (dedicated H.run_combo_windwaker): clean 3-stage logic — full burst first (Blink -> Amps/CC -> Dream Coil -> Waning Rift -> Orb -> Dagon), then guaranteed Phase Shift (zero premature breaks!) -> Self Wind Waker (gliding on combat flank) / Eul -> frame-0 Round 2 on landing
-- Fixed Fountain-Jaunt not pressing Ethereal Jaunt after TP: fixed premature abort on TP completion, added zero-turn Orb launch + instant TP + direct Ethereal Jaunt activation check and accurate return timing
+- Rebuilt Wind Waker / Eul Self-Combo from scratch (dedicated H.run_combo_windwaker): clean sequence — full burst (Blink -> Amps/CC -> Dream Coil -> Waning Rift -> Orb -> Dagon) -> Phase Shift -> Ethereal Jaunt -> instant Self Wind Waker (gliding on combat flank) / Eul -> Round 2 on landing
+- Fixed Fountain-Jaunt: now throws Illusory Orb strictly toward your fountain (full-range Curveball arc up to ~4.5-5s or full 3.55s straight Orb), fixed premature refill trigger before TP starts (including Demo Hero), added modifier_teleporting tracking and guaranteed Ethereal Jaunt right after fountain aura & Bottle refill
 - Fixed Ghost Scepter in Escape and added self-cast Ethereal Blade to Escape Items
 - Split Silver Edge and Shadow Blade into separate Escape Items and added stealth protection (H.is_stealth_protected): after popping Silver Edge / Shadow Blade / Glimmer, Puck NEVER breaks its own invisibility with spells, items, or auto-Jaunt unless revealed by Dust / True Sight
 
