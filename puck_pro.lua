@@ -1,4 +1,4 @@
--- Puck Pro v3.4.7 for Umbrella API v2.0
+-- Puck Pro v3.4.8 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo, Self Wind Waker Combo, Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.4.7",
+		pkp_upd_status_lbl = "v3.4.8",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -599,7 +599,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.4.7",
+		pkp_upd_status_lbl = "v3.4.8",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -887,7 +887,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.4.7",
+	VERSION = "v3.4.8",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -901,13 +901,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Исправлен Ethereal Jaunt «под цель» в обычном комбо: «Авто-Jaunt для догона» больше НЕ прыгает в упор под врага на средней дистанции (650–1000u) — срабатывает только для добивания реально убегающей лоу-ХП цели дальше 1050u без лишних врагов рядом",
+			"Починена «Аганим Coil: связка Wind Waker / Eul» в комбо и в автоиспользовании: убрана блокировка ручной паузой (is_manual_paused) и привязкой к Auto Coil/Auto Dodge при активном Аганим Dream Coil, добавлена проверка item_ultimate_scepter и починен пропуск при выключенном Phase Shift в способностях комбо",
 		},
 		en = {
-			"Fixed Ethereal Jaunt teleporting directly under the target in normal Combo: Auto Jaunt to Chase no longer dives into melee at normal 650-1000u fight range — only triggers to finish a fleeing low-HP target beyond 1050u when safe",
+			"Fixed Scepter Coil: Wind Waker / Eul Bridge in both Combo and Auto Usage: removed manual-pause and Auto Coil/Auto Dodge gating while Scepter Dream Coil is live, added item_ultimate_scepter fallback check, and fixed skip when Phase Shift is unchecked in Combo Abilities",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.4.8",
+			ru = {
+				"Починена «Аганим Coil: связка Wind Waker / Eul» в комбо и в автоиспользовании: убрана блокировка ручной паузой (is_manual_paused) и привязкой к Auto Coil/Auto Dodge при активном Аганим Dream Coil, добавлена проверка item_ultimate_scepter и починен пропуск при выключенном Phase Shift в способностях комбо",
+			},
+			en = {
+				"Fixed Scepter Coil: Wind Waker / Eul Bridge in both Combo and Auto Usage: removed manual-pause and Auto Coil/Auto Dodge gating while Scepter Dream Coil is live, added item_ultimate_scepter fallback check, and fixed skip when Phase Shift is unchecked in Combo Abilities",
+			},
+		},
 		{
 			ver = "v3.4.7",
 			ru = {
@@ -6122,6 +6131,7 @@ function H.combo_build_ctx(me, target, now, break_phase)
 	local has_scepter = (NPC.HasScepter and NPC.HasScepter(me))
 		or NPC.HasModifier(me, "modifier_item_ultimate_scepter")
 		or NPC.HasModifier(me, "modifier_item_ultimate_scepter_consumed")
+		or (NPC.GetItem(me, "item_ultimate_scepter", true) ~= nil)
 	local has_shard = NPC.HasShard(me)
 	local coil_pierce = H.has_coil_bkb_pierce(me)
 	local my_hp = H.hp_pct(me)
@@ -7008,8 +7018,8 @@ function H.run_combo_pro(ctx)
 		end
 	end
 
-	-- 7H-2. Self Wind Waker / Eul (fires immediately after burst in Wind Waker Self-Combo OR during Scepter Dream Coil when Phase Shift is on CD or OFF!)
-	local want_direct_self_ww = (use_ww and ctx.scepter_coil_active and (not ctx.ok_phase or not use_phase_stall))
+	-- 7H-2. Self Wind Waker / Eul (fires immediately after burst during Scepter Dream Coil when Phase Shift is on CD, unchecked, or OFF!)
+	local want_direct_self_ww = (use_ww and ctx.scepter_coil_active and (not ctx.ok_phase or not ctx.use_phase or not use_phase_stall))
 		or (force_ww_after_burst and (not ctx.ok_phase or not ctx.use_phase))
 	if want_direct_self_ww and (not H.combo_dagon_waiting(ctx)) and not H.is_phased(ctx.me) then
 		local ok_c, cid = H.cast_self_cyclone(ctx.me, ctx.mp, ctx.now, false)
@@ -7528,6 +7538,7 @@ function H.is_scepter_coil_live(me, now)
 	local has_scepter = (NPC.HasScepter and NPC.HasScepter(me))
 		or NPC.HasModifier(me, "modifier_item_ultimate_scepter")
 		or NPC.HasModifier(me, "modifier_item_ultimate_scepter_consumed")
+		or (NPC.GetItem(me, "item_ultimate_scepter", true) ~= nil)
 	if not has_scepter then return false, nil end
 	local mp = Entity.GetAbsOrigin(me)
 	local best_pos, best_d = nil, math.huge
@@ -7596,16 +7607,11 @@ function H.run_auto_scepter_windwaker(me, now)
 		return false
 	end
 
-	-- 3. Right after Auto Dream Coil (or manual Scepter Coil when Auto Coil / Auto Dodge is active):
+	-- 3. Right after Auto Dream Coil or manual Scepter Dream Coil:
 	--    chain Phase Shift (if enabled & ready) -> Wind Waker / Eul so Puck stays invulnerable while Scepter Coil shoots!
-	local from_auto_coil = (state.auto_coil_cast_at or 0) > 0 and (now - state.auto_coil_cast_at) <= 5.6
-	local allow_manual_chain = (ui.auto_coil:Get() or ui.auto_dodge:Get()) and (not H.is_manual_paused(now))
-		and ((state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) >= 0.25 and (now - state.coil_cast_at) <= 5.4)
-	if not (from_auto_coil or allow_manual_chain) then return false end
+	local since_coil = (state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) or 99
+	if since_coil < 0.22 then return false end
 	if not H.can_issue_auto_order() then return false end
-
-	-- Don't cut off Auto Coil's queued Waning Rift on the very first 0.22s
-	if from_auto_coil and (now - state.auto_coil_cast_at) < 0.22 then return false end
 
 	local ww_ready = H.can_cast_action(me, "wind_waker", false) or H.can_cast_action(me, "eul", false)
 	if not ww_ready then return false end
