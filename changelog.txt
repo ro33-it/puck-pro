@@ -1,3 +1,11 @@
+[v3.4.3]
+ru:
+- Исправлено «Комбо через Ветра (на себя)»: убран мгновенный Ethereal Jaunt сразу после броска Illusory Orb (из-за триггера danger_close и раннего выхода 0.45с из Phase Shift) — теперь орба нормально долетает по дуге, после чего идёт чёткий Ethereal Jaunt -> Wind Waker / Eul на себя
+- Фонтан-Jaunt теперь остаётся на фонтане максимально долго до самого конца орбы (за 0.18с + ping до исчезновения), чтобы восстановить максимум HP/MP и Bottle (ранний возврат только при полных 99%+ HP/MP и полном Bottle)
+en:
+- Fixed Wind Waker / Eul Self-Combo: removed instant Ethereal Jaunt right after casting Illusory Orb (caused by danger_close and early 0.45s Phase Shift exit) — Orb now flies out cleanly before Ethereal Jaunt -> instant Self Wind Waker / Eul
+- Fountain-Jaunt now stays on fountain healing until the very end of the Orb (0.18s + ping before expiry) for maximum HP/MP & Bottle regen (early return only once already at 99%+ HP/MP and full Bottle)
+
 [v3.4.2]
 ru:
 - Улучшен Фонтан-Jaunt (TP + Рефилл Орбой): теперь кидает Illusory Orb в сторону фонтана и закручивает Curveball в полную 168° U-петлю (до ~4.6–5.2с полёта), чтобы стабильно успевать сделать 3с TP, получить ауру фонтана + Bottle и вернуться по Ethereal Jaunt

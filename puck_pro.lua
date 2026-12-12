@@ -1,4 +1,4 @@
--- Puck Pro v3.4.2 for Umbrella API v2.0
+-- Puck Pro v3.4.3 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo, Self Wind Waker Combo, Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.4.2",
+		pkp_upd_status_lbl = "v3.4.3",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -599,7 +599,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.4.2",
+		pkp_upd_status_lbl = "v3.4.3",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -887,7 +887,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.4.2",
+	VERSION = "v3.4.3",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -901,15 +901,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Улучшен Фонтан-Jaunt (TP + Рефилл Орбой): теперь кидает Illusory Orb в сторону фонтана и закручивает Curveball в полную 168° U-петлю (до ~4.6–5.2с полёта), чтобы стабильно успевать сделать 3с TP, получить ауру фонтана + Bottle и вернуться по Ethereal Jaunt",
-			"Комбо через Ветра (на себя): ветра теперь прожимаются строго сразу после Ethereal Jaunt (полный прокаст -> Phase Shift -> Ethereal Jaunt -> мгновенный Wind Waker / Eul на себя)",
+			"Исправлено «Комбо через Ветра (на себя)»: убран мгновенный Ethereal Jaunt сразу после броска Illusory Orb (из-за триггера danger_close и раннего выхода 0.45с из Phase Shift) — теперь орба нормально долетает по дуге, после чего идёт чёткий Ethereal Jaunt -> Wind Waker / Eul на себя",
+			"Фонтан-Jaunt теперь остаётся на фонтане максимально долго до самого конца орбы (за 0.18с + ping до исчезновения), чтобы восстановить максимум HP/MP и Bottle (ранний возврат только при полных 99%+ HP/MP и полном Bottle)",
 		},
 		en = {
-			"Improved Fountain-Jaunt (TP + Orb Refill): now throws Illusory Orb toward your fountain with a sharp 168-degree Curveball U-loop (~4.6-5.2s duration) so 3s TP + fountain aura & Bottle refill + Ethereal Jaunt return always complete cleanly",
-			"Wind Waker / Eul Self-Combo: now triggers self-cyclone immediately after Ethereal Jaunt (Full Burst -> Phase Shift -> Ethereal Jaunt -> instant Self Wind Waker / Eul)",
+			"Fixed Wind Waker / Eul Self-Combo: removed instant Ethereal Jaunt right after casting Illusory Orb (caused by danger_close and early 0.45s Phase Shift exit) — Orb now flies out cleanly before Ethereal Jaunt -> instant Self Wind Waker / Eul",
+			"Fountain-Jaunt now stays on fountain healing until the very end of the Orb (0.18s + ping before expiry) for maximum HP/MP & Bottle regen (early return only once already at 99%+ HP/MP and full Bottle)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.4.3",
+			ru = {
+				"Исправлено «Комбо через Ветра (на себя)»: убран мгновенный Ethereal Jaunt сразу после броска Illusory Orb (из-за триггера danger_close и раннего выхода 0.45с из Phase Shift) — теперь орба нормально долетает по дуге, после чего идёт чёткий Ethereal Jaunt -> Wind Waker / Eul на себя",
+				"Фонтан-Jaunt теперь остаётся на фонтане максимально долго до самого конца орбы (за 0.18с + ping до исчезновения), чтобы восстановить максимум HP/MP и Bottle (ранний возврат только при полных 99%+ HP/MP и полном Bottle)",
+			},
+			en = {
+				"Fixed Wind Waker / Eul Self-Combo: removed instant Ethereal Jaunt right after casting Illusory Orb (caused by danger_close and early 0.45s Phase Shift exit) — Orb now flies out cleanly before Ethereal Jaunt -> instant Self Wind Waker / Eul",
+				"Fountain-Jaunt now stays on fountain healing until the very end of the Orb (0.18s + ping before expiry) for maximum HP/MP & Bottle regen (early return only once already at 99%+ HP/MP and full Bottle)",
+			},
+		},
 		{
 			ver = "v3.4.2",
 			ru = {
@@ -5626,27 +5637,27 @@ function H.run_fountain_jaunt(me, now)
 			return false
 		end
 
-		local orb_rem = state.orb and H.orb_remaining_time(now) or 0.15
-		local lead = 0.32 + H.ping()
+		local orb_rem = state.orb and H.orb_remaining_time(now) or 0.12
+		local lead = 0.18 + H.ping()
 		local hp = H.hp_pct(me)
 		local mpp = H.mp_pct(me)
 		local on_f_time = now - (fj.on_fountain_at or now)
 
-		-- Sip Bottle once on fountain (fountain aura instantly refills charge back to 3/3 + lingers 3s after Jaunt!)
+		-- Sip Bottle while healing on fountain (fountain aura refills charge back to 3/3 immediately for max regen!)
 		local bot = NPC.GetItem(me, "item_bottle", true)
 		local bot_charges = (bot and Item.GetCurrentCharges) and (Item.GetCurrentCharges(bot) or 0) or 3
 		if bot and Item.IsItemEnabled(bot) and bot_charges > 0 and (Ability.GetCooldown(bot) or 99) <= 0.05
-			and (hp < 95 or mpp < 95) and not NPC.HasModifier(me, "modifier_bottle_regeneration")
+			and (hp < 96 or mpp < 96) and not NPC.HasModifier(me, "modifier_bottle_regeneration")
 			and (now - fj.bottle_sipped_at) >= 0.35 and orb_rem > (lead + 0.15) then
 			Ability.CastNoTarget(bot, false, false, true, K.ORDER_ID)
 			fj.bottle_sipped_at = now
 		end
 
-		-- Fountain aura lingers for 3 FULL seconds after leaving fountain — snap back cleanly before Orb expires!
-		local got_aura_fast = has_f_aura and (on_f_time >= 0.14) and ((hp >= 95 and mpp >= 95 and (not bot or bot_charges >= 3)) or orb_rem <= 0.55)
+		-- Stay on fountain healing for maximum HP/MP until the very end of the Orb (0.18s + ping), or return early ONLY when 99%+ full!
+		local completely_full = has_f_aura and (on_f_time >= 0.25) and (hp >= 99) and (mpp >= 99) and (not bot or bot_charges >= 3)
 		local must_jaunt_now = (orb_rem <= lead)
-			or got_aura_fast
-			or (on_f_time >= 0.25 and (not state.orb) and jaunt_active)
+			or completely_full
+			or (on_f_time >= 0.65 and (not state.orb) and jaunt_active)
 
 		if must_jaunt_now then
 			if jaunt_ab and (jaunt_active or state.orb ~= nil) then
@@ -6278,11 +6289,10 @@ function H.combo_handle_phase(me, target, now)
 		local emergency = ctx.my_hp <= ctx.exit_hp
 		local ww_ready = H.can_cast_action(me, "wind_waker", true) or H.can_cast_action(me, "eul", true)
 
-		-- Priority #1: Ethereal Jaunt onto flying Orb -> IMMEDIATELY triggers Self Wind Waker / Eul on the next tick!
+		-- Priority #1: Ethereal Jaunt onto flying Orb ONLY once Orb has actually flown out (end of Orb or end of Phase Shift) -> then instant Self Wind Waker / Eul!
 		if ctx.use_jaunt and ctx.ok_jaunt and state.orb then
-			local jaunt_now = (ctx.orb_rem <= 0.42)
-				or (phase_rem <= 0.34)
-				or ((not ctx.scepter_coil_active) and now >= (state.combo_phase_started_at + 0.45) and ctx.orb_dist >= 320)
+			local orb_age = now - (state.orb.cast_time or now)
+			local jaunt_now = (orb_age >= 0.65) and ((ctx.orb_rem <= 0.40) or (phase_rem <= 0.34))
 			if jaunt_now then
 				local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
 				if sent then
@@ -7152,9 +7162,10 @@ function H.run_combo_windwaker(ctx)
 			end
 		end
 
-		-- 4B. Phase Shift is on CD & Orb is flying -> Ethereal Jaunt FIRST, then Stage 0A fires Self Wind Waker / Eul!
+		-- 4B. Phase Shift is on CD & Orb is flying -> let Orb travel cleanly (NEVER insta-Jaunt!), then Ethereal Jaunt -> instant Self Wind Waker / Eul!
 		if state.orb and ctx.use_jaunt and ctx.ok_jaunt and (not ctx.ok_phase or not ctx.use_phase) then
-			local ready_to_jaunt = (ctx.orb_rem <= 0.48) or (ctx.orb_dist >= 340) or ctx.danger_close
+			local orb_age = ctx.now - (state.orb.cast_time or ctx.now)
+			local ready_to_jaunt = (orb_age >= 0.75) and ((ctx.orb_rem <= 0.45) or (ctx.orb_dist >= 620 and ctx.orb_to_enemy >= 450))
 			if ready_to_jaunt then
 				local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
 				if sent then
