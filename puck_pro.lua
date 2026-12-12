@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.2.1",
+		pkp_upd_status_lbl = "v3.2.2",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -592,7 +592,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.2.1",
+		pkp_upd_status_lbl = "v3.2.2",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -873,7 +873,8 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.2.1",
+	VERSION = "v3.2.2",
+	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
 		{ name = "jsDelivr GCore", base = "https://gcore.jsdelivr.net/gh/ro33-it/puck-pro@", bust = false },
@@ -883,22 +884,33 @@ local K = {
 	UPD_FILE = "puck_pro.lua",
 	DUP_GUARD_MIN_VER = { 3, 2, 0 },
 	UPD_MIN_BYTES = 50000,
-	UPD_CHECK_SEC = 1800,
+	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Полностью переработано комбо — теперь 2 чётких про-режима: «Фулл урон» и «Фулл сейф»",
-			"Фулл урон: про-ротация на максимум ДПС (Blink/Orb-in -> Shiva/Veil -> Hex/Orchid -> Ethereal -> Coil -> Rift -> Orb в цель -> Dagon -> Shard Phase -> Refresher 2-й круг)",
-			"Фулл сейф: неуловимый про-выпад (умная сейв-орба мимо врагов -> Blink -> быстрый контроль/прокаст + отскок Rift -> Phase Shift -> 0-тик Jaunt/Blink/Fallen Sky/Wind Waker + удержание сейфа)",
-			"Исправлена загрузка обновлений с GitHub (приоритет ветки main) и живое чтение changelog.txt",
+			"Мгновенное определение обновлений и changelog.txt на GitHub без 5-минутного кэша (через актуальный commit SHA ветки main)",
+			"Автопроверка обновлений теперь запускается каждые 5 минут и стабильно работает и в главном меню, и в игре (OnUpdateEx + OnFrame)",
+			"Исправлена работа кнопки «Проверить / Обновить» в режиме Авто (сразу запускает скачивание с индикатором прогресса)",
 		},
 		en = {
-			"Completely reworked Combo into 2 dedicated pro modes: Full Damage and Full Safe",
-			"Full Damage: pro max-DPS chain (Blink/Orb-in -> Shiva/Veil -> Hex/Orchid -> Ethereal -> Coil -> Rift -> Orb -> Dagon -> Shard Phase -> Refresher Round 2)",
-			"Full Safe: pro untouchable hit & run (enemy-avoiding Escape Orb -> Blink -> instant burst + Safe Rift back-hop -> Phase Shift -> 0-tick Jaunt/Blink/Fallen Sky/Wind Waker + hold-safe lock)",
-			"Fixed GitHub update downloads (main-first priority) and live changelog.txt fetching",
+			"Instant GitHub update & changelog.txt detection bypassing 5-min Raw / 24-hr CDN cache via live main commit SHA",
+			"Periodic auto-check interval shortened to 5 minutes and hooked into both OnUpdateEx and OnFrame for 100% reliability",
+			"Improved manual Check / Update button in Auto mode (immediately downloads with live progress card)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.2",
+			ru = {
+				"Мгновенное определение обновлений и changelog.txt на GitHub без 5-минутного кэша (через актуальный commit SHA ветки main)",
+				"Автопроверка обновлений теперь запускается каждые 5 минут и стабильно работает и в главном меню, и в игре (OnUpdateEx + OnFrame)",
+				"Исправлена работа кнопки «Проверить / Обновить» в режиме Авто (сразу запускает скачивание с индикатором прогресса)",
+			},
+			en = {
+				"Instant GitHub update & changelog.txt detection bypassing 5-min Raw / 24-hr CDN cache via live main commit SHA",
+				"Periodic auto-check interval shortened to 5 minutes and hooked into both OnUpdateEx and OnFrame for 100% reliability",
+				"Improved manual Check / Update button in Auto mode (immediately downloads with live progress card)",
+			},
+		},
 		{
 			ver = "v3.2.1",
 			ru = {
@@ -2008,6 +2020,7 @@ local state = {
 		err = nil,
 		remote_notes = nil,
 		remote_history = nil,
+		head_sha = nil,
 		http_seq = 0,
 		card_open = false,
 		card_mode = "whatsnew",
@@ -7163,36 +7176,69 @@ function H.upd_parse_changelog(body, target_ver)
 	return { ru = all[1].ru, en = all[1].en }
 end
 
-function H.upd_fetch_changelog(target_ver, on_done)
-	local urls = {}
-	for _, m in ipairs(K.UPD_MIRRORS) do
-		urls[#urls + 1] = H.upd_mirror_url(m, "main", "changelog.txt")
+function H.upd_resolve_head_ref(on_done, is_stale_fn)
+	local api_url = K.UPD_HEAD_API
+	if not api_url or api_url == "" then
+		on_done("main")
+		return
 	end
-	if target_ver and target_ver ~= "" and target_ver ~= "main" then
-		for _, m in ipairs(K.UPD_MIRRORS) do
-			urls[#urls + 1] = H.upd_mirror_url(m, target_ver, "changelog.txt")
-		end
-	end
-	H.upd_fetch(urls, 1, 6, function(body)
-		return type(body) == "string" and #body > 0 and not body:find("^%s*<")
+	H.upd_fetch({ api_url }, 1, 5, function(body)
+		local sha = type(body) == "string" and body:match('"sha"%s*:%s*"([0-9a-fA-F]+)"') or nil
+		return sha ~= nil and #sha == 40
 	end, function(ok, body)
-		if ok then
-			local hist = H.upd_parse_changelog_all(body)
-			if hist then
-				state.upd.remote_history = hist
-				state.upd.layout_cache = nil
-			end
-			if on_done then on_done(H.upd_parse_changelog(body, target_ver), hist) end
+		if is_stale_fn and is_stale_fn() then return end
+		local sha = ok and type(body) == "string" and body:match('"sha"%s*:%s*"([0-9a-fA-F]+)"') or nil
+		if sha and #sha == 40 then
+			state.upd.head_sha = sha
+			on_done(sha)
 		else
-			if on_done then on_done(nil, nil) end
+			on_done("main")
 		end
-	end)
+	end, is_stale_fn)
 end
 
-function H.upd_fetch_remote_history(on_done)
+function H.upd_fetch_changelog(target_ver, on_done, pref_ref)
+	local function do_fetch(ref)
+		local urls = {}
+		if ref and ref ~= "" and ref ~= "main" then
+			for _, m in ipairs(K.UPD_MIRRORS) do
+				urls[#urls + 1] = H.upd_mirror_url(m, ref, "changelog.txt")
+			end
+		end
+		for _, m in ipairs(K.UPD_MIRRORS) do
+			urls[#urls + 1] = H.upd_mirror_url(m, "main", "changelog.txt")
+		end
+		if target_ver and target_ver ~= "" and target_ver ~= "main" and target_ver ~= ref then
+			for _, m in ipairs(K.UPD_MIRRORS) do
+				urls[#urls + 1] = H.upd_mirror_url(m, target_ver, "changelog.txt")
+			end
+		end
+		H.upd_fetch(urls, 1, 6, function(body)
+			return type(body) == "string" and #body > 0 and not body:find("^%s*<")
+		end, function(ok, body)
+			if ok then
+				local hist = H.upd_parse_changelog_all(body)
+				if hist then
+					state.upd.remote_history = hist
+					state.upd.layout_cache = nil
+				end
+				if on_done then on_done(H.upd_parse_changelog(body, target_ver), hist) end
+			else
+				if on_done then on_done(nil, nil) end
+			end
+		end)
+	end
+	if pref_ref then
+		do_fetch(pref_ref)
+	else
+		H.upd_resolve_head_ref(do_fetch)
+	end
+end
+
+function H.upd_fetch_remote_history(on_done, pref_ref)
 	H.upd_fetch_changelog(nil, function(_, hist)
 		if on_done then on_done(hist) end
-	end)
+	end, pref_ref)
 end
 
 function H.upd_open_card(mode)
@@ -7326,79 +7372,96 @@ function H.upd_install(target_ver, manual)
 	u.st = "downloading"
 	u.busy_since = os.clock()
 	u.latest = target_ver
+	if manual then
+		if not u.card_open then
+			H.upd_open_card("downloading")
+		else
+			u.card_mode = "downloading"
+		end
+	end
 	H.upd_refresh_ui()
-	local urls = {}
-	for _, m in ipairs(K.UPD_MIRRORS) do
-		urls[#urls + 1] = H.upd_mirror_url(m, "main", K.UPD_FILE)
-	end
-	if target_ver and target_ver ~= "" and target_ver ~= "main" then
+	local is_stale = function() return u.req_id ~= my_id end
+	local function start_download(ref)
+		if is_stale() then return end
+		local urls = {}
+		if ref and ref ~= "" and ref ~= "main" then
+			for _, m in ipairs(K.UPD_MIRRORS) do
+				urls[#urls + 1] = H.upd_mirror_url(m, ref, K.UPD_FILE)
+			end
+		end
 		for _, m in ipairs(K.UPD_MIRRORS) do
-			urls[#urls + 1] = H.upd_mirror_url(m, target_ver, K.UPD_FILE)
+			urls[#urls + 1] = H.upd_mirror_url(m, "main", K.UPD_FILE)
 		end
-	end
-	H.upd_log("Downloading update " .. tostring(target_ver) .. "...")
-	H.upd_fetch(urls, 1, 15, function(body)
-		return H.upd_validate_script(body, target_ver)
-	end, function(ok, body)
-		if u.req_id ~= my_id then return end
-		if not ok then
-			u.st = "err"
-			u.err = tostring(body or "dl")
-			H.upd_refresh_ui()
-			return
-		end
-		if body:sub(1, 3) == "\239\187\191" then body = body:sub(4) end
-		local path = H.upd_script_path()
-		local wrote = path ~= nil and H.upd_write_file(path, body) and H.upd_read_file(path) == body
-		if not wrote then
-			local fname = (path and path:match("([^/]+)$")) or K.UPD_FILE
-			local rel_path = "scripts/" .. fname
-			if rel_path ~= path and H.upd_write_file(rel_path, body) and H.upd_read_file(rel_path) == body then
-				path = rel_path
-				wrote = true
+		if target_ver and target_ver ~= "" and target_ver ~= "main" and target_ver ~= ref then
+			for _, m in ipairs(K.UPD_MIRRORS) do
+				urls[#urls + 1] = H.upd_mirror_url(m, target_ver, K.UPD_FILE)
 			end
 		end
-		if not wrote then
-			if Log and type(Log.Write) == "function" then
-				Log.Write("[Puck Pro] Update write failed: " .. tostring(path or "nil"))
+		H.upd_log("Downloading update " .. tostring(target_ver) .. " (ref=" .. tostring(ref) .. ")...")
+		H.upd_fetch(urls, 1, 15, function(body)
+			return H.upd_validate_script(body, target_ver)
+		end, function(ok, body)
+			if is_stale() then return end
+			if not ok then
+				u.st = "err"
+				u.err = tostring(body or "dl")
+				H.upd_refresh_ui()
+				return
 			end
-			u.st = "nowrite"
-			u.err = "write"
-			H.upd_refresh_ui()
-			return
-		end
-		local path_low = path:lower()
-		local all_files = H.upd_scan_files(true)
-		for i = 1, #all_files do
-			local f = all_files[i]
-			if f.path:lower() ~= path_low then
-				if os and type(os.remove) == "function" then os.remove(f.path) end
-				if H.upd_read_file(f.path) == nil and Log and type(Log.Write) == "function" then
-					Log.Write("[Puck Pro] Cleaned duplicate after update: " .. f.name)
+			if body:sub(1, 3) == "\239\187\191" then body = body:sub(4) end
+			local path = H.upd_script_path()
+			local wrote = path ~= nil and H.upd_write_file(path, body) and H.upd_read_file(path) == body
+			if not wrote then
+				local fname = (path and path:match("([^/]+)$")) or K.UPD_FILE
+				local rel_path = "scripts/" .. fname
+				if rel_path ~= path and H.upd_write_file(rel_path, body) and H.upd_read_file(rel_path) == body then
+					path = rel_path
+					wrote = true
 				end
 			end
-		end
-		H.upd_kv_set("upd_post_ver", target_ver)
-		u.st = "ready"
-		u.pending_reload = true
-		local in_game_now = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
-		u.force_reload = (manual and not in_game_now) and true or false
-		u.reload_at = os.clock() + 1.2
-		if u.card_open then u.card_mode = "ready" end
-		H.upd_refresh_ui()
-		if Render and type(Render.CenteredNotification) == "function" then
-			Render.CenteredNotification(string.format(L("pkp_upd_toast_ready"), target_ver), 5.0)
-		end
-	end, function()
-		return u.req_id ~= my_id
-	end)
+			if not wrote then
+				H.upd_log("Update write failed: " .. tostring(path or "nil"))
+				u.st = "nowrite"
+				u.err = "write"
+				H.upd_refresh_ui()
+				return
+			end
+			local path_low = path:lower()
+			local all_files = H.upd_scan_files(true)
+			for i = 1, #all_files do
+				local f = all_files[i]
+				if f.path:lower() ~= path_low then
+					if os and type(os.remove) == "function" then os.remove(f.path) end
+					if H.upd_read_file(f.path) == nil then
+						H.upd_log("Cleaned duplicate after update: " .. f.name)
+					end
+				end
+			end
+			H.upd_kv_set("upd_post_ver", target_ver)
+			u.st = "ready"
+			u.pending_reload = true
+			local in_game_now = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
+			u.force_reload = (manual and not in_game_now) and true or false
+			u.reload_at = os.clock() + 1.2
+			if u.card_open then u.card_mode = "ready" end
+			H.upd_refresh_ui()
+			if Render and type(Render.CenteredNotification) == "function" then
+				Render.CenteredNotification(string.format(L("pkp_upd_toast_ready"), target_ver), 5.0)
+			end
+		end, is_stale)
+	end
+	if u.head_sha and #u.head_sha == 40 then
+		start_download(u.head_sha)
+	else
+		H.upd_resolve_head_ref(start_download, is_stale)
+	end
 end
 
 function H.upd_check(manual)
 	local u = state.upd
 	local clk = os.clock()
 	if u.st == "downloading" and (clk - (u.busy_since or 0)) <= 125 then return end
-	if u.st == "checking" and (clk - (u.busy_since or 0)) <= 30 then return end
+	if u.st == "checking" and (clk - (u.busy_since or 0)) <= (manual and 4 or 30) then return end
 	local mode = ui.upd_mode and ui.upd_mode:Get() or 0
 	if not manual and mode == 2 then return end
 	u.req_id = (u.req_id or 0) + 1
@@ -7406,64 +7469,78 @@ function H.upd_check(manual)
 	u.st = "checking"
 	u.busy_since = clk
 	H.upd_refresh_ui()
-	local urls = {}
-	for _, m in ipairs(K.UPD_MIRRORS) do
-		urls[#urls + 1] = H.upd_mirror_url(m, "main", "version.txt")
-	end
-	H.upd_fetch(urls, 1, 6, function(body)
-		return H.upd_parse_ver(body) ~= nil and not body:find("<")
-	end, function(ok, body)
-		if u.req_id ~= my_id then return end
-		if not ok then
-			u.st = "err"
-			u.err = tostring(body or "ver")
-			H.upd_refresh_ui()
-			return
-		end
-		local rv_t = H.upd_parse_ver(body)
-		local cv_t = H.upd_parse_ver(K.VERSION)
-		if not rv_t or not cv_t then
-			u.st = "err"
-			H.upd_refresh_ui()
-			return
-		end
-		local rv = string.format("v%d.%d.%d", rv_t[1], rv_t[2], rv_t[3])
-		if H.upd_ver_cmp(rv_t, cv_t) <= 0 then
-			u.checked_latest = true
-			u.st = u.pending_reload and "ready" or "idle"
-			H.upd_refresh_ui()
-			H.upd_fetch_remote_history()
-			if manual and not u.pending_reload and Render and type(Render.CenteredNotification) == "function" then
-				Render.CenteredNotification(string.format(L("pkp_upd_toast_latest"), K.VERSION), 4.0)
+	local is_stale = function() return u.req_id ~= my_id end
+	H.upd_resolve_head_ref(function(ref)
+		if is_stale() then return end
+		local urls = {}
+		if ref and ref ~= "" and ref ~= "main" then
+			for _, m in ipairs(K.UPD_MIRRORS) do
+				urls[#urls + 1] = H.upd_mirror_url(m, ref, "version.txt")
 			end
-			return
 		end
-		u.latest = rv
-		local cur_mode = ui.upd_mode and ui.upd_mode:Get() or 0
-		if not manual and cur_mode == 1 then
-			H.upd_install(rv, false)
-			return
+		for _, m in ipairs(K.UPD_MIRRORS) do
+			urls[#urls + 1] = H.upd_mirror_url(m, "main", "version.txt")
 		end
-		u.st = "avail"
-		H.upd_refresh_ui()
-		H.upd_fetch_changelog(rv, function(notes)
-			if u.req_id ~= my_id then return end
-			u.remote_notes = notes
-			local skip_ver = tostring(H.upd_kv_get("upd_skip_ver", "") or "")
-			local in_game = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
-			if manual or ((not in_game) and rv ~= skip_ver and u.auto_shown ~= rv) then
+		H.upd_fetch(urls, 1, 6, function(body)
+			return H.upd_parse_ver(body) ~= nil and not body:find("<")
+		end, function(ok, body)
+			if is_stale() then return end
+			if not ok then
+				u.st = "err"
+				u.err = tostring(body or "ver")
+				H.upd_refresh_ui()
+				return
+			end
+			local rv_t = H.upd_parse_ver(body)
+			local cv_t = H.upd_parse_ver(K.VERSION)
+			if not rv_t or not cv_t then
+				u.st = "err"
+				H.upd_refresh_ui()
+				return
+			end
+			local rv = string.format("v%d.%d.%d", rv_t[1], rv_t[2], rv_t[3])
+			if H.upd_ver_cmp(rv_t, cv_t) <= 0 then
+				u.checked_latest = true
+				u.st = u.pending_reload and "ready" or "idle"
+				H.upd_refresh_ui()
+				H.upd_fetch_remote_history(nil, ref)
+				if manual and not u.pending_reload and Render and type(Render.CenteredNotification) == "function" then
+					Render.CenteredNotification(string.format(L("pkp_upd_toast_latest"), K.VERSION), 4.0)
+				end
+				return
+			end
+			u.latest = rv
+			local cur_mode = ui.upd_mode and ui.upd_mode:Get() or 0
+			if cur_mode == 1 then
+				H.upd_install(rv, manual)
+				return
+			end
+			u.st = "avail"
+			H.upd_refresh_ui()
+			if manual then
 				u.auto_shown = rv
 				H.upd_open_card("avail")
-			elseif u.notified ~= rv then
-				u.notified = rv
-				if Render and type(Render.CenteredNotification) == "function" then
-					Render.CenteredNotification(string.format(L("pkp_upd_toast_avail"), rv), 6.0)
-				end
 			end
-		end)
-	end, function()
-		return u.req_id ~= my_id
-	end)
+			H.upd_fetch_changelog(rv, function(notes)
+				if is_stale() then return end
+				u.remote_notes = notes
+				u.layout_cache = nil
+				local skip_ver = tostring(H.upd_kv_get("upd_skip_ver", "") or "")
+				local in_game = Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
+				if manual then
+					if not u.card_open then H.upd_open_card("avail") end
+				elseif (not in_game) and rv ~= skip_ver and u.auto_shown ~= rv then
+					u.auto_shown = rv
+					H.upd_open_card("avail")
+				elseif u.notified ~= rv then
+					u.notified = rv
+					if Render and type(Render.CenteredNotification) == "function" then
+						Render.CenteredNotification(string.format(L("pkp_upd_toast_avail"), rv), 6.0)
+					end
+				end
+			end, ref)
+		end, is_stale)
+	end, is_stale)
 end
 
 function H.upd_dedup_on_load()
@@ -7945,6 +8022,7 @@ function script.OnUpdateEx()
 end
 
 function script.OnFrame()
+	H.upd_tick()
 	H.upd_draw_card()
 end
 

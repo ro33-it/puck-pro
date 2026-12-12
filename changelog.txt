@@ -1,3 +1,13 @@
+[v3.2.2]
+ru:
+- Мгновенное определение обновлений и changelog.txt на GitHub без 5-минутного кэша (через актуальный commit SHA ветки main)
+- Автопроверка обновлений теперь запускается каждые 5 минут и стабильно работает и в главном меню, и в игре (OnUpdateEx + OnFrame)
+- Исправлена работа кнопки «Проверить / Обновить» в режиме Авто (сразу запускает скачивание с индикатором прогресса)
+en:
+- Instant GitHub update & changelog.txt detection bypassing 5-min Raw / 24-hr CDN cache via live main commit SHA
+- Periodic auto-check interval shortened to 5 minutes and hooked into both OnUpdateEx and OnFrame for 100% reliability
+- Improved manual Check / Update button in Auto mode (immediately downloads with live progress card)
+
 [v3.2.1]
 ru:
 - Полностью переработано комбо — теперь 2 чётких про-режима: «Фулл урон» и «Фулл сейф»
