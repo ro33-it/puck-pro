@@ -1,4 +1,4 @@
--- Puck Pro v3.4.0 for Umbrella API v2.0
+-- Puck Pro v3.4.1 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo, Self Wind Waker Combo, Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.4.0",
+		pkp_upd_status_lbl = "v3.4.1",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -449,7 +449,7 @@ local localization = qLocalization.new({
 		pkp_dir_cursor = "Toward Cursor",
 		pkp_dir_away = "Away From Enemies",
 		pkp_escape_items = "Escape Items",
-		pkp_escape_items_tip = "Core Puck escape items (Fallen Sky, Wind Waker, Eul, Force Staff, Hurricane Pike, Manta, Disperser, Lotus, Glimmer, Shadow Blade, Ghost, BKB, Minotaur Horn). Drag to prioritize.",
+		pkp_escape_items_tip = "Core Puck escape items (Fallen Sky, Wind Waker, Eul, Force Staff, Hurricane Pike, Manta, Disperser, Lotus, Glimmer, Silver Edge, Shadow Blade, Ghost, Ethereal Blade, BKB, Minotaur Horn). Drag to prioritize.",
 		pkp_escape_phase_blink = "Instant Phase-Shift Blink",
 		pkp_escape_phase_blink_tip = "Automatically Blink out of Phase Shift the moment Blink Dagger is ready.",
 		pkp_escape_facing_blink = "Zero-Turn Facing Blink",
@@ -599,7 +599,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.4.0",
+		pkp_upd_status_lbl = "v3.4.1",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -746,7 +746,7 @@ local localization = qLocalization.new({
 		pkp_dir_cursor = "К курсору",
 		pkp_dir_away = "От врагов",
 		pkp_escape_items = "Предметы для эскейпа",
-		pkp_escape_items_tip = "Актуальные предметы эскейпа для Puck (Fallen Sky, Wind Waker, Eul, Force Staff, Hurricane Pike, Manta, Disperser, Lotus, Glimmer, Shadow Blade, Ghost, BKB, Minotaur Horn). Перетаскивайте для приоритета.",
+		pkp_escape_items_tip = "Актуальные предметы эскейпа для Puck (Fallen Sky, Wind Waker, Eul, Force Staff, Hurricane Pike, Manta, Disperser, Lotus, Glimmer, Silver Edge, Shadow Blade, Ghost, Ethereal Blade, BKB, Minotaur Horn). Перетаскивайте для приоритета.",
 		pkp_escape_phase_blink = "Мгновенный Blink из Phase Shift",
 		pkp_escape_phase_blink_tip = "Мгновенно блинкаться из Phase Shift сразу при готовности Blink Dagger.",
 		pkp_escape_facing_blink = "Blink по взгляду (без поворота)",
@@ -887,7 +887,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.4.0",
+	VERSION = "v3.4.1",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -901,21 +901,34 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Добавлен Фонтан-Jaunt (TP + Рефилл Орбой) по отдельной клавише: кидает длинную закрученную Illusory Orb (Curveball ~4.5с), мгновенно делает TP на фонтан (TP Scroll / Boots of Travel), пьёт Bottle и за 0.15с до конца орбы сам жмёт Ethereal Jaunt обратно с полным HP/MP и Bottle + живой HUD-таймер",
-			"Добавлена отдельная клавиша «Комбо через Ветра (на себя)»: полный про-прокаст + гарантированная связка Phase Shift -> Wind Waker (с отлётом на фланг) / Eul на себя (работает даже без Аганима!)",
-			"Укорочена сейв-орба в комбо с ~3.7с до 3.0с и уменьшен размах дуги: орба больше не улетает слишком далеко от драки",
-			"Очищены и полностью починены «Предметы для эскейпа»: убраны лишние/неактуальные для Пака предметы (Flicker, Psychic Headband, Ash Legion Shield, Idol of Scree'Auk, Phase Boots), исправлена блокировка предметов при активной орбе/Phase Shift, жёсткие пороги HP и развороты для Force Staff / Hurricane Pike / Disperser / Manta / Lotus / Glimmer / Shadow Blade / Ghost / BKB / Minotaur Horn",
-			"Убраны белые точки на врагах/центрах в визуалах и добавлено отсечение миникарты, чтобы визуалы никогда не рисовались поверх миникарты",
+			"Полностью переработано «Комбо через Ветра (на себя)» с нуля (отдельный движок H.run_combo_windwaker): чёткая логика по фазам — сначала полный прокаст (Blink -> Ампы/Контроль -> Dream Coil -> Waning Rift -> Orb -> Dagon), затем гарантированная связка Phase Shift (без сбития!) -> Wind Waker (с отлётом на фланг) / Eul на себя -> мгновенный 2-й круг на приземлении",
+			"Починен Фонтан-Jaunt: убран преждевременный сброс в момент завершения TP, добавлен 0-turn бросок орбы + мгновенный TP + прямой чек готовности Ethereal Jaunt и консервативный тайминг — теперь стабильно жмёт Ethereal Jaunt после рефилла на фонтане",
+			"Починен Ghost Scepter в эскейпе и добавлен Ethereal Blade на себя в «Предметы для эскейпа»",
+			"Разделены Silver Edge и Shadow Blade в эскейпе и добавлена защита инвиза (H.is_stealth_protected): после активации Silver Edge / Shadow Blade / Glimmer скрипт больше НЕ сбивает собственный инвиз скиллами, предметами или авто-Jaunt (пока враг не раскроет Dust / True Sight)",
 		},
 		en = {
-			"Added Fountain-Jaunt (TP + Orb Refill) on a dedicated hotkey: throws a long Curveball Illusory Orb (~4.5s window), immediately TPs to fountain (TP Scroll / BoT), sips Bottle while healing, and auto-casts Ethereal Jaunt 0.15s before Orb expires with a live HUD countdown pill",
-			"Added dedicated Wind Waker / Eul Self-Combo hotkey: runs full Pro Combo burst and ALWAYS chains Phase Shift -> Self Wind Waker (gliding on combat flank) / Eul even without Aghanim's Scepter",
-			"Shortened Combo Safe/Curved Orb duration from ~3.7s to 3.0s with tighter arc geometry so it never flies too far from the fight",
-			"Cleaned & fixed all Escape Items: pruned non-Puck items (Flicker, Psychic Headband, Ash Legion Shield, Idol of Scree'Auk, Phase Boots) and fixed activation logic for Force Staff, Hurricane Pike, Disperser, Manta, Lotus, Glimmer, Shadow Blade, Ghost, BKB, Minotaur Horn, Wind Waker, Eul & Fallen Sky",
-			"Removed white enemy/center dots in visuals and added minimap region culling so world visuals never bleed onto the minimap",
+			"Rebuilt Wind Waker / Eul Self-Combo from scratch (dedicated H.run_combo_windwaker): clean 3-stage logic — full burst first (Blink -> Amps/CC -> Dream Coil -> Waning Rift -> Orb -> Dagon), then guaranteed Phase Shift (zero premature breaks!) -> Self Wind Waker (gliding on combat flank) / Eul -> frame-0 Round 2 on landing",
+			"Fixed Fountain-Jaunt not pressing Ethereal Jaunt after TP: fixed premature abort on TP completion, added zero-turn Orb launch + instant TP + direct Ethereal Jaunt activation check and accurate return timing",
+			"Fixed Ghost Scepter in Escape and added self-cast Ethereal Blade to Escape Items",
+			"Split Silver Edge and Shadow Blade into separate Escape Items and added stealth protection (H.is_stealth_protected): after popping Silver Edge / Shadow Blade / Glimmer, Puck NEVER breaks its own invisibility with spells, items, or auto-Jaunt unless revealed by Dust / True Sight",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.4.1",
+			ru = {
+				"Полностью переработано «Комбо через Ветра (на себя)» с нуля (отдельный движок H.run_combo_windwaker): чёткая логика по фазам — сначала полный прокаст (Blink -> Ампы/Контроль -> Dream Coil -> Waning Rift -> Orb -> Dagon), затем гарантированная связка Phase Shift (без сбития!) -> Wind Waker (с отлётом на фланг) / Eul на себя -> мгновенный 2-й круг на приземлении",
+				"Починен Фонтан-Jaunt: убран преждевременный сброс в момент завершения TP, добавлен 0-turn бросок орбы + мгновенный TP + прямой чек готовности Ethereal Jaunt и консервативный тайминг — теперь стабильно жмёт Ethereal Jaunt после рефилла на фонтане",
+				"Починен Ghost Scepter в эскейпе и добавлен Ethereal Blade на себя в «Предметы для эскейпа»",
+				"Разделены Silver Edge и Shadow Blade в эскейпе и добавлена защита инвиза (H.is_stealth_protected): после активации Silver Edge / Shadow Blade / Glimmer скрипт больше НЕ сбивает собственный инвиз скиллами, предметами или авто-Jaunt (пока враг не раскроет Dust / True Sight)",
+			},
+			en = {
+				"Rebuilt Wind Waker / Eul Self-Combo from scratch (dedicated H.run_combo_windwaker): clean 3-stage logic — full burst first (Blink -> Amps/CC -> Dream Coil -> Waning Rift -> Orb -> Dagon), then guaranteed Phase Shift (zero premature breaks!) -> Self Wind Waker (gliding on combat flank) / Eul -> frame-0 Round 2 on landing",
+				"Fixed Fountain-Jaunt not pressing Ethereal Jaunt after TP: fixed premature abort on TP completion, added zero-turn Orb launch + instant TP + direct Ethereal Jaunt activation check and accurate return timing",
+				"Fixed Ghost Scepter in Escape and added self-cast Ethereal Blade to Escape Items",
+				"Split Silver Edge and Shadow Blade into separate Escape Items and added stealth protection (H.is_stealth_protected): after popping Silver Edge / Shadow Blade / Glimmer, Puck NEVER breaks its own invisibility with spells, items, or auto-Jaunt unless revealed by Dust / True Sight",
+			},
+		},
 		{
 			ver = "v3.4.0",
 			ru = {
@@ -1247,7 +1260,8 @@ local K = {
 		polliwog_charm = { menu = "Polliwog Charm", names = { "item_polliwog_charm" }, target = "self", range = 1000, delay = 0.02, neutral = true, icon = "panorama/images/items/polliwog_charm_png.vtex_c" },
 		mana_draught = { menu = "Mana Draught", names = { "item_mana_draught" }, target = "none", range = 0, delay = 0.02, neutral = true, icon = "panorama/images/items/mana_draught_png.vtex_c" },
 		flicker = { menu = "Flicker", names = { "item_flicker" }, target = "none", range = 0, delay = 0.02, neutral = true, icon = "panorama/images/items/flicker_png.vtex_c" },
-		shadow_blade = { menu = "Shadow Blade", names = { "item_silver_edge", "item_invis_sword" }, target = "none", range = 0, delay = 0.02, icon = "panorama/images/items/silver_edge_png.vtex_c" },
+		silver_edge = { menu = "Silver Edge", names = { "item_silver_edge" }, target = "none", range = 0, delay = 0.02, icon = "panorama/images/items/silver_edge_png.vtex_c" },
+		shadow_blade = { menu = "Shadow Blade", names = { "item_invis_sword" }, target = "none", range = 0, delay = 0.02, icon = "panorama/images/items/invis_sword_png.vtex_c" },
 		phase_boots = { menu = "Phase Boots", names = { "item_phase_boots" }, target = "none", range = 0, delay = 0.02, icon = "panorama/images/items/phase_boots_png.vtex_c" },
 	},
 
@@ -1262,8 +1276,8 @@ local K = {
 	NEUTRAL_DEF_ORDER = { "minotaur_horn", "psychic_headband", "idol_of_screeauk", "ash_legion_shield", "metamorphic_mandible", "seeds_of_serenity", "polliwog_charm", "mana_draught", "flicker" },
 	ESCAPE_ITEMS_ORDER = {
 		"fallen_sky", "wind_waker", "eul", "force_staff", "hurricane_pike",
-		"manta", "disperser", "lotus", "glimmer", "shadow_blade", "ghost",
-		"bkb", "minotaur_horn",
+		"manta", "disperser", "lotus", "glimmer", "silver_edge", "shadow_blade",
+		"ghost", "ethereal", "bkb", "minotaur_horn",
 	},
 	LINK_ORDER = {
 		"force_staff", "caduceus", "hurricane_pike", "atos", "eul", "wind_waker",
@@ -2304,6 +2318,7 @@ local state = {
 	combo_orb_thrown_at = 0,
 	escape_orb_thrown_at = 0,
 	escape_blinked_at = 0,
+	escape_invis_at = 0,
 	fountain_jaunt = nil,
 	fountain_cache = nil,
 	dodge_phase_until = 0,
@@ -3790,7 +3805,7 @@ function H.tick_pending_cast(me, now)
 				local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
 				local is_vec_o = valid_ent and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 				local is_curved = is_vec_o and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
-				local raw_life = is_curved and (is_fj and 4.0 or 3.0) or (orb_max / orb_speed)
+				local raw_life = is_curved and (is_fj and 3.65 or 3.0) or (orb_max / orb_speed)
 				if is_combo_orb then raw_life = math.min(raw_life, 3.0) end
 				state.orb = {
 					handle = nil,
@@ -3836,7 +3851,7 @@ function H.tick_pending_cast(me, now)
 			local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
 			local is_vec_o = valid_ent and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 			local is_curved = is_vec_o and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
-			local raw_life = is_curved and (is_fj and 4.0 or 3.0) or (orb_max / orb_speed)
+			local raw_life = is_curved and (is_fj and 3.65 or 3.0) or (orb_max / orb_speed)
 			if is_combo_orb then raw_life = math.min(raw_life, 3.0) end
 			state.orb = {
 				handle = nil,
@@ -3933,6 +3948,7 @@ function H.try_self_items(me, now, allow_in_phase, in_combo, post_phase_trigger)
 	if (not post_phase_fast) and (now - state.last_self_item_at < 0.12) then return false end
 	if H.queue_len() >= (post_phase_fast and 6 or 4) then return false end
 	if H.is_hero_channelling(me) or H.is_self_cycloned(me) then return false end
+	if (not in_combo) and H.is_stealth_protected(me, now) then return false end
 	local mp = Entity.GetAbsOrigin(me)
 	local hp_pct = H.hp_pct(me)
 	local nearby = 0
@@ -4035,6 +4051,7 @@ function H.try_neutral_saves(me, in_combo, now, allow_in_phase, post_phase_trigg
 	if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then
 		return false
 	end
+	if (not in_combo) and H.is_stealth_protected(me, now) then return false end
 
 	local mp = Entity.GetAbsOrigin(me)
 	local hp_pct = H.hp_pct(me)
@@ -4694,7 +4711,7 @@ function H.update_orb_tracker(me, now)
 			local is_esc = ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.85)
 			local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
 			local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
-			local life_est = is_curved and (is_fj and 4.0 or 3.0) or (orb_max / orb_speed)
+			local life_est = is_curved and (is_fj and 3.65 or 3.0) or (orb_max / orb_speed)
 			if is_combo_orb then life_est = math.min(life_est, 3.0) end
 			state.orb = {
 				handle = nil,
@@ -4765,7 +4782,7 @@ function H.update_orb_tracker(me, now)
 		end
 
 		local elapsed = now - state.orb.cast_time
-		local max_life = state.orb.max_life or (is_vec_orb and (state.orb.is_fountain_jaunt and 4.0 or 3.0) or 2.6)
+		local max_life = state.orb.max_life or (is_vec_orb and (state.orb.is_fountain_jaunt and 3.65 or 3.0) or 2.6)
 		-- Never drop tracked Orb while Ethereal Jaunt is still active (Curveball Fountain-Jaunt can live up to ~5.2s!)
 		if (elapsed > (max_life + (state.orb.is_curveball and 1.1 or 0.35)) and not jaunt_active)
 			or (elapsed > 0.45 and not jaunt_active and not found)
@@ -4783,7 +4800,7 @@ function H.update_orb_tracker(me, now)
 				local is_fj = state.fountain_jaunt ~= nil
 				local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 1.2)
 				local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 1.2)
-				local rl = is_curved and (is_fj and 4.0 or 3.0) or (dist / spd)
+				local rl = is_curved and (is_fj and 3.65 or 3.0) or (dist / spd)
 				if is_combo_orb then rl = math.min(rl, 3.0) end
 				state.orb = {
 					handle = lp.handle,
@@ -5011,17 +5028,36 @@ function H.try_escape_dispel(me, mp, near_danger, hp_pct, now)
 	return false
 end
 
--- Core 13 Puck Escape Items (invis_pass=false runs mobility/survival BEFORE Waning Rift; invis_pass=true pops Glimmer/Shadow Blade AFTER Rift so Rift doesn't break invis!)
+function H.is_stealth_protected(me, now)
+	local t = now or H.now()
+	local stealth = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE)
+		or NPC.HasModifier(me, "modifier_item_silver_edge_windwalk")
+		or NPC.HasModifier(me, "modifier_item_invisibility_edge_windwalk")
+		or NPC.HasModifier(me, "modifier_item_glimmer_cape_fade")
+		or ((t - (state.escape_invis_at or 0)) <= 0.75)
+	if not stealth then return false end
+	local revealed = NPC.HasModifier(me, "modifier_item_dustofappearance")
+		or NPC.HasModifier(me, "modifier_truesight")
+		or NPC.HasModifier(me, "modifier_slardar_amplify_damage")
+		or NPC.HasModifier(me, "modifier_bounty_hunter_track")
+		or (next(state.targeted_projs) ~= nil)
+	return not revealed
+end
+
+-- Core 15 Puck Escape Items (invis_pass=false runs mobility/survival BEFORE Waning Rift; invis_pass=true pops Glimmer/Silver Edge/Shadow Blade AFTER Rift/Orb so nothing breaks invis!)
 function H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, closest_enemy, closest_d, hp_pct, allow_in_phase, now, invis_pass)
 	local invis = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE)
 	local debuff_imm = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE)
 		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
+	local already_eth = NPC.HasModifier(me, "modifier_ghost_state")
+		or NPC.HasModifier(me, "modifier_item_ethereal_blade_ethereal")
+		or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE)
 	local incoming = (next(state.targeted_projs) ~= nil) or (next(state.phase_casts) ~= nil)
 
 	for _, mname in ipairs(ui.escape_items:ListEnabled() or {}) do
 		local id = H.find_item_by_menu(mname)
 		if id and id ~= "fallen_sky" and id ~= "wind_waker" and id ~= "eul" then
-			local is_invis_item = (id == "glimmer" or id == "shadow_blade")
+			local is_invis_item = (id == "glimmer" or id == "silver_edge" or id == "shadow_blade")
 			if (invis_pass and is_invis_item) or ((not invis_pass) and (not is_invis_item)) then
 				local ok, ent = H.can_cast_action(me, id, allow_in_phase)
 				if ok and ent then
@@ -5047,26 +5083,32 @@ function H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, c
 					elseif id == "disperser" then
 						fire = not NPC.HasModifier(me, "modifier_item_disperser_movespeed_buff")
 					elseif id == "manta" then
-						fire = danger_close or incoming or hp_pct <= 70 or (not state.orb and near_danger)
+						fire = danger_close or incoming or hp_pct <= 75 or (not state.orb and near_danger)
 					elseif id == "lotus" then
-						fire = (near_danger or incoming or hp_pct <= 80)
+						fire = (near_danger or incoming or hp_pct <= 85)
 							and not NPC.HasModifier(me, "modifier_item_lotus_orb_active")
-					elseif id == "ghost" then
-						fire = (near_danger or incoming or hp_pct <= 80)
-							and not debuff_imm
-							and not NPC.HasModifier(me, "modifier_ghost_state")
+					elseif id == "ghost" or id == "ethereal" then
+						fire = (not already_eth) and (near_danger or incoming or hp_pct <= 90 or not state.orb)
 					elseif id == "bkb" or id == "minotaur_horn" then
 						fire = (not debuff_imm) and (danger_close or incoming or (near_danger and hp_pct <= 75) or hp_pct <= 55)
 					elseif id == "glimmer" then
 						fire = (not invis) and not NPC.HasModifier(me, "modifier_item_glimmer_cape_fade")
-							and (near_danger or incoming or hp_pct <= 85 or not state.orb)
+							and ((not state.orb) or (danger_close and hp_pct <= 45))
+					elseif id == "silver_edge" then
+						fire = (not invis) and not NPC.HasModifier(me, "modifier_item_silver_edge_windwalk")
+							and not NPC.HasModifier(me, "modifier_item_invisibility_edge_windwalk")
+							and ((not state.orb) or (danger_close and hp_pct <= 45))
 					elseif id == "shadow_blade" then
 						fire = (not invis) and not NPC.HasModifier(me, "modifier_item_invisibility_edge_windwalk")
 							and not NPC.HasModifier(me, "modifier_item_silver_edge_windwalk")
+							and ((not state.orb) or (danger_close and hp_pct <= 45))
 					end
 					if fire then
 						local sent, sent_ent = H.cast_order(me, id, tgt, pos, true)
 						if sent then
+							if is_invis_item then
+								state.escape_invis_at = now
+							end
 							H.begin_pending_cast(me, id, sent_ent, tgt, pos, now, false)
 							H.dbg("Escape: Item " .. id)
 							return true
@@ -5129,6 +5171,15 @@ function H.run_escape(me, now)
 	if cycloned then
 		if H.has_wind_waker_cyclone(me)
 			and cyc_rem > 0.12 and now - state.last_move_at >= 0.10 and H.queue_len() < 2 then
+			NPC.MoveTo(me, esc_pos, false, false, false, false, K.ORDER_ID, false)
+			state.last_move_at = now
+		end
+		return true
+	end
+
+	-- 0B. STEALTH PROTECTION (Silver Edge / Shadow Blade / Glimmer): NEVER break invisibility with spells or items while undetected!
+	if (not phased) and H.is_stealth_protected(me, now) then
+		if now - state.last_move_at >= 0.10 and H.queue_len() < 2 then
 			NPC.MoveTo(me, esc_pos, false, false, false, false, K.ORDER_ID, false)
 			state.last_move_at = now
 		end
@@ -5276,15 +5327,14 @@ function H.run_escape(me, now)
 		end
 	end
 
-	-- 7. Escape Mobility & Survival Items (Force Staff, Hurricane Pike, Disperser, Manta, Lotus, Ghost, BKB, Minotaur Horn)
-	-- Fixed deadlock: runs cleanly both when Phase Shift is on CD AND while Escape Orb is in flight!
+	-- 7. Escape Mobility & Survival Items (Force Staff, Hurricane Pike, Disperser, Manta, Lotus, Ghost, Ethereal Blade, BKB, Minotaur Horn)
 	if (not ok_phase) or (state.orb ~= nil) then
 		if H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, closest_enemy, closest_d, hp_pct, false, now, false) then
 			return true
 		end
 	end
 
-	-- 8. Waning Rift hop toward escape direction (before Invis items so Rift never breaks your own Glimmer/Shadow Blade!)
+	-- 8. Waning Rift hop toward escape direction (before Invis items so Rift never breaks your own Silver Edge / Shadow Blade / Glimmer!)
 	if ok_rift and rift and ((not ok_phase) or (state.orb ~= nil)) and (not invis or (danger_close and hp_pct <= 30)) then
 		local r_dist = H.get_rift_stats(me, rift)
 		local jump_pt = H.find_traversable_near(mp, H.extend2d(mp, esc_pos, r_dist - 10, fwd), r_dist)
@@ -5296,7 +5346,7 @@ function H.run_escape(me, now)
 		end
 	end
 
-	-- 8B. Invisibility Escape Items (Glimmer Cape / Shadow Blade / Silver Edge — popped AFTER Orb & Rift so invis stays intact!)
+	-- 8B. Invisibility Escape Items (Glimmer Cape / Silver Edge / Shadow Blade — popped AFTER Orb & Rift; Stealth Protection keeps invis unbroken!)
 	if (not ok_phase) or (state.orb ~= nil) then
 		if H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, closest_enemy, closest_d, hp_pct, false, now, true) then
 			return true
@@ -5322,7 +5372,7 @@ function H.run_escape(me, now)
 end
 
 -- ============================================================================
--- Fountain-Jaunt Engine (TP + Orb Refill -> Auto Bottle -> 0.15s Jaunt Snap Back!)
+-- Fountain-Jaunt Engine (Zero-Turn Orb -> Instant TP -> Bottle -> Guaranteed Jaunt!)
 -- ============================================================================
 function H.find_tp_item(me)
 	if not me then return nil end
@@ -5361,8 +5411,9 @@ function H.start_fountain_jaunt(me, now)
 	local mp = Entity.GetAbsOrigin(me)
 	if not mp then return false end
 	local fpos = H.get_fountain_pos(me)
-	if not fpos or H.dist2d(mp, fpos) <= 1500 then
-		H.dbg("Fountain-Jaunt: already near fountain")
+	if not fpos then return false end
+	if NPC.HasModifier(me, "modifier_fountain_aura_buff") or H.dist2d(mp, fpos) <= 950 then
+		H.dbg("Fountain-Jaunt: already on fountain")
 		return false
 	end
 
@@ -5372,17 +5423,23 @@ function H.start_fountain_jaunt(me, now)
 		return false
 	end
 
+	local jaunt_ab = H.get_action_entity(me, "jaunt")
+	local jaunt_active = jaunt_ab and Ability.IsActivated(jaunt_ab) and not Ability.IsHidden(jaunt_ab)
+
 	-- If an Orb is already flying with enough time left (>= 2.2s), go straight into TP!
-	if state.orb and H.orb_remaining_time(now) >= 2.2 then
-		state.orb.is_fountain_jaunt = true
+	if (state.orb and H.orb_remaining_time(now) >= 2.2) or (jaunt_active and not state.orb) then
+		if state.orb then state.orb.is_fountain_jaunt = true end
 		state.fountain_jaunt = {
 			stage = "tp",
 			started_at = now,
+			orb_cd_before = 0,
+			start_pos = H.copy_vec(mp),
 			tp_sent_at = 0,
 			tp_started_at = 0,
+			chan_ended_at = 0,
 			on_fountain_at = 0,
 			bottle_sipped_at = 0,
-			orb_is_curved = state.orb.is_curveball == true,
+			orb_is_curved = state.orb and state.orb.is_curveball == true or false,
 		}
 		H.dbg("Fountain-Jaunt: reusing flying Orb -> TP to fountain!")
 		return true
@@ -5398,32 +5455,21 @@ function H.start_fountain_jaunt(me, now)
 	local orb_max = Ability.GetLevelSpecialValueFor(orb, "max_distance") or 1950
 	if orb_max <= 0 then orb_max = 1950 end
 
-	-- Pick a safe launch direction away from nearby enemies (or forward / away from fountain)
+	-- ZERO-TURN LAUNCH: fire in Puck's current facing direction (0.00s turn time -> saves 0.25s for TP + Jaunt window!)
 	local dx, dy = 1, 0
-	local sx, sy, cnt = 0, 0, 0
-	for _, tr in pairs(state.enemies) do
-		if tr.alive and not tr.dormant and tr.pos and H.dist2d(mp, tr.pos) <= 1500 then
-			sx = sx + (mp.x - tr.pos.x)
-			sy = sy + (mp.y - tr.pos.y)
-			cnt = cnt + 1
-		end
-	end
-	if cnt > 0 then
-		local nx, ny, nl = H.norm2d(sx, sy)
-		if nl > 0.01 then dx, dy = nx, ny end
-	elseif Entity.GetRotation then
+	if Entity.GetRotation then
 		local fwd = Entity.GetRotation(me):GetForward():Normalized()
 		dx, dy = fwd.x, fwd.y
 	end
 
 	local cast_pos, vec_end
 	if is_vec then
-		-- Curveball maximum-duration U-arc (~4.5–5.2s flight window for 3.0s TP + full Fountain/Bottle refill!)
-		cast_pos = Vector(mp.x + dx * 520, mp.y + dy * 520, H.ground_z(mp.x + dx * 520, mp.y + dy * 520, mp.z))
-		local ang = 2.53
+		-- Curveball maximum-duration U-arc (0.00s turn -> ~3.8-4.5s flight window for TP + Fountain + Bottle refill!)
+		cast_pos = Vector(mp.x + dx * 440, mp.y + dy * 440, H.ground_z(mp.x + dx * 440, mp.y + dy * 440, mp.z))
+		local ang = 2.65
 		local ca, sa = math.cos(ang), math.sin(ang)
 		local rx, ry = dx * ca - dy * sa, dx * sa + dy * ca
-		vec_end = Vector(cast_pos.x + rx * 860, cast_pos.y + ry * 860, cast_pos.z)
+		vec_end = Vector(cast_pos.x + rx * 950, cast_pos.y + ry * 950, cast_pos.z)
 	else
 		local aim_d = math.max(900, orb_max - 40)
 		cast_pos = Vector(mp.x + dx * aim_d, mp.y + dy * aim_d, H.ground_z(mp.x + dx * aim_d, mp.y + dy * aim_d, mp.z))
@@ -5433,8 +5479,11 @@ function H.start_fountain_jaunt(me, now)
 	state.fountain_jaunt = {
 		stage = "orb",
 		started_at = now,
+		orb_cd_before = Ability.GetCooldown(orb) or 0,
+		start_pos = H.copy_vec(mp),
 		tp_sent_at = 0,
 		tp_started_at = 0,
+		chan_ended_at = 0,
 		on_fountain_at = 0,
 		bottle_sipped_at = 0,
 		orb_is_curved = is_vec,
@@ -5443,7 +5492,7 @@ function H.start_fountain_jaunt(me, now)
 	local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, cast_pos, true, vec_end)
 	if sent then
 		H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
-		H.dbg(is_vec and "Fountain-Jaunt: launched Curveball U-arc Orb (~4.5s)!" or "Fountain-Jaunt: launched max-range Orb!")
+		H.dbg(is_vec and "Fountain-Jaunt: 0-turn Curveball U-arc Orb launched!" or "Fountain-Jaunt: 0-turn max-range Orb launched!")
 		return true
 	end
 
@@ -5463,15 +5512,27 @@ function H.run_fountain_jaunt(me, now)
 	end
 
 	-- Safety timeout
-	if (now - fj.started_at) > 6.8 then
+	if (now - fj.started_at) > 7.5 then
 		state.fountain_jaunt = nil
 		return false
 	end
 
-	-- Stage 1: Finish Orb cast animation
+	local orb_ab = H.get_action_entity(me, "orb")
+	local jaunt_ab = H.get_action_entity(me, "jaunt")
+	local jaunt_active = jaunt_ab ~= nil and Ability.IsActivated(jaunt_ab) and not Ability.IsHidden(jaunt_ab)
+	local orb_launched = (state.orb ~= nil)
+		or jaunt_active
+		or (orb_ab ~= nil and (Ability.GetCooldown(orb_ab) or 0) > (fj.orb_cd_before or 0) + 0.05)
+
+	-- Stage 1: Finish Orb cast animation with ZERO wasted frames -> immediately start TP!
 	if fj.stage == "orb" then
-		if H.tick_pending_cast(me, now) then return true end
-		if state.orb or (now - fj.started_at) >= 0.32 then
+		if orb_launched then
+			state.pending_cast = nil
+			if state.orb then state.orb.is_fountain_jaunt = true end
+			fj.stage = "tp"
+		elseif H.tick_pending_cast(me, now) then
+			return true
+		elseif (now - fj.started_at) >= 0.28 then
 			if state.orb then state.orb.is_fountain_jaunt = true end
 			fj.stage = "tp"
 		else
@@ -5479,17 +5540,18 @@ function H.run_fountain_jaunt(me, now)
 		end
 	end
 
-	-- Abort cleanly if Orb vanished before we could return
-	if not state.orb then
-		if fj.stage ~= "orb" then
-			state.fountain_jaunt = nil
-			return false
-		end
+	-- NEVER abort while Ethereal Jaunt is still active (even if LinearProjectiles dropped state.orb across the map!)
+	if fj.stage ~= "orb" and (not state.orb) and (not jaunt_active) and (now - fj.started_at) >= 0.55 then
+		H.dbg("Fountain-Jaunt: Orb expired before return")
+		state.fountain_jaunt = nil
+		return false
 	end
 
-	local on_fountain = (H.dist2d(mp, fpos) <= 1450) or NPC.HasModifier(me, "modifier_fountain_aura_buff")
+	local dist_f = H.dist2d(mp, fpos)
+	local jumped_home = fj.start_pos ~= nil and H.dist2d(mp, fj.start_pos) >= 1600 and dist_f <= 2400
+	local on_fountain = (dist_f <= 2100) or NPC.HasModifier(me, "modifier_fountain_aura_buff") or jumped_home
 
-	-- Stage 2: Cast TP Scroll / Boots of Travel to Fountain
+	-- Stage 2: Cast TP Scroll / Boots of Travel to Fountain immediately
 	if fj.stage == "tp" then
 		if on_fountain then
 			fj.stage = "refill"
@@ -5497,11 +5559,12 @@ function H.run_fountain_jaunt(me, now)
 		elseif H.is_hero_channelling(me) then
 			fj.stage = "channeling"
 			fj.tp_started_at = now
+			fj.chan_ended_at = 0
 			return true
-		elseif (now - fj.tp_sent_at) >= 0.22 then
+		elseif (now - fj.tp_sent_at) >= 0.16 then
 			local tp_ent = H.find_tp_item(me)
 			if not tp_ent then
-				if (now - fj.started_at) >= 0.90 then
+				if (now - fj.started_at) >= 1.10 then
 					state.fountain_jaunt = nil
 					return false
 				end
@@ -5517,13 +5580,19 @@ function H.run_fountain_jaunt(me, now)
 		end
 	end
 
-	-- Stage 3: Channeling TP to Fountain (NEVER issue Move/Spell orders that break TP!)
+	-- Stage 3: Channeling TP to Fountain (NEVER cancel TP & give 0.30s arrival grace when channel ends!)
 	if fj.stage == "channeling" then
 		if on_fountain then
 			fj.stage = "refill"
 			fj.on_fountain_at = now
+		elseif H.is_hero_channelling(me) then
+			fj.chan_ended_at = 0
+			return true
 		else
-			if not H.is_hero_channelling(me) and (now - fj.tp_started_at) >= 0.35 then
+			if fj.chan_ended_at == 0 then
+				fj.chan_ended_at = now
+			end
+			if (now - fj.chan_ended_at) >= 0.30 then
 				H.dbg("Fountain-Jaunt: TP cancelled, aborting")
 				state.fountain_jaunt = nil
 				return false
@@ -5532,34 +5601,46 @@ function H.run_fountain_jaunt(me, now)
 		end
 	end
 
-	-- Stage 4: Refilling on Fountain -> sip Bottle -> Auto-Jaunt 0.15s before Orb expires!
+	-- Stage 4: Refilling on Fountain -> sip Bottle -> GUARANTEED Ethereal Jaunt snap back!
 	if fj.stage == "refill" then
-		local orb_rem = H.orb_remaining_time(now)
-		local lead = 0.16 + H.ping()
+		local orb_rem = state.orb and H.orb_remaining_time(now) or 0.15
+		local lead = 0.28 + H.ping()
 		local hp = H.hp_pct(me)
 		local mpp = H.mp_pct(me)
+		local on_f_time = now - (fj.on_fountain_at or now)
 
-		-- Sip Bottle while on fountain (fountain refills charge back to 3/3 immediately for bonus regen!)
+		-- Sip Bottle while on fountain (fountain refills charge right back to 3/3 for instant burst regen!)
 		local bot = NPC.GetItem(me, "item_bottle", true)
 		local bot_charges = (bot and Item.GetCurrentCharges) and (Item.GetCurrentCharges(bot) or 0) or 3
 		if bot and Item.IsItemEnabled(bot) and bot_charges > 0 and (Ability.GetCooldown(bot) or 99) <= 0.05
-			and (hp < 96 or mpp < 96) and not NPC.HasModifier(me, "modifier_bottle_regeneration")
-			and (now - fj.bottle_sipped_at) >= 0.40 and orb_rem > (lead + 0.18) then
+			and (hp < 95 or mpp < 95) and not NPC.HasModifier(me, "modifier_bottle_regeneration")
+			and (now - fj.bottle_sipped_at) >= 0.35 and orb_rem > (lead + 0.15) then
 			Ability.CastNoTarget(bot, false, false, true, K.ORDER_ID)
 			fj.bottle_sipped_at = now
 		end
 
-		local full_refilled = (now - fj.on_fountain_at) >= 0.55 and hp >= 98 and mpp >= 98 and (not bot or bot_charges >= 3)
-		if orb_rem <= lead or (full_refilled and orb_rem <= 0.85) then
-			local ok_j, jaunt = H.can_cast_action(me, "jaunt", true)
-			if ok_j and jaunt then
-				local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
-				if sent then
-					H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
-					H.dbg(string.format("Fountain-Jaunt: Snapped back! (rem=%.2fs HP=%d%% MP=%d%%)", orb_rem, hp, mpp))
-					state.fountain_jaunt = nil
-					return true
+		-- Done if we already snapped back off the fountain after sending Jaunt!
+		if fj.jaunt_sent_at and fj.jaunt_sent_at > 0 and ((not on_fountain) or (not jaunt_active and not state.orb)) then
+			state.fountain_jaunt = nil
+			return false
+		end
+
+		local full_refilled = (on_f_time >= 0.35) and (hp >= 95) and (mpp >= 95) and (not bot or bot_charges >= 3)
+		local must_jaunt_now = (orb_rem <= lead)
+			or full_refilled
+			or ((not state.orb) and jaunt_active and on_f_time >= 0.35)
+
+		if must_jaunt_now then
+			if jaunt_ab and (jaunt_active or state.orb ~= nil) then
+				if (not fj.jaunt_sent_at) or (now - fj.jaunt_sent_at) >= 0.06 then
+					Ability.CastNoTarget(jaunt_ab, false, false, true, K.ORDER_ID)
+					fj.jaunt_sent_at = now
+					H.dbg(string.format("Fountain-Jaunt: Casting Ethereal Jaunt! (rem=%.2fs HP=%d%% MP=%d%%)", orb_rem, hp, mpp))
 				end
+				return true
+			else
+				state.fountain_jaunt = nil
+				return false
 			end
 		end
 		return true
@@ -6144,14 +6225,19 @@ function H.combo_handle_phase(me, target, now)
 
 	local phase_rem = H.phase_remaining(me)
 
-	-- Adopt safe_stall automatically if Auto-Dodge triggered Phase Shift while holding Combo!
-	if state.combo_phase_mode ~= "safe_stall" and state.combo_phase_mode ~= "shard_tap" then
-		local auto_exit = ui.elusive_auto_exit:Get()
-		local use_ww = ui.elusive_use_windwaker:Get() or (state.combo_force_ww == true)
-		local low_hp = H.hp_pct(me) <= (ui.elusive_exit_hp:Get() or 50)
-		if auto_exit or use_ww or low_hp then
-			state.combo_phase_mode = "safe_stall"
+	-- Adopt ww_stall / safe_stall automatically if Auto-Dodge triggered Phase Shift while holding Combo!
+	if state.combo_phase_mode ~= "safe_stall" and state.combo_phase_mode ~= "ww_stall" and state.combo_phase_mode ~= "shard_tap" then
+		if state.combo_force_ww == true then
+			state.combo_phase_mode = "ww_stall"
 			state.combo_phase_entered = false
+		else
+			local auto_exit = ui.elusive_auto_exit:Get()
+			local use_ww = ui.elusive_use_windwaker:Get()
+			local low_hp = H.hp_pct(me) <= (ui.elusive_exit_hp:Get() or 50)
+			if auto_exit or use_ww or low_hp then
+				state.combo_phase_mode = "safe_stall"
+				state.combo_phase_entered = false
+			end
 		end
 	end
 
@@ -6164,6 +6250,54 @@ function H.combo_handle_phase(me, target, now)
 			-- Hold until 0.10s before Phase Shift ends (NO 2.95s cap — guarantees Wind Waker/Jaunt/Blink window always fires!)
 			state.combo_phase_until = now + math.max(0.28, phase_rem - 0.10)
 		end
+	end
+
+	-- DEDICATED WIND WAKER / EUL SELF-COMBO PHASE STALL:
+	-- Never gets stolen by early Jaunt/Blink or early-released! Holds full Phase Shift -> lifts SELF into Wind Waker (gliding on flank) / Eul at phase_rem <= 0.34!
+	if state.combo_phase_mode == "ww_stall" then
+		local ctx = H.combo_build_ctx(me, target, now, true)
+		local emergency = ctx.my_hp <= ctx.exit_hp
+		local ww_ready = H.can_cast_action(me, "wind_waker", true) or H.can_cast_action(me, "eul", true)
+
+		-- Priority #1: At end of Phase Shift (<= 0.34s, or <= 0.45s on low HP), IMMEDIATELY self-cast Wind Waker / Eul!
+		if ww_ready and phase_rem <= (emergency and 0.45 or 0.34) then
+			local ok_c, cid = H.cast_self_cyclone(me, ctx.mp, now, false)
+			if ok_c then
+				state.combo_phase_mode = nil
+				state.combo_phase_stalled_round = false
+				state.safe_casts = 0
+				state.safe_used = {}
+				H.dbg("Wind Waker Combo: Phase Shift -> Self " .. tostring(cid) .. "!")
+				return true, false
+			end
+		end
+
+		-- Fallback ONLY if both Wind Waker & Eul are on CD: clean Jaunt -> Flank Blink -> Fallen Sky exit at end of Phase Shift!
+		if not ww_ready and phase_rem <= 0.32 then
+			if ctx.use_jaunt and ctx.ok_jaunt and state.orb then
+				local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
+				if sent then
+					state.combo_phase_mode = nil
+					state.combo_phase_stalled_round = false
+					state.safe_casts = 0
+					state.safe_used = {}
+					H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
+					H.dbg("Wind Waker Combo: Phase Shift -> Orb Jaunt (WW on CD)")
+					return true, false
+				end
+			end
+			if ctx.ok_blink and H.combo_cast_reposition_blink(ctx, true, emergency) then
+				return true, false
+			end
+		end
+
+		if now < state.combo_phase_until then
+			return true, false
+		end
+		state.combo_phase_release_until = now + 0.35
+		state.combo_phase_mode = nil
+		state.combo_phase_stalled_round = false
+		return false, true
 	end
 
 	if state.combo_phase_mode == "safe_stall" then
@@ -6847,14 +6981,199 @@ function H.run_combo_pro(ctx)
 end
 
 -- ============================================================================
+-- DEDICATED WIND WAKER / EUL SELF-COMBO ENGINE (Clean 3-Stage Pro Loop!)
+--   Stage 1: Blink -> 0-tick Amps -> Control -> Coil + Rift + Curved Orb + Burst Items
+--   Stage 2: Guaranteed Phase Shift (3.25s, Shard + Scepter Coil) -> Self Wind Waker (gliding on flank) / Eul
+--   Stage 3: Frame-0 Landing Round 2 (Rift / Orb / Items / Refresher) + Hit-and-Kite
+-- ============================================================================
+function H.run_combo_windwaker(ctx)
+	local sit = ctx.sit
+	local emergency = (ctx.my_hp <= ctx.exit_hp) and (ctx.danger_close or ctx.dist <= 950)
+	local ww_ready = H.can_cast_action(ctx.me, "wind_waker", true) or H.can_cast_action(ctx.me, "eul", true)
+
+	-- 0. Emergency HP Save: Phase Shift -> Self Wind Waker (gliding away!) -> Jaunt -> Blink
+	if emergency then
+		if ctx.use_phase and ctx.ok_phase and not H.is_phased(ctx.me) then
+			local sent, sent_ent = H.cast_order(ctx.me, "phase", nil, nil, true)
+			if sent then
+				state.combo_phase_mode = "ww_stall"
+				state.combo_phase_entered = false
+				state.combo_phase_stalled_round = true
+				H.begin_pending_cast(ctx.me, "phase", sent_ent, nil, nil, ctx.now, false)
+				H.dbg("Wind Waker Combo: Emergency Phase Shift -> Self WW!")
+				return
+			end
+		end
+		if ww_ready then
+			local ok_c, cid = H.cast_self_cyclone(ctx.me, ctx.mp, ctx.now, false)
+			if ok_c then
+				state.safe_casts = 0
+				state.safe_used = {}
+				H.dbg("Wind Waker Combo: Emergency Self " .. tostring(cid))
+				return
+			end
+		end
+		if ctx.use_jaunt and ctx.ok_jaunt and state.orb then
+			local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
+			if sent then
+				H.begin_pending_cast(ctx.me, "jaunt", sent_ent, nil, nil, ctx.now, false)
+				return
+			end
+		end
+		if H.combo_cast_reposition_blink(ctx, false, true) then return end
+		if H.try_escape_fallen_sky(ctx.me, ctx.mp, ctx.esc_pos, ctx.fwd, false, ctx.now) then return end
+		if ctx.now - state.last_move_at >= 0.10 and H.queue_len() < 2 then
+			NPC.MoveTo(ctx.me, ctx.esc_pos, false, false, false, false, K.ORDER_ID, false)
+			state.last_move_at = ctx.now
+		end
+		return
+	end
+
+	-- 1. Safe Outer-Edge Blink Engage into spell range
+	if H.combo_cast_blink_in(ctx) then return end
+
+	-- 2. Enemy in Cyclone: wait cleanly and hit frame-0 landing Coil / Rift!
+	if ctx.tr.invuln and ctx.air_rem > 0 then
+		if ctx.air_rem <= (0.14 + H.ping()) then
+			if H.combo_cast_coil(ctx) then return end
+			if H.combo_cast_rift(ctx) then return end
+		end
+		H.control_units(ctx.me, ctx.target, ctx.now)
+		H.try_attack_or_move(ctx.me, ctx.target, ctx.tr, ctx.now, ctx.break_phase, true)
+		return
+	end
+
+	-- 3. STAGE 1 — FULL BURST DUMP (cast ALL ready spells & items cleanly BEFORE entering Phase Shift / Wind Waker!)
+	if sit.is_bkb_active then
+		if H.combo_cast_item_pass(ctx, true, false) then return end
+		if ctx.coil_pierce and H.combo_cast_coil(ctx) then return end
+		if H.combo_cast_item_pass(ctx, false, false) then return end
+	else
+		-- 3A. 0-Tick Instant Amps (Shiva / Veil / Crella's Crozier)
+		H.combo_fire_instant_amps(ctx)
+
+		-- 3B. Opener Control (Hex / Abyssal / Nullifier / Bloodthorn / Orchid)
+		if H.combo_cast_item_pass(ctx, true, false) then return end
+
+		-- 3C. Scepter Coil-First Priority
+		local scepter_coil_now = ctx.has_scepter and ui.scepter_coil_first:Get()
+		if scepter_coil_now then
+			if H.combo_cast_coil(ctx) then return end
+		end
+
+		-- 3D. Ethereal Blade Before Spells
+		if ui.full_dmg_eblade_first:Get() then
+			if H.combo_cast_ethereal_direct(ctx) then return end
+		end
+
+		-- 3E. Dream Coil + Waning Rift Back-Hop
+		local coil_first = sit.is_channeling or sit.is_clustered or scepter_coil_now
+			or (not ctx.ok_rift) or (ctx.dist > ctx.r_dist + ctx.r_rad - 35)
+		if coil_first then
+			if H.combo_cast_coil(ctx) then return end
+			if H.combo_cast_rift(ctx) then return end
+		else
+			if H.combo_cast_rift(ctx) then return end
+			if H.combo_cast_coil(ctx) then return end
+		end
+
+		-- 3F. Curved Pro Illusory Orb (3.0s arc onto safe combat flank!)
+		if (not state.orb) and ctx.use_orb and ctx.ok_orb and ctx.dist <= 1250 then
+			if H.combo_cast_pro_orb(ctx, false) then return end
+		end
+
+		-- 3G. Remaining Damage Burst Items (Dagon synced to Ethereal, Gleipnir, Atos, Vessel, Fallen Sky)
+		if H.combo_cast_item_pass(ctx, false, false) then return end
+	end
+
+	-- Wait for Ethereal Blade projectile -> Dagon before lifting self into Phase Shift / Wind Waker!
+	if H.combo_dagon_waiting(ctx) then
+		H.control_units(ctx.me, ctx.target, ctx.now)
+		H.try_attack_or_move(ctx.me, ctx.target, ctx.tr, ctx.now, ctx.break_phase, true)
+		return
+	end
+
+	-- 4. STAGE 2 — INVULNERABLE SPELL-RESET BRIDGE (ONLY after burst has been cast!)
+	local did_burst = ((state.safe_casts or 0) > 0) or ctx.coil_active or (state.orb ~= nil)
+	if did_burst then
+		-- 4A. Enter Phase Shift first -> cleanly bridges at phase_rem <= 0.34 into Self Wind Waker / Eul!
+		if ctx.use_phase and ctx.ok_phase and not H.is_phased(ctx.me)
+			and (ww_ready or ctx.scepter_coil_active or ctx.danger_close or ctx.incoming_threat) then
+			local sent, sent_ent = H.cast_order(ctx.me, "phase", nil, nil, true)
+			if sent then
+				state.combo_phase_mode = "ww_stall"
+				state.combo_phase_entered = false
+				state.combo_phase_stalled_round = true
+				H.begin_pending_cast(ctx.me, "phase", sent_ent, nil, nil, ctx.now, false)
+				H.dbg("Wind Waker Combo: Stage 2 Phase Shift -> Self Wind Waker / Eul!")
+				return
+			end
+		end
+
+		-- 4B. Phase Shift is on CD -> IMMEDIATELY self-cast Wind Waker (gliding on combat flank!) or Eul!
+		if ww_ready and (not ctx.ok_phase or not ctx.use_phase) and not H.is_phased(ctx.me) then
+			local ok_c, cid = H.cast_self_cyclone(ctx.me, ctx.mp, ctx.now, false)
+			if ok_c then
+				state.safe_casts = 0
+				state.safe_used = {}
+				H.dbg("Wind Waker Combo: Stage 2 Direct Self " .. tostring(cid) .. "!")
+				return
+			end
+		end
+	end
+
+	-- 5. STAGE 3 — Post-Cyclone / Between-CDs: Curved Orb Jaunt + Refresher Round 2 + Pro Hit-and-Kite!
+	if state.orb and ctx.use_jaunt and ctx.ok_jaunt and (not ww_ready) then
+		local orb_in_leash = (not ctx.coil_active) or (ctx.orb_to_enemy <= 660)
+		local orb_safe = orb_in_leash and (ctx.orb_to_enemy >= (ctx.coil_active and 360 or 450))
+		if (ctx.orb_rem <= 0.45 and orb_safe)
+			or (ui.jaunt_chase:Get() and ctx.dist > 650 and ctx.orb_to_enemy <= 310 and ctx.orb_to_enemy < (ctx.dist - 150)) then
+			local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
+			if sent then
+				state.safe_casts = 0
+				state.safe_used = {}
+				H.begin_pending_cast(ctx.me, "jaunt", sent_ent, nil, nil, ctx.now, false)
+				H.dbg("Wind Waker Combo: Stage 3 Orb Jaunt!")
+				return
+			end
+		end
+	end
+
+	if (not sit.simple_kill) and ctx.my_hp > ctx.exit_hp then
+		local want_ref, ref_ent = H.should_cast_refresher(ctx.me, ctx.target, ctx.tr, ctx.dist, ctx.now, ctx.break_phase)
+		if want_ref and ref_ent then
+			local sent, sent_ent = H.cast_order(ctx.me, "refresher", nil, nil, true)
+			if sent then
+				state.combo_engaged = false
+				state.combo_did_cast = false
+				state.combo_phase_stalled_round = false
+				state.safe_casts = 0
+				state.safe_used = {}
+				H.begin_pending_cast(ctx.me, "refresher", sent_ent, nil, nil, ctx.now, false)
+				H.dbg("Wind Waker Combo: Refresher Round 2!")
+				return
+			end
+		end
+	end
+
+	if (state.safe_casts or 0) > 0 and (not ctx.ok_rift) and (not ctx.ok_coil) then
+		state.safe_used = {}
+		state.safe_casts = 0
+	end
+
+	H.control_units(ctx.me, ctx.target, ctx.now)
+	H.try_attack_or_move(ctx.me, ctx.target, ctx.tr, ctx.now, ctx.break_phase, true)
+end
+
+-- ============================================================================
 -- Main Combo Entrypoint
 -- ============================================================================
 function H.run_combo(me, target, now)
-	-- 1. Target-switch cleanup (keep active safe_stall intact so Phase Shift Jaunt / Wind Waker finishes cleanly!)
+	-- 1. Target-switch cleanup (keep active safe_stall / ww_stall intact so Phase Shift Jaunt / Wind Waker finishes cleanly!)
 	if target ~= state.combo_last_target then
 		state.combo_did_cast = false
 		state.combo_engaged = false
-		if state.combo_phase_mode ~= "safe_stall" then
+		if state.combo_phase_mode ~= "safe_stall" and state.combo_phase_mode ~= "ww_stall" then
 			state.combo_phase_stalled_round = false
 			state.safe_casts = 0
 			state.safe_used = {}
@@ -6910,9 +7229,13 @@ function H.run_combo(me, target, now)
 		return
 	end
 
-	-- 8. Build unified live combat context & execute Unified Pro Combo!
+	-- 8. Build unified live combat context & dispatch to Dedicated Wind Waker Self-Combo OR Unified Pro Combo!
 	local ctx = H.combo_build_ctx(me, target, now, break_phase)
-	H.run_combo_pro(ctx)
+	if state.combo_force_ww then
+		H.run_combo_windwaker(ctx)
+	else
+		H.run_combo_pro(ctx)
+	end
 end
 
 -- ============================================================================
@@ -7665,6 +7988,7 @@ end
 
 function H.run_orb_helper(me, now)
 	if state.fountain_jaunt ~= nil then return false end
+	if H.is_stealth_protected(me, now) then return false end
 	if not state.orb then return false end
 	local ok_j, jaunt = H.can_cast_action(me, "jaunt", true)
 	if not ok_j or not jaunt then return false end
@@ -7978,15 +8302,15 @@ function R.draw_world_visuals(me, scr, now)
 	local pulse = 0.5 + 0.5 * math.sin((os.clock() or 0) * 5.2)
 
 	-- 0. Live Fountain-Jaunt Countdown Pill (always visible while Fountain-Jaunt is active!)
-	if state.fountain_jaunt and state.orb then
+	if state.fountain_jaunt then
 		local fj = state.fountain_jaunt
-		local rem = H.orb_remaining_time(now)
+		local rem = state.orb and H.orb_remaining_time(now) or 0
 		local urgent = rem <= 0.55
 		local is_refill = fj.stage == "refill"
 		local fj_col = urgent and Color(255, 96, 108, 245)
 			or (is_refill and Color(102, 245, 168, 245) or Color(117, 240, 255, 245))
 		local lbl = is_refill and L("pkp_hud_fj_refill") or L("pkp_hud_fj_tp")
-		local t_txt = string.format("%.2fs", rem)
+		local t_txt = state.orb and string.format("%.2fs", rem) or "JAUNT"
 		local h_sp, h_vis = Render.WorldToScreen(Vector(mp.x, mp.y, mp.z + 170))
 		if h_vis and not R.is_in_minimap(h_sp, scr, now) then
 			R.draw_world_pill(h_sp.x, h_sp.y, lbl, fj_col, R.tp_img or R.orb_img, t_txt, fj_col)
@@ -8252,6 +8576,7 @@ function H.reset_state()
 	state.combo_orb_thrown_at = 0
 	state.escape_orb_thrown_at = 0
 	state.escape_blinked_at = 0
+	state.escape_invis_at = 0
 	state.fountain_jaunt = nil
 	state.fountain_cache = nil
 	state.dodge_phase_until = 0
@@ -9754,9 +10079,10 @@ function script.OnUpdate()
 
 	H.compute_best_coil(me, coil_down or ui.auto_coil_blink:Get(), now)
 
-	-- Emergency Auto Phase Shift Dodger runs first (except while actively pressing Escape or refilling on Fountain)
+	-- Emergency Auto Phase Shift Dodger runs first (except while actively pressing Escape, refilling on Fountain, or undetected in Silver Edge/Shadow Blade/Glimmer!)
 	local fj_refill = state.fountain_jaunt ~= nil and state.fountain_jaunt.stage == "refill"
-	if (not escape_down) and (not fj_refill) and H.run_auto_dodge(me, active_key or (state.fountain_jaunt ~= nil), now) then
+	if (not escape_down) and (not fj_refill) and (not H.is_stealth_protected(me, now))
+		and H.run_auto_dodge(me, active_key or (state.fountain_jaunt ~= nil), now) then
 		return
 	end
 
@@ -9813,6 +10139,9 @@ function script.OnUpdate()
 	-- Idle: clear locked_target (keep separate preview_target for indicator) & run passive automations
 	state.locked_target = nil
 	H.select_target(me, false, now)
+
+	-- Never break Silver Edge / Shadow Blade / Glimmer escape invisibility with passive automations!
+	if H.is_stealth_protected(me, now) then return end
 
 	if H.run_orb_helper(me, now) then return end
 	if H.try_self_items(me, now, false, false) then return end
@@ -9985,7 +10314,7 @@ function script.OnLinearProjectileCreate(data)
 		if is_combo_orb then
 			raw_life = math.min(raw_life, 3.0)
 		elseif is_fj and is_curved and raw_life < 2.2 then
-			raw_life = 4.0
+			raw_life = 3.65
 		end
 		state.orb = {
 			handle = data.handle,

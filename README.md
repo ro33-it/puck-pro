@@ -2,7 +2,7 @@
 
 Продвинутый скрипт на **Puck** для Dota 2 (Umbrella API v2.0) со встроенным живым автообновлением через GitHub.
 
-Репозиторий: `https://github.com/ro33-it/puck-pro` · Текущая версия: **`v3.4.0`**
+Репозиторий: `https://github.com/ro33-it/puck-pro` · Текущая версия: **`v3.4.1`**
 
 ---
 
@@ -25,7 +25,7 @@
   - **Экстренный уход при HP%** — мгновенный сейв при просадке HP ниже заданного порога.
   - **Аганим Coil: связка Wind Waker / Eul** — поднимает **себя** в `Wind Waker` (кружась на боевом фланге ~500u, пока бьёт Аганим Coil!) или `Eul` строго во время активного Аганим `Dream Coil` (в конце `Phase Shift` или после прокаста — работает **и в комбо, и в автоиспользовании**!).
 - **Прокаст через Dream Coil** — отдельная клавиша: `Blink` + оптимальный мульти-`Dream Coil` + `Waning Rift` с бесшовным переходом в единый про-прокаст.
-- **Комбо через Ветра (на себя)** — отдельная клавиша: полный про-прокаст + гарантированная связка **`Phase Shift` → `Wind Waker` (с отлётом на фланг) / `Eul`** на себя (работает даже без Аганима!).
+- **Комбо через Ветра (на себя)** — отдельная клавиша на собственном 3-фазном движке: сначала полный бурст (`Blink → Ампы/Контроль → Coil → Rift → Orb → Dagon`), затем гарантированная связка **`Phase Shift` → `Wind Waker` (с отлётом на боевой фланг) / `Eul`** на себя (без сбития и даже без Аганима!) → мгновенный 2-й круг на приземлении.
 
 ### Кайтинг и Хит-энд-ран
 - **Настоящий `Hit → Отход → Hit → Отход`** со строгой синхронизацией по реальному вылету снаряда в `OnProjectile` (ноль сбитых анимаций удара!).
@@ -39,7 +39,7 @@
 ### Эскейп и мобильность
 - Проверенная последовательность: **Blink / Fallen Sky → Phase Shift → Illusory Orb → Ethereal Jaunt** на максимальную дальность (без самосбития анимации орбы!).
 - **Фонтан-Jaunt (TP + Рефилл Орбой)** по отдельной клавише: одно нажатие кидает длинную закрученную `Illusory Orb` (Curveball) -> мгновенно кастует `TP Scroll / Boots of Travel` на фонтан -> пьёт `Bottle` на базе -> показывает живой HUD-таймер и за `0.15s` до конца орбы сам прожимает `Ethereal Jaunt` обратно с полным HP/MP и Bottle!
-- **13 актуальных предметов эскейпа для Puck**: `Fallen Sky`, `Wind Waker`, `Eul`, `Force Staff`, `Hurricane Pike`, `Manta`, `Disperser`, `Lotus Orb`, `Glimmer Cape`, `Shadow Blade / Silver Edge`, `Ghost Scepter`, `BKB`, `Minotaur Horn` + 0-turn Blink по взгляду из `Phase Shift` и авто-диспел сайленса/рута.
+- **15 актуальных предметов эскейпа для Puck**: `Fallen Sky`, `Wind Waker`, `Eul`, `Force Staff`, `Hurricane Pike`, `Manta`, `Disperser`, `Lotus Orb`, `Glimmer Cape`, `Silver Edge`, `Shadow Blade`, `Ghost Scepter`, `Ethereal Blade` (на себя), `BKB`, `Minotaur Horn` + защита инвиза (после `Silver Edge` / `Shadow Blade` / `Glimmer` скрипт не сбивает невидимость, пока враг не раскроет Dust / True Sight), 0-turn Blink и авто-диспел сайленса/рута.
 
 ### Автоиспользование (Auto Usage)
 - **Авто Dream Coil** — поиск лучшей точки мульти-`Dream Coil` с `Blink` и `Waning Rift` + автоматическая связка **Аганим `Dream Coil` → `Phase Shift` → `Wind Waker` (отлёт на фланг) / `Eul`**!
@@ -72,15 +72,15 @@
 Чтобы пользователи автоматически получили новую версию:
 
 1. Обновите версию в `puck_pro.lua`:
-   - `VERSION = "v3.4.0"` (и `pkp_upd_status_lbl`)
+   - `VERSION = "v3.4.1"` (и `pkp_upd_status_lbl`)
    - добавьте описание изменений в `K.CHANGELOG` и `K.CHANGELOG_HISTORY`
 2. Обновите `version.txt`:
    ```txt
-   v3.4.0
+   v3.4.1
    ```
-3. Добавьте блок `[v3.4.0]` в начало `changelog.txt`:
+3. Добавьте блок `[v3.4.1]` в начало `changelog.txt`:
    ```txt
-   [v3.4.0]
+   [v3.4.1]
    ru:
    - Краткое описание изменения
    en:
