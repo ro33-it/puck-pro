@@ -1,3 +1,9 @@
+[v3.4.5]
+ru:
+- Оптимизация FPS в рендере и OnUpdate: убраны сотни вызовов World.GetGroundZ за кадр в 3D-кольцах, добавлено кэширование cos/sin-таблиц и Render.TextSize, отсечение внеэкранных колец до проекции, троттлинг расчёта лучшего Dream Coil (0.08с вне клавиши) и пропуск LinearProjectiles.GetAll() без активной орбы
+en:
+- Major FPS optimization in OnDraw and OnUpdate: eliminated hundreds of per-frame World.GetGroundZ calls in 3D rings, added cached cos/sin LUTs and Render.TextSize cache, off-screen ring culling before projection, 0.08s idle throttling on Best Dream Coil search, and skipped LinearProjectiles.GetAll() when no Orb is active
+
 [v3.4.4]
 ru:
 - Комбо через Ветра (на себя): Ethereal Jaunt теперь прожимается на оптимальной боевой дистанции (~420–660u от противника, больше не улетает далеко на край орбы!) с мгновенным Wind Waker / Eul сразу после Jaunt

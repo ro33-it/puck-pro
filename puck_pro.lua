@@ -1,4 +1,4 @@
--- Puck Pro v3.4.4 for Umbrella API v2.0
+-- Puck Pro v3.4.5 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo, Self Wind Waker Combo, Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.4.4",
+		pkp_upd_status_lbl = "v3.4.5",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -599,7 +599,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.4.4",
+		pkp_upd_status_lbl = "v3.4.5",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -887,7 +887,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.4.4",
+	VERSION = "v3.4.5",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -901,15 +901,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Комбо через Ветра (на себя): Ethereal Jaunt теперь прожимается на оптимальной боевой дистанции (~420–660u от противника, больше не улетает далеко на край орбы!) с мгновенным Wind Waker / Eul сразу после Jaunt",
-			"Фонтан-Jaunt: исправлен ранний возврат с фонтана (OnLinearProjectileCreate занижал длительность 168° Curveball-орбы до 3.7–4.4с вместо реальных ~5.0–5.2с) — теперь Пак хилится на фонтане до самого конца орбы (~4.8с) и восстанавливает максимум HP/MP!",
+			"Оптимизация FPS в рендере и OnUpdate: убраны сотни вызовов World.GetGroundZ за кадр в 3D-кольцах, добавлено кэширование cos/sin-таблиц и Render.TextSize, отсечение внеэкранных колец до проекции, троттлинг расчёта лучшего Dream Coil (0.08с вне клавиши) и пропуск LinearProjectiles.GetAll() без активной орбы",
 		},
 		en = {
-			"Wind Waker / Eul Self-Combo: Ethereal Jaunt now triggers at optimal combat-flank distance (~420-660u from the enemy instead of letting the Orb drift far away!) followed by instant Self Wind Waker / Eul",
-			"Fountain-Jaunt: fixed early return from fountain (OnLinearProjectileCreate underestimated the 168-degree Curveball Orb duration at 3.7-4.4s instead of ~5.0-5.2s) — Puck now heals on fountain all the way to the very end of the Orb (~4.8s) for maximum HP/MP!",
+			"Major FPS optimization in OnDraw and OnUpdate: eliminated hundreds of per-frame World.GetGroundZ calls in 3D rings, added cached cos/sin LUTs and Render.TextSize cache, off-screen ring culling before projection, 0.08s idle throttling on Best Dream Coil search, and skipped LinearProjectiles.GetAll() when no Orb is active",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.4.5",
+			ru = {
+				"Оптимизация FPS в рендере и OnUpdate: убраны сотни вызовов World.GetGroundZ за кадр в 3D-кольцах, добавлено кэширование cos/sin-таблиц и Render.TextSize, отсечение внеэкранных колец до проекции, троттлинг расчёта лучшего Dream Coil (0.08с вне клавиши) и пропуск LinearProjectiles.GetAll() без активной орбы",
+			},
+			en = {
+				"Major FPS optimization in OnDraw and OnUpdate: eliminated hundreds of per-frame World.GetGroundZ calls in 3D rings, added cached cos/sin LUTs and Render.TextSize cache, off-screen ring culling before projection, 0.08s idle throttling on Best Dream Coil search, and skipped LinearProjectiles.GetAll() when no Orb is active",
+			},
+		},
 		{
 			ver = "v3.4.4",
 			ru = {
@@ -2360,6 +2367,7 @@ local state = {
 	anim_threats = {},
 	phase_casts = {},
 	best_coil = nil,
+	best_coil_at = 0,
 	auto_coil_pending_until = 0,
 	upd = {
 		st = "idle",
@@ -2414,6 +2422,9 @@ local R = {
 	minimap_rect = nil,
 	minimap_rect_at = 0,
 	minimap_rect_w = 0,
+	text_sz_cache = {},
+	text_sz_count = 0,
+	ring_lut = {},
 	theme = nil,
 	theme_at = 0,
 	inv_rects = {},
@@ -4764,8 +4775,9 @@ function H.update_orb_tracker(me, now)
 		state.last_orb_cd = o_cd
 	end
 
-	-- Sync live handle/position from LinearProjectiles.GetAll() using H.same_entity (even when lp.source is nil)
-	local all_lp = (LinearProjectiles and type(LinearProjectiles.GetAll) == "function") and LinearProjectiles.GetAll() or nil
+	-- Sync live handle/position from LinearProjectiles.GetAll() ONLY when an Orb/Jaunt is actually active (saves allocations every idle tick!)
+	local all_lp = ((state.orb ~= nil or jaunt_active) and LinearProjectiles and type(LinearProjectiles.GetAll) == "function")
+		and LinearProjectiles.GetAll() or nil
 	if state.orb then
 		local found = false
 		if all_lp then
@@ -7336,12 +7348,28 @@ end
 -- ============================================================================
 -- Best Dream Coil Finder & Auto Dream Coil
 -- ============================================================================
-function H.compute_best_coil(me, allow_blink, now)
+function H.compute_best_coil(me, allow_blink, now, force_now)
 	local coil = H.get_action_entity(me, "coil")
 	if not coil or Ability.GetLevel(coil) <= 0 then
 		state.best_coil = nil
 		return nil
 	end
+	local t_now = now or H.now()
+	if (not force_now) then
+		local need_vis = ui.vis_enable:Get() and ui.vis_coil_best:Get()
+		if (not ui.auto_coil:Get()) and (not need_vis) then
+			state.best_coil = nil
+			return nil
+		end
+		if (Ability.GetCooldown(coil) or 0) > 1.5 then
+			state.best_coil = nil
+			return nil
+		end
+		if state.best_coil_at and t_now >= state.best_coil_at and (t_now - state.best_coil_at) < 0.08 then
+			return state.best_coil
+		end
+	end
+	state.best_coil_at = t_now
 
 	local mp = Entity.GetAbsOrigin(me)
 	local c_range, c_rad = H.get_coil_stats(me, coil)
@@ -8254,8 +8282,8 @@ function R.draw_inventory_badges(me, scr, now)
 	local fsz = math.max(10, math.floor(scr.y / 96))
 	local on_lbl = L("pkp_badge_on")
 	local off_lbl = L("pkp_badge_off")
-	local on_sz = Render.TextSize(R.font_panel, fsz, on_lbl)
-	local off_sz = Render.TextSize(R.font_panel, fsz, off_lbl)
+	local on_sz = R.text_size(R.font_panel, fsz, on_lbl)
+	local off_sz = R.text_size(R.font_panel, fsz, off_lbl)
 	local bw = math.max(28, math.floor(math.max(on_sz.x, off_sz.x) + 8))
 	local bh = math.max(14, math.floor(math.max(on_sz.y, off_sz.y) + 3))
 
@@ -8333,26 +8361,68 @@ function R.is_in_minimap(sp, scr, now)
 	return mr ~= nil and sp.x >= mr.x0 and sp.x <= mr.x1 and sp.y >= mr.y0 and sp.y <= mr.y1
 end
 
--- Clipped 3D ground ring: breaks cleanly at screen edges and minimap so lines NEVER draw over the minimap!
-function R.draw_world_ring(center, radius, color, thickness, segments, z_off, scr, now)
-	segments = segments or 48
-	z_off = z_off or 10
-	local step = (math.pi * 2) / segments
-	local run = {}
-	local function flush()
-		if #run >= 2 then
-			Render.PolyLine(run, color, thickness or 2.0)
-		end
-		run = {}
+function R.text_size(font, size, text)
+	local key = tostring(font) .. ":" .. tostring(size) .. ":" .. tostring(text)
+	local cached = R.text_sz_cache[key]
+	if cached then return cached end
+	if R.text_sz_count >= 256 then
+		R.text_sz_cache = {}
+		R.text_sz_count = 0
 	end
+	local sz = Render.TextSize(font, size, text)
+	R.text_sz_cache[key] = sz
+	R.text_sz_count = R.text_sz_count + 1
+	return sz
+end
+
+function R.get_ring_lut(segments)
+	local lut = R.ring_lut[segments]
+	if lut then return lut end
+	lut = {}
+	local step = (math.pi * 2) / segments
 	for i = 0, segments do
 		local a = i * step
-		local x = center.x + math.cos(a) * radius
-		local y = center.y + math.sin(a) * radius
-		local z = H.ground_z(x, y, center.z) + z_off
-		local sp, vis = Render.WorldToScreen(Vector(x, y, z))
-		if vis and not R.is_in_minimap(sp, scr, now) then
-			run[#run + 1] = sp
+		lut[i] = { c = math.cos(a), s = math.sin(a) }
+	end
+	R.ring_lut[segments] = lut
+	return lut
+end
+
+-- Fast clipped 3D ground ring: off-screen pre-cull, zero World.GetGroundZ raycasts, cached cos/sin LUT & minimap clip!
+function R.draw_world_ring(center, radius, color, thickness, segments, z_off, scr, now)
+	if not center then return end
+	segments = segments or 32
+	z_off = z_off or 10
+	local z = center.z + z_off
+	if scr then
+		local csp, cvis = Render.WorldToScreen(Vector(center.x, center.y, z))
+		if (not cvis) and csp and (csp.x < -scr.x * 0.65 or csp.x > scr.x * 1.65 or csp.y < -scr.y * 0.65 or csp.y > scr.y * 1.65) then
+			return
+		end
+	end
+	local mr = scr and R.refresh_minimap_rect(scr, now or H.now()) or nil
+	local sx_max = scr and (scr.x + 8) or 1e9
+	local sy_max = scr and (scr.y + 8) or 1e9
+	local lut = R.get_ring_lut(segments)
+	local run = {}
+	local n_run = 0
+	local function flush()
+		if n_run >= 2 then
+			Render.PolyLine(run, color, thickness or 2.0)
+		end
+		if n_run > 0 then
+			run = {}
+			n_run = 0
+		end
+	end
+	local cx, cy = center.x, center.y
+	for i = 0, segments do
+		local pt = lut[i]
+		local sp, vis = Render.WorldToScreen(Vector(cx + pt.c * radius, cy + pt.s * radius, z))
+		if vis and sp.x >= -8 and sp.x <= sx_max and sp.y >= -8 and sp.y <= sy_max
+			and not (mr and sp.x >= mr.x0 and sp.x <= mr.x1 and sp.y >= mr.y0 and sp.y <= mr.y1) then
+			n_run = n_run + 1
+			run[n_run] = sp
 		else
 			flush()
 		end
@@ -8363,8 +8433,8 @@ end
 function R.draw_world_pill(cx, cy, text, accent, icon_img, sub_text, sub_col)
 	local th = R.get_theme()
 	local fsz = 12
-	local tsz = Render.TextSize(R.font_panel, fsz, text)
-	local ssz = sub_text and Render.TextSize(R.font_panel, 11, sub_text) or nil
+	local tsz = R.text_size(R.font_panel, fsz, text)
+	local ssz = sub_text and R.text_size(R.font_panel, 11, sub_text) or nil
 	local icon_w = icon_img and 16 or 0
 	local pad_x = 8
 	local gap = icon_img and 6 or 0
@@ -8424,10 +8494,10 @@ function R.draw_world_visuals(me, scr, now)
 			if coil_ready and bc.count >= min_coil and bc.pos then
 				local col = ui.vis_coil_color:Get() or Color(120, 210, 255, 220)
 				local rad = bc.c_rad or 375
-				-- Soft outer glow + crisp main ring + subtle pulsing inner ring
-				R.draw_world_ring(bc.pos, rad + 6, Color(col.r, col.g, col.b, math.floor(45 + 35 * pulse)), 4.5, 48, 8, scr, now)
-				R.draw_world_ring(bc.pos, rad, Color(col.r, col.g, col.b, 225), 2.0, 48, 10, scr, now)
-				R.draw_world_ring(bc.pos, rad * (0.42 + 0.05 * pulse), Color(col.r, col.g, col.b, 85), 1.3, 32, 10, scr, now)
+				-- Soft outer glow + crisp main ring + subtle pulsing inner ring (optimized segment counts!)
+				R.draw_world_ring(bc.pos, rad + 6, Color(col.r, col.g, col.b, math.floor(45 + 35 * pulse)), 4.5, 32, 8, scr, now)
+				R.draw_world_ring(bc.pos, rad, Color(col.r, col.g, col.b, 225), 2.0, 32, 10, scr, now)
+				R.draw_world_ring(bc.pos, rad * (0.42 + 0.05 * pulse), Color(col.r, col.g, col.b, 85), 1.3, 22, 10, scr, now)
 
 				local c_sp, c_vis = Render.WorldToScreen(Vector(bc.pos.x, bc.pos.y, H.ground_z(bc.pos.x, bc.pos.y, bc.pos.z) + 12))
 				if c_vis and not R.is_in_minimap(c_sp, scr, now) then
@@ -8488,7 +8558,7 @@ function R.draw_world_visuals(me, scr, now)
 				end
 			end
 
-			R.draw_world_ring(Vector(o_pos.x, o_pos.y, oz), 145, Color(o_col.r, o_col.g, o_col.b, 120), 1.6, 28, 10, scr, now)
+			R.draw_world_ring(Vector(o_pos.x, o_pos.y, oz), 145, Color(o_col.r, o_col.g, o_col.b, 120), 1.6, 20, 10, scr, now)
 			if o_vis then
 				Render.Circle(o_sp, 20, Color(0, 0, 0, 135), 4.0, 270, 1.0, true, 28)
 				Render.Circle(o_sp, 20, o_col, 2.5, 270, frac, true, 28)
@@ -8562,8 +8632,8 @@ function R.draw_world_visuals(me, scr, now)
 					anchor = Vector(cx / #coiled_list, cy / #coiled_list, cz / #coiled_list)
 				end
 				local base_col = Color(210, 122, 255, 190)
-				R.draw_world_ring(anchor, 606, Color(210, 122, 255, 50), 4.5, 52, 8, scr, now)
-				R.draw_world_ring(anchor, 600, base_col, 2.0, 52, 10, scr, now)
+				R.draw_world_ring(anchor, 606, Color(210, 122, 255, 50), 4.5, 36, 8, scr, now)
+				R.draw_world_ring(anchor, 600, base_col, 2.0, 36, 10, scr, now)
 				local a_sp, a_vis = Render.WorldToScreen(Vector(anchor.x, anchor.y, H.ground_z(anchor.x, anchor.y, anchor.z) + 14))
 				a_vis = a_vis and not R.is_in_minimap(a_sp, scr, now)
 				if a_vis then
@@ -8595,8 +8665,8 @@ function R.draw_world_visuals(me, scr, now)
 				local locked = (state.locked_target == vis_tgt)
 				if ui.target_indicator:Get() then
 					local world_r = math.max(55, (ui.target_ind_size:Get() or 22) * 3.4)
-					R.draw_world_ring(tr.pos, world_r + 5, Color(c.r, c.g, c.b, math.floor(alpha * 0.28)), 4.0, 32, 8, scr, now)
-					R.draw_world_ring(tr.pos, world_r, c, locked and 2.4 or 1.8, 32, 10, scr, now)
+					R.draw_world_ring(tr.pos, world_r + 5, Color(c.r, c.g, c.b, math.floor(alpha * 0.28)), 4.0, 22, 8, scr, now)
+					R.draw_world_ring(tr.pos, world_r, c, locked and 2.4 or 1.8, 22, 10, scr, now)
 				end
 				if ui.target_tracer:Get() then
 					local tsp, tvis = Render.WorldToScreen(Vector(tr.pos.x, tr.pos.y, tr.pos.z + 16))
@@ -8684,6 +8754,7 @@ function H.reset_state()
 	state.anim_threats = {}
 	state.phase_casts = {}
 	state.best_coil = nil
+	state.best_coil_at = 0
 	state.auto_coil_pending_until = 0
 	R.inv_badge_cache_at = -1
 end
@@ -10173,7 +10244,7 @@ function script.OnUpdate()
 		state.fountain_jaunt = nil
 	end
 
-	H.compute_best_coil(me, coil_down or ui.auto_coil_blink:Get(), now)
+	H.compute_best_coil(me, coil_down or ui.auto_coil_blink:Get(), now, coil_down)
 
 	-- Emergency Auto Phase Shift Dodger runs first (except while actively pressing Escape, refilling on Fountain, or undetected in Silver Edge/Shadow Blade/Glimmer!)
 	local fj_refill = state.fountain_jaunt ~= nil and state.fountain_jaunt.stage == "refill"
