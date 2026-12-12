@@ -1,3 +1,13 @@
+[v3.2.7]
+ru:
+- Исправлен Кайтинг: убран преждевременный таймер отмены — отход теперь запускается СТРОГО после реального вылета снаряда в OnProjectile (ноль сбитых анимаций удара!)
+- Полностью удалён старый прокаст и написан с нуля новый 2-режимный комбо-движок с авто-логикой спеллов и предметов (BKB, циклон, ченнелинг, сейв-баффы, эскейпы, кластеры, Scepter/Shard)
+- Новый «Фулл сейф» на чистой 4-фазной логике (Вход -> Молниеносный бурст + отпрыг Rift -> Свежая Сейв-Орба -> Phase Shift -> 0-тик макс-рендж Jaunt) и новый быстрый «Фулл урон»
+en:
+- Fixed Kiting: removed premature windup timer — step-away now triggers STRICTLY after real projectile launch in OnProjectile (zero cancelled attack animations!)
+- Removed old combo completely and built a brand-new 2-mode Auto-Logic combo engine from scratch (auto-adapts to BKB, cyclone, channels, save buffs, escapes, clusters, Scepter/Shard)
+- New 4-phase Full Safe engine (Instant Edge Blink -> Rapid Blitz + Back-Hop Rift -> Fresh Escape Orb -> Phase Shift -> 0-tick Max-Range Jaunt) and faster Full Damage engine
+
 [v3.2.6]
 ru:
 - Полностью переработан «Фулл сейф» прокаст: мгновенный Блинк без разворотов -> быстрый ситуативный прокаст и отпрыг Waning Rift -> свежая Сейв-Орба (полный полёт 2.6с) -> Phase Shift (Shard + Scepter Coil) -> 0-тик Ethereal Jaunt на макс дистанцию
