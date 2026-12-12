@@ -1,3 +1,9 @@
+[v3.4.7]
+ru:
+- Исправлен Ethereal Jaunt «под цель» в обычном комбо: «Авто-Jaunt для догона» больше НЕ прыгает в упор под врага на средней дистанции (650–1000u) — срабатывает только для добивания реально убегающей лоу-ХП цели дальше 1050u без лишних врагов рядом
+en:
+- Fixed Ethereal Jaunt teleporting directly under the target in normal Combo: Auto Jaunt to Chase no longer dives into melee at normal 650-1000u fight range — only triggers to finish a fleeing low-HP target beyond 1050u when safe
+
 [v3.4.6]
 ru:
 - Исправлен мгновенный Ethereal Jaunt сразу после броска Illusory Orb в основном комбо (H.run_combo_pro и Phase Shift): добавлена обязательная проверка минимального времени полёта (>=0.55с) и дистанции орбы (>=280u), чтобы Пак никогда не прыгал на орбу на месте

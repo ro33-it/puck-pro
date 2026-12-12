@@ -1,4 +1,4 @@
--- Puck Pro v3.4.6 for Umbrella API v2.0
+-- Puck Pro v3.4.7 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo, Self Wind Waker Combo, Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.4.6",
+		pkp_upd_status_lbl = "v3.4.7",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -599,7 +599,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.4.6",
+		pkp_upd_status_lbl = "v3.4.7",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -887,7 +887,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.4.6",
+	VERSION = "v3.4.7",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -901,13 +901,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Исправлен мгновенный Ethereal Jaunt сразу после броска Illusory Orb в основном комбо (H.run_combo_pro и Phase Shift): добавлена обязательная проверка минимального времени полёта (>=0.55с) и дистанции орбы (>=280u), чтобы Пак никогда не прыгал на орбу на месте",
+			"Исправлен Ethereal Jaunt «под цель» в обычном комбо: «Авто-Jaunt для догона» больше НЕ прыгает в упор под врага на средней дистанции (650–1000u) — срабатывает только для добивания реально убегающей лоу-ХП цели дальше 1050u без лишних врагов рядом",
 		},
 		en = {
-			"Fixed instant Ethereal Jaunt right after casting Illusory Orb in main Combo (H.run_combo_pro and Phase Shift): added minimum Orb flight age (>=0.55s) and travel distance (>=280u) guards so Puck never Jaunts in place",
+			"Fixed Ethereal Jaunt teleporting directly under the target in normal Combo: Auto Jaunt to Chase no longer dives into melee at normal 650-1000u fight range — only triggers to finish a fleeing low-HP target beyond 1050u when safe",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.4.7",
+			ru = {
+				"Исправлен Ethereal Jaunt «под цель» в обычном комбо: «Авто-Jaunt для догона» больше НЕ прыгает в упор под врага на средней дистанции (650–1000u) — срабатывает только для добивания реально убегающей лоу-ХП цели дальше 1050u без лишних врагов рядом",
+			},
+			en = {
+				"Fixed Ethereal Jaunt teleporting directly under the target in normal Combo: Auto Jaunt to Chase no longer dives into melee at normal 650-1000u fight range — only triggers to finish a fleeing low-HP target beyond 1050u when safe",
+			},
+		},
 		{
 			ver = "v3.4.6",
 			ru = {
@@ -6858,9 +6867,11 @@ function H.run_combo_pro(ctx)
 				end
 			end
 		end
-		-- Aggressive Jaunt Chase (from Full Damage: catches fleeing targets when healthy!)
-		if ui.jaunt_chase:Get() and orb_age >= 0.45 and ctx.orb_dist >= 260 and ctx.my_hp > (ctx.exit_hp + 10) and ctx.dist > 650
-			and ctx.orb_to_enemy <= 310 and ctx.orb_to_enemy < (ctx.dist - 150) then
+		-- Aggressive Jaunt Chase: ONLY finish a genuinely fleeing low-HP target far outside range (>1050u, 1v1, Blink on CD) — NEVER dive under a target mid-fight!
+		local tgt_low = (ctx.tr and ctx.tr.hp_pct and ctx.tr.hp_pct <= 40) or (sit and (sit.can_kill_now or sit.simple_kill))
+		if ui.jaunt_chase:Get() and tgt_low and (not ctx.ok_blink) and ctx.nearby_enemies <= 1
+			and orb_age >= 0.60 and ctx.orb_dist >= 350 and ctx.my_hp > (ctx.exit_hp + 15) and ctx.dist > 1050
+			and ctx.orb_to_enemy <= 320 and ctx.orb_to_enemy < (ctx.dist - 300) then
 			local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
 			if sent then
 				state.safe_casts = 0
