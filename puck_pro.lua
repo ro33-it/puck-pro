@@ -1,4 +1,4 @@
--- Puck Pro v3.5.2 for Umbrella API v2.0
+-- Puck Pro v3.5.3 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.5.2",
+		pkp_upd_status_lbl = "v3.5.3",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -595,7 +595,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.5.2",
+		pkp_upd_status_lbl = "v3.5.3",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -879,7 +879,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.5.2",
+	VERSION = "v3.5.3",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -893,13 +893,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Убрана отдельная клавиша «Комбо через Ветра (на себя)» — связка Wind Waker / Eul перенесена прямо в основной про-прокаст: после Ethereal Jaunt (из Phase Shift или напрямую) Пак мгновенно поднимает себя в Wind Waker (с отлётом на фланг) или Eul!",
+			"Увеличена дистанция срабатывания Ethereal Jaunt в комбо: теперь Пак даёт орбе отлететь чуть дальше от цели (~600u+ от врага и >=380u от Пака вместо 420u/240u), прежде чем прыгнуть на неё и подняться в Wind Waker / Eul",
 		},
 		en = {
-			"Removed the separate Wind Waker Self-Combo keybind and merged Wind Waker / Eul directly into the main Pro Combo: right after Ethereal Jaunt (from Phase Shift or directly), Puck instantly self-casts Wind Waker (gliding to a flank) or Eul!",
+			"Increased Ethereal Jaunt flank distance in Combo: Puck now lets the curved Orb travel farther from the target (~600u+ from enemy and >=380u from Puck instead of 420u/240u) before Jaunting and casting Wind Waker / Eul",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.3",
+			ru = {
+				"Увеличена дистанция срабатывания Ethereal Jaunt в комбо: теперь Пак даёт орбе отлететь чуть дальше от цели (~600u+ от врага и >=380u от Пака вместо 420u/240u), прежде чем прыгнуть на неё и подняться в Wind Waker / Eul",
+			},
+			en = {
+				"Increased Ethereal Jaunt flank distance in Combo: Puck now lets the curved Orb travel farther from the target (~600u+ from enemy and >=380u from Puck instead of 420u/240u) before Jaunting and casting Wind Waker / Eul",
+			},
+		},
 		{
 			ver = "v3.5.2",
 			ru = {
@@ -6359,16 +6368,16 @@ function H.combo_handle_phase(me, target, now)
 		local use_ww = ui.elusive_use_windwaker:Get()
 		local ww_or_eul_ready = use_ww and (H.can_cast_action(me, "wind_waker", true) or H.can_cast_action(me, "eul", true))
 
-		-- Priority A: 0-tick Ethereal Jaunt onto flying curved Orb -> queues INSTANT Self Wind Waker / Eul right after Jaunt!
+		-- Priority A: 0-tick Ethereal Jaunt onto flying curved Orb at safe combat flank (~600u+ from enemy) -> queues INSTANT Self Wind Waker / Eul!
 		if (allow_reposition or ww_or_eul_ready) and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt and state.orb then
 			local orb_age = now - (state.orb.cast_time or now)
-			local orb_far_enough = (not ctx.tp) or (ctx.orb_to_enemy >= 360) or emergency
-			local jaunt_now = (orb_age >= 0.55 and ctx.orb_dist >= 240) and (
-				(ctx.orb_rem <= 0.50 and orb_far_enough)
-				or (phase_rem <= 0.34 and orb_far_enough)
+			local orb_far_enough = (not ctx.tp) or (ctx.orb_to_enemy >= 520) or emergency
+			local jaunt_now = (orb_age >= 0.70 and ctx.orb_dist >= 380) and (
+				(ctx.orb_rem <= 0.45 and (orb_far_enough or ctx.orb_to_enemy >= 420))
+				or (phase_rem <= 0.30 and (orb_far_enough or ctx.orb_to_enemy >= 420))
 				or ((not ctx.scepter_coil_active) and (not emergency) and orb_far_enough
-					and ctx.orb_to_enemy >= 420 and ctx.orb_to_enemy <= 1350
-					and now >= (state.combo_phase_started_at + 0.60))
+					and ctx.orb_to_enemy >= 600 and ctx.orb_to_enemy <= 1400
+					and now >= (state.combo_phase_started_at + 0.75))
 			)
 			if jaunt_now then
 				local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
@@ -6828,16 +6837,16 @@ function H.run_combo_pro(ctx)
 		return
 	end
 
-	-- 2. ACTIVE CURVED ORB REPOSITION & CHASE JAUNT (NEVER insta-Jaunts right after Orb cast; queues Wind Waker / Eul right after Jaunt!)
+	-- 2. ACTIVE CURVED ORB REPOSITION & CHASE JAUNT (lets Orb reach safe ~600u+ flank before Jaunt; queues Wind Waker / Eul right after Jaunt!)
 	if state.orb and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt then
 		local orb_age = ctx.now - (state.orb.cast_time or ctx.now)
 		local ww_ready = use_ww and (H.can_cast_action(ctx.me, "wind_waker", true) or H.can_cast_action(ctx.me, "eul", true))
-		if (use_auto_repop or ww_ready) and orb_age >= 0.55 and ctx.orb_dist >= 240 then
-			local orb_safe = (ctx.orb_to_enemy >= 380)
-			local orb_expiring = ctx.orb_rem <= 0.55 and orb_safe
-			local enemy_on_me = (ctx.dist <= 480 or ctx.closest_enemy_d <= 460) and (ctx.hard_rem <= 0.25) and (ctx.orb_to_enemy > ctx.dist + 100)
+		if (use_auto_repop or ww_ready) and orb_age >= 0.70 and ctx.orb_dist >= 380 then
+			local orb_safe = (ctx.orb_to_enemy >= 540)
+			local orb_expiring = ctx.orb_rem <= 0.45 and (orb_safe or ctx.orb_to_enemy >= 420)
+			local enemy_on_me = (ctx.dist <= 480 or ctx.closest_enemy_d <= 460) and (ctx.hard_rem <= 0.25) and (ctx.orb_to_enemy >= 520) and (ctx.orb_to_enemy > ctx.dist + 140)
 			local no_phase_avail = (not ctx.ok_phase) or (not ctx.use_phase) or (not use_phase_stall)
-			local post_dump_flank = no_phase_avail and orb_safe and ctx.orb_to_enemy >= 420 and ctx.orb_to_enemy <= 1350 and orb_age >= 0.75
+			local post_dump_flank = no_phase_avail and orb_safe and ctx.orb_to_enemy >= 600 and ctx.orb_to_enemy <= 1400 and orb_age >= 0.85
 			if orb_expiring or enemy_on_me or post_dump_flank then
 				local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
 				if sent then

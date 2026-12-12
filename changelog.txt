@@ -1,3 +1,9 @@
+[v3.5.3]
+ru:
+- Увеличена дистанция срабатывания Ethereal Jaunt в комбо: теперь Пак даёт орбе отлететь чуть дальше от цели (~600u+ от врага и >=380u от Пака вместо 420u/240u), прежде чем прыгнуть на неё и подняться в Wind Waker / Eul
+en:
+- Increased Ethereal Jaunt flank distance in Combo: Puck now lets the curved Orb travel farther from the target (~600u+ from enemy and >=380u from Puck instead of 420u/240u) before Jaunting and casting Wind Waker / Eul
+
 [v3.5.2]
 ru:
 - Убрана отдельная клавиша «Комбо через Ветра (на себя)» — связка Wind Waker / Eul перенесена прямо в основной про-прокаст: после Ethereal Jaunt (из Phase Shift или напрямую) Пак мгновенно поднимает себя в Wind Waker (с отлётом на фланг) или Eul!
