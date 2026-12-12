@@ -1,3 +1,17 @@
+[v3.4.0]
+ru:
+- Добавлен Фонтан-Jaunt (TP + Рефилл Орбой) по отдельной клавише: кидает длинную закрученную Illusory Orb (Curveball ~4.5с), мгновенно делает TP на фонтан (TP Scroll / Boots of Travel), пьёт Bottle и за 0.15с до конца орбы сам жмёт Ethereal Jaunt обратно с полным HP/MP и Bottle + живой HUD-таймер
+- Добавлена отдельная клавиша «Комбо через Ветра (на себя)»: полный про-прокаст + гарантированная связка Phase Shift -> Wind Waker (с отлётом на фланг) / Eul на себя (работает даже без Аганима!)
+- Укорочена сейв-орба в комбо с ~3.7с до 3.0с и уменьшен размах дуги: орба больше не улетает слишком далеко от драки
+- Очищены и полностью починены «Предметы для эскейпа»: убраны лишние/неактуальные для Пака предметы (Flicker, Psychic Headband, Ash Legion Shield, Idol of Scree'Auk, Phase Boots), исправлена блокировка предметов при активной орбе/Phase Shift, жёсткие пороги HP и развороты для Force Staff / Hurricane Pike / Disperser / Manta / Lotus / Glimmer / Shadow Blade / Ghost / BKB / Minotaur Horn
+- Убраны белые точки на врагах/центрах в визуалах и добавлено отсечение миникарты, чтобы визуалы никогда не рисовались поверх миникарты
+en:
+- Added Fountain-Jaunt (TP + Orb Refill) on a dedicated hotkey: throws a long Curveball Illusory Orb (~4.5s window), immediately TPs to fountain (TP Scroll / BoT), sips Bottle while healing, and auto-casts Ethereal Jaunt 0.15s before Orb expires with a live HUD countdown pill
+- Added dedicated Wind Waker / Eul Self-Combo hotkey: runs full Pro Combo burst and ALWAYS chains Phase Shift -> Self Wind Waker (gliding on combat flank) / Eul even without Aghanim's Scepter
+- Shortened Combo Safe/Curved Orb duration from ~3.7s to 3.0s with tighter arc geometry so it never flies too far from the fight
+- Cleaned & fixed all Escape Items: pruned non-Puck items (Flicker, Psychic Headband, Ash Legion Shield, Idol of Scree'Auk, Phase Boots) and fixed activation logic for Force Staff, Hurricane Pike, Disperser, Manta, Lotus, Glimmer, Shadow Blade, Ghost, BKB, Minotaur Horn, Wind Waker, Eul & Fallen Sky
+- Removed white enemy/center dots in visuals and added minimap region culling so world visuals never bleed onto the minimap
+
 [v3.3.4]
 ru:
 - Добавлен «поводок» вокруг Dream Coil: пока на цели висит Coil (при HP выше порога), Пак больше НЕ убегает далеко — держит боевую дистанцию ~480–520u в кайтинге, полёте Wind Waker, фланговом Blink и закрученной орбе, а Jaunt не улетает дальше 660u от цели
