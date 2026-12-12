@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.2.5",
+		pkp_upd_status_lbl = "v3.2.6",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -557,8 +557,8 @@ local localization = qLocalization.new({
 		pkp_no_target_idle = "Stay Still",
 		pkp_keep_distance = "Keep Distance %",
 		pkp_keep_distance_tip = "Preferred attack-range percentage to maintain during Hit and Run.",
-		pkp_kiting = "Kiting (Step Back in Melee)",
-		pkp_kiting_tip = "Step away between attacks if target gets too close.",
+		pkp_kiting = "Kiting (Hit & Step Away)",
+		pkp_kiting_tip = "After every attack, immediately step away from the enemy on attack cooldown, then attack again (independent of Keep Distance %).",
 
 		pkp_unit_control = "Units in Combo",
 		pkp_unit_control_tip = "Command illusions (Manta / Illusion Rune / Prism) and summons (Book of the Dead) during combo.",
@@ -596,7 +596,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.2.5",
+		pkp_upd_status_lbl = "v3.2.6",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -852,7 +852,7 @@ local localization = qLocalization.new({
 		pkp_keep_distance = "Сохранять дистанцию %",
 		pkp_keep_distance_tip = "Процент дальности атаки, который герой старается удерживать при хит-энд-ране.",
 		pkp_kiting = "Кайтинг",
-		pkp_kiting_tip = "Отходить на дистанцию атаки между тычками, если враг подошёл вплотную.",
+		pkp_kiting_tip = "После каждой тычки сразу отходить от цели на откате атаки и снова бить (не зависит от «Сохранять дистанцию %»).",
 
 		pkp_unit_control = "Юниты в комбо",
 		pkp_unit_control_tip = "Управлять иллюзиями (Manta / Illusion / Prism) и призывом (Book of the Dead) во время комбо.",
@@ -881,7 +881,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.2.5",
+	VERSION = "v3.2.6",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -895,17 +895,30 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Полностью переработан Хит-энд-ран и Кайтинг по эталону Invoker Pro: трекинг реального вылета тычки в OnProjectile (больше не сбивает замах!), мгновенная отмена бэксвинга и обход препятствий под ±45°",
-			"Кайтинг теперь корректно работает и в режиме «К цели», и в режиме «К курсору», с нормальным шагом отхода и остановкой строго на кольце «Сохранять дистанцию %»",
-			"Оба режима комбо (Blink и Waning Rift) теперь учитывают «Сохранять дистанцию %» и Хит-энд-ран: не прыгают в упор в мили-радиус, оставаясь на безопасном крае AoE и ренджа атаки",
+			"Полностью переработан «Фулл сейф» прокаст: мгновенный Блинк без разворотов -> быстрый ситуативный прокаст и отпрыг Waning Rift -> свежая Сейв-Орба (полный полёт 2.6с) -> Phase Shift (Shard + Scepter Coil) -> 0-тик Ethereal Jaunt на макс дистанцию",
+			"Ускорен и исправлен «Фулл урон» прокаст: вдвое быстрее цепочка предметов и спеллов, исправлен баг ситуативного ИИ, из-за которого пропускались Dream Coil и Hex по целям с 700–1100 HP",
+			"Переделан Кайтинг: теперь настоящий Hit -> Отход -> Hit -> Отход на откате каждой тычки независимо от «Сохранять дистанцию %», с двойным детектом вылета тычки",
 		},
 		en = {
-			"Rebuilt Hit & Run and Kiting to Invoker Pro standard: tracks real attack projectile launch in OnProjectile (zero cancelled swings!), instant backswing cancel, and ±45° obstacle sidestepping",
-			"Kiting now works cleanly in both To Target and To Cursor move styles with full kite stride and Keep Distance % ring spacing",
-			"Both combo modes (Blink & Waning Rift) now honor Keep Distance % and Hit & Run instead of face-hugging melee range",
+			"Rebuilt Full Safe combo from scratch: instant edge Blink (zero pre-dive spin) -> rapid situational burst & back-hop Waning Rift -> fresh Escape Orb (full 2.6s flight) -> Phase Shift (Shard + Scepter Coil) -> 0-tick max-range Ethereal Jaunt",
+			"Fixed & accelerated Full Damage combo: 2x faster item/spell chaining and fixed situational AI bug that skipped Dream Coil/Hex on 700-1100 HP targets",
+			"Rebuilt Kiting: true Hit -> Step Away -> Hit -> Step Away between every attack independent of Keep Distance %, with dual attack-launch detection",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.6",
+			ru = {
+				"Полностью переработан «Фулл сейф» прокаст: мгновенный Блинк без разворотов -> быстрый ситуативный прокаст и отпрыг Waning Rift -> свежая Сейв-Орба (полный полёт 2.6с) -> Phase Shift (Shard + Scepter Coil) -> 0-тик Ethereal Jaunt на макс дистанцию",
+				"Ускорен и исправлен «Фулл урон» прокаст: вдвое быстрее цепочка предметов и спеллов, исправлен баг ситуативного ИИ, из-за которого пропускались Dream Coil и Hex по целям с 700–1100 HP",
+				"Переделан Кайтинг: теперь настоящий Hit -> Отход -> Hit -> Отход на откате каждой тычки независимо от «Сохранять дистанцию %», с двойным детектом вылета тычки",
+			},
+			en = {
+				"Rebuilt Full Safe combo from scratch: instant edge Blink (zero pre-dive spin) -> rapid situational burst & back-hop Waning Rift -> fresh Escape Orb (full 2.6s flight) -> Phase Shift (Shard + Scepter Coil) -> 0-tick max-range Ethereal Jaunt",
+				"Fixed & accelerated Full Damage combo: 2x faster item/spell chaining and fixed situational AI bug that skipped Dream Coil/Hex on 700-1100 HP targets",
+				"Rebuilt Kiting: true Hit -> Step Away -> Hit -> Step Away between every attack independent of Keep Distance %, with dual attack-launch detection",
+			},
+		},
 		{
 			ver = "v3.2.5",
 			ru = {
@@ -2146,6 +2159,7 @@ local state = {
 	last_attack_at = 0,
 	last_atk_launch_at = 0,
 	last_atk_target = nil,
+	was_attacking = false,
 	last_hold_at = 0,
 	last_unit_order_at = 0,
 	last_blink_mode = 2,
@@ -3505,13 +3519,13 @@ function H.begin_pending_cast(me, id, ent, target, pos, now, engaged)
 	local is_item_non_chan = (K.ITEMS[id] ~= nil) and (not is_chan) and (id ~= "blink")
 	local wait_cap
 	if id == "jaunt" then
-		wait_cap = 0.06
+		wait_cap = 0.05
 	elseif is_chan then
 		wait_cap = 0.65
 	elseif is_item_non_chan then
-		wait_cap = math.min(0.22, cp + turn_t + H.ping() + 0.08)
+		wait_cap = math.min(0.11, cp + turn_t + H.ping() + 0.04)
 	else
-		wait_cap = math.min(0.36, cp + turn_t + H.ping() + 0.12)
+		wait_cap = math.min(0.24, cp + turn_t + H.ping() + 0.06)
 	end
 
 	-- Pre-record flight timers immediately for projectile items (even in Free Spells mode where CD stays 0)
@@ -4047,29 +4061,11 @@ function H.analyze_combat_situation(me, target, tr, tp, dist, now)
 		end
 	end
 
-	-- 6. Low-HP Simple Execute Check (save Dream Coil / Refresher on easy dying target!)
+	-- 6. Low-HP Execute Check (ONLY skip Refresher Orb on nearly dead <=260 HP target; NEVER skip Dream Coil or Hex!)
 	if not sit.is_bkb_active and not sit.is_channeling and not sit.is_clustered then
 		local hp = Entity.GetHealth(target) or 0
-		if hp > 0 and hp <= 1200 then
-			local quick_dmg = 0
-			local ok_r, rift = H.can_cast_action(me, "rift", true)
-			if ok_r and rift then
-				quick_dmg = quick_dmg + H.magic_damage_to(me, target, Ability.GetLevelSpecialValueFor(rift, "damage") or 0)
-			end
-			local ok_o, orb = H.can_cast_action(me, "orb", true)
-			if ok_o and orb then
-				quick_dmg = quick_dmg + H.magic_damage_to(me, target, Ability.GetLevelSpecialValueFor(orb, "damage") or 0)
-			end
-			if H.is_hud_item_enabled("dagon", "off") then
-				local ok_d, dg = H.can_cast_action(me, "dagon", true)
-				if ok_d and dg then
-					local lvl = tonumber((Ability.GetName(dg) or ""):match("_(%d)$")) or 1
-					quick_dmg = quick_dmg + H.magic_damage_to(me, target, K.DAGON_DAMAGE[lvl] or 400)
-				end
-			end
-			if quick_dmg >= (hp + 90) and (not sit.has_bkb_or_manta) and (not sit.has_escape) then
-				sit.simple_kill = true
-			end
+		if hp > 0 and hp <= 260 and (not sit.has_bkb_or_manta) and (not sit.has_escape) then
+			sit.simple_kill = true
 		end
 	end
 
@@ -5168,26 +5164,27 @@ function H.move_step(me, target, tr, now)
 	local tp = H.target_pos(target, tr)
 	local atk_r, eff_keep, kite_on, keep_on = H.get_combo_keep_dist(me)
 
-	-- 1. Pro Kiting Step Back (works in BOTH To Target AND To Cursor move styles + ±45° tree/cliff sidestep!)
-	if tp and kite_on and eff_keep > 90 then
+	-- 1. True Hit -> Step Away -> Hit -> Step Away Kiting (100% independent of Keep Distance %!)
+	if tp and kite_on then
 		local d = H.dist2d(mp, tp)
-		if d < eff_keep - 20 then
-			if now - state.last_move_at < 0.11 then return end
+		if d <= atk_r + 10 then
+			if now - state.last_move_at < 0.09 then return end
 			local ax, ay = H.norm2d(mp.x - tp.x, mp.y - tp.y)
 			if math.abs(ax) < 0.01 and math.abs(ay) < 0.01 then ax, ay = 1, 0 end
 			local nx, ny = ax, ay
+			-- In Move to Cursor mode, let player steer kite angle as long as cursor isn't walking straight into enemy
 			if ms == 1 then
 				local cp = Input.GetWorldCursorPos()
 				if cp then
 					local cx, cy, cl = H.norm2d(cp.x - mp.x, cp.y - mp.y)
-					if cl > 45 and (cx * ax + cy * ay) > 0.25 then
+					if cl > 45 and (cx * ax + cy * ay) > 0.15 then
 						nx, ny = cx, cy
 					end
 				end
 			end
-			local step_d = math.max(190, math.min(350, (eff_keep - d) + 80))
+			local step_d = H.clamp(240 + math.max(0, atk_r - d) * 0.35, 240, 360)
 			local away = H.clamp_traversable(mp, Vector(mp.x + nx * step_d, mp.y + ny * step_d, mp.z))
-			if H.dist2d(mp, away) < 60 then
+			if H.dist2d(mp, away) < 70 then
 				local c45, s45 = 0.70710678, 0.70710678
 				local a1 = H.clamp_traversable(mp, Vector(mp.x + (nx * c45 - ny * s45) * step_d, mp.y + (nx * s45 + ny * c45) * step_d, mp.z))
 				local a2 = H.clamp_traversable(mp, Vector(mp.x + (nx * c45 + ny * s45) * step_d, mp.y + (-nx * s45 + ny * c45) * step_d, mp.z))
@@ -5196,6 +5193,18 @@ function H.move_step(me, target, tr, now)
 			NPC.MoveTo(me, away, false, false, false, false, K.ORDER_ID, false)
 			state.last_move_at = now
 			state.last_move_pos = H.copy_vec(away)
+			return
+		end
+		-- Enemy ran outside attack range while kiting: chase back to outer attack edge!
+		if ms == 0 and now - state.last_move_at >= 0.12 then
+			local nx, ny = H.norm2d(mp.x - tp.x, mp.y - tp.y)
+			local edge_r = math.max(120, atk_r - 55)
+			local dst = (math.abs(nx) >= 0.01 or math.abs(ny) >= 0.01)
+				and H.clamp_traversable(mp, Vector(tp.x + nx * edge_r, tp.y + ny * edge_r, tp.z))
+				or tp
+			NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
+			state.last_move_at = now
+			state.last_move_pos = H.copy_vec(dst)
 			return
 		end
 	end
@@ -5212,10 +5221,19 @@ function H.move_step(me, target, tr, now)
 		return
 	end
 
-	-- 3. Move to Target while strictly respecting Keep Distance % ring (stops ON the ring, never face-hugs!)
+	-- 3. Move to Target (honors Keep Distance % ring when Kiting is OFF)
 	if not tp then return end
 	local stop_r = keep_on and math.min(atk_r - 25, math.max(eff_keep, 100)) or math.min(atk_r - 35, 510)
 	local d = H.dist2d(mp, tp)
+	if keep_on and eff_keep > 90 and d < (eff_keep - 35) and now - state.last_move_at >= 0.12 then
+		local ax, ay = H.norm2d(mp.x - tp.x, mp.y - tp.y)
+		if math.abs(ax) < 0.01 and math.abs(ay) < 0.01 then ax, ay = 1, 0 end
+		local away = H.clamp_traversable(mp, Vector(tp.x + ax * stop_r, tp.y + ay * stop_r, tp.z))
+		NPC.MoveTo(me, away, false, false, false, false, K.ORDER_ID, false)
+		state.last_move_at = now
+		state.last_move_pos = H.copy_vec(away)
+		return
+	end
 	local chase_r = math.max(stop_r + 20, atk_r - 20)
 	if d > chase_r and now - state.last_move_at >= 0.14 then
 		local dst = tp
@@ -5237,6 +5255,7 @@ function H.try_attack_or_move(me, target, tr, now, break_phase)
 	local force_break = (break_phase == true) and H.is_phased(me)
 
 	if not target or not tr or not tr.pos then
+		state.was_attacking = false
 		if force_break then
 			if (now - state.last_move_at) >= 0.08 and H.queue_len() < 5 then
 				local dst = Input.GetWorldCursorPos() or mp
@@ -5254,8 +5273,9 @@ function H.try_attack_or_move(me, target, tr, now, break_phase)
 	local d = H.dist2d(mp, tp)
 	local atk_r, eff_keep, kite_on, keep_on = H.get_combo_keep_dist(me)
 
-	-- Invulnerable / cycloned target: hold Keep Distance ring cleanly while waiting for landing!
+	-- Invulnerable / cycloned target: move/kite cleanly while waiting for landing!
 	if tr.invuln or tr.out_of_game or NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
+		state.was_attacking = false
 		if force_break then
 			if (now - state.last_move_at) >= 0.08 and H.queue_len() < 5 then
 				NPC.MoveTo(me, (ui.move_style:Get() == 1 and Input.GetWorldCursorPos()) or tp, false, false, false, true, K.ORDER_ID, false)
@@ -5267,20 +5287,38 @@ function H.try_attack_or_move(me, target, tr, now, break_phase)
 		return
 	end
 
-	-- Attack-launch synced Hit & Run + Kiting (never cancels swing before projectile leaves!)
+	-- Dual-Synced Hit & Run + True Hit-and-Kite (OnProjectile + IsAttacking/windup fallback — NEVER drops a swing or stalls!)
 	if ui.attack_in_combo:Get() and not tr.dormant and not tr.nightmared
 		and not NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE)
 		and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DISARMED) then
-		local chase_atk_r = (ui.move_style:Get() == 0 and not kite_on) and (atk_r + 160) or (atk_r + 45)
+		local chase_atk_r = (ui.move_style:Get() == 0) and (atk_r + 140) or (atk_r + 35)
 		if d <= chase_atk_r then
 			local max_q = force_break and 5 or 2
 			if H.queue_len() >= max_q then return end
 			local pl = Players.GetLocal()
 			local atk_cd = (NPC.GetSecondsPerAttack and NPC.GetSecondsPerAttack(me, false)) or 0.85
-			local since_launch = now - (state.last_atk_launch_at or 0)
 			local since_cmd = now - (state.last_attack_at or 0)
 			local target_changed = (state.last_atk_target ~= target)
 			local attacking_now = (NPC.IsAttacking(me) == true)
+			local was_atk = (state.was_attacking == true)
+			state.was_attacking = attacking_now
+
+			-- Puck base attack point = 0.50 / 1.70 (~29.5% of attack period)
+			local windup_est = H.clamp(atk_cd * 0.295, 0.14, 0.42)
+			local turn_est = (NPC.GetTimeToFace and (NPC.GetTimeToFace(me, target) or 0)) or 0
+			local atk_pending = (state.last_attack_at or 0) > (state.last_atk_launch_at or 0)
+
+			-- Dual fallback launch detection: guarantees kiting works even if OnProjectile didn't fire for Puck's auto-attack!
+			if atk_pending and (not target_changed) and d <= (atk_r + 25) then
+				local swing_finished = (was_atk and (not attacking_now) and since_cmd >= 0.08)
+					or (since_cmd >= (windup_est + math.min(0.18, turn_est) + H.ping() + 0.06))
+				if swing_finished then
+					state.last_atk_launch_at = now
+					atk_pending = false
+				end
+			end
+
+			local since_launch = now - (state.last_atk_launch_at or 0)
 
 			if force_break then
 				if pl and since_cmd >= 0.08 then
@@ -5290,40 +5328,28 @@ function H.try_attack_or_move(me, target, tr, now, break_phase)
 					return
 				end
 			elseif ui.hitrun:Get() then
-				-- Exact Invoker Pro backswing-cancel & projectile-launch sync!
-				local atk_pt = H.clamp(atk_cd * 0.30, 0.14, 0.36)
-				local ready = since_launch >= math.max(0.14, atk_cd - atk_pt)
-				local atk_pending = (state.last_attack_at or 0) > (state.last_atk_launch_at or 0)
-				local swing_wait = H.clamp(atk_cd * 0.45 + 0.28, 0.36, 1.15)
+				local ready_cd = math.max(0.14, atk_cd - math.min(0.28, windup_est * 0.85))
+				local ready = since_launch >= ready_cd
+				local swing_cap = windup_est + math.min(0.22, turn_est) + H.ping() + 0.08
 
-				-- Emergency kite away at critical HP if enemy is way inside keep_distance and we aren't mid-swing
-				if kite_on and d < (eff_keep - 120) and H.hp_pct(me) < 35 and not (atk_pending and attacking_now and since_cmd < swing_wait) then
-					H.move_step(me, target, tr, now)
-					return
-				end
-
-				-- NEVER cancel an in-progress turn / windup before the projectile actually fires!
-				local active_pending = atk_pending and (not target_changed) and ((attacking_now and since_cmd < swing_wait) or since_cmd < 0.24)
+				-- NEVER cancel an active windup before projectile launches!
+				local active_pending = atk_pending and (not target_changed) and since_cmd < swing_cap
 				if active_pending then
 					return
 				end
 
-				if ready and pl and (not attacking_now or target_changed or since_cmd >= swing_wait) and since_cmd >= 0.14 then
+				if ready and pl and since_cmd >= 0.12 then
 					Player.AttackTarget(pl, me, target, false, false, false, K.ORDER_ID, false)
 					state.last_attack_at = now
 					state.last_atk_target = target
 					return
-				elseif (not ready) and (not active_pending) and since_launch >= 0.02 then
-					-- Projectile JUST launched -> instant backswing cancel into smooth kite / move!
+				elseif (not ready) and (not active_pending) and since_launch >= 0.01 then
+					-- Attack just launched -> instant backswing cancel into smooth step-away kite / move!
 					H.move_step(me, target, tr, now)
 					return
 				end
 				return
 			else
-				if kite_on and d < eff_keep - 65 then
-					H.move_step(me, target, tr, now)
-					return
-				end
 				if pl and (not attacking_now or target_changed) and since_cmd >= 0.22 then
 					Player.AttackTarget(pl, me, target, false, false, false, K.ORDER_ID, false)
 					state.last_attack_at = now
@@ -5335,6 +5361,7 @@ function H.try_attack_or_move(me, target, tr, now, break_phase)
 		end
 	end
 
+	state.was_attacking = false
 	-- Guaranteed Phase Shift break order if nothing else broke Phase Shift
 	if force_break then
 		if (now - state.last_move_at) >= 0.08 and (now - state.last_attack_at) >= 0.08 and H.queue_len() < 5 then
@@ -5519,43 +5546,42 @@ function H.run_combo(me, target, now)
 
 		if is_full_safe and state.combo_phase_mode == "safe_stall" then
 			local auto_exit = ui.elusive_auto_exit:Get()
-			local blink_coming_soon = blink_ent and blink_cd > 0.05 and blink_cd <= (phase_rem - 0.18)
+			local orb_is_esc = (state.orb ~= nil) and (state.orb.is_escape == true or ((now - (state.escape_orb_thrown_at or 0)) <= 3.2))
 
-			-- 1. Priority Exit A: 0-tick Ethereal Jaunt onto flying Escape Orb at optimal max distance
-			if auto_exit and use_jaunt and ok_jaunt and jaunt and state.orb and state.orb.is_escape then
+			-- 1. Priority Exit A: 0-tick Ethereal Jaunt onto Escape Orb at MAX distance (stays 100% invulnerable in Phase Shift while Orb flies ~1750u!)
+			if auto_exit and use_jaunt and ok_jaunt and jaunt and orb_is_esc then
 				local jaunt_now = (orb_rem <= 0.34)
 					or (orb_dist >= (orb_max_d - 220))
-					or (phase_rem <= 0.24 and orb_dist >= 260)
-					or (my_hp <= exit_hp and orb_dist >= 460)
-					or ((not scepter_coil_active) and (not blink_coming_soon) and now >= (state.combo_phase_started_at + 0.22) and orb_dist >= 700)
+					or (phase_rem <= 0.24 and orb_dist >= 240)
 				if jaunt_now then
 					local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
 					if sent then
 						state.safe_engaged = false
+						state.safe_burst_casts = 0
 						state.safe_exited_at = now
 						state.combo_phase_mode = nil
 						H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
-						H.dbg("Combo [Full Safe]: 0-tick Phase Shift -> Ethereal Jaunt!")
+						H.dbg("Combo [Full Safe]: 0-tick Phase Shift -> Max-Range Ethereal Jaunt!")
 						return
 					end
 				end
 			end
 
-			-- 2. Priority Exit B: 0-Turn Blink out of Phase Shift (when no Escape Orb, low HP, or Phase nearly over)
+			-- 2. Priority Exit B: 0-Turn Blink out of Phase Shift (when no Escape Orb or Phase Shift nearly over)
 			if auto_exit and ok_blink_exit and blink_exit then
-				local no_esc_orb = not (state.orb and state.orb.is_escape)
-				local want_blink_out = (no_esc_orb and (now >= state.combo_phase_started_at + 0.18 or not scepter_coil_active))
-					or (my_hp <= exit_hp and orb_dist < 420)
-					or (phase_rem <= 0.26)
+				local want_blink_out = ((not orb_is_esc) and (phase_rem <= 0.28 or (not scepter_coil_active and now >= state.combo_phase_started_at + 0.22)))
+					or (phase_rem <= 0.22 and (not (ok_jaunt and orb_is_esc)))
 				if want_blink_out and cast_safe_exit_blink(true) then
+					state.safe_burst_casts = 0
 					return
 				end
 			end
 
 			-- 3. Priority Exit C: Fallen Sky leap out of Phase Shift if Jaunt & Blink unavailable
-			if auto_exit and phase_rem <= 0.24 and not ok_blink_exit and not (ok_jaunt and state.orb and state.orb.is_escape) then
+			if auto_exit and phase_rem <= 0.24 and not ok_blink_exit and not (ok_jaunt and orb_is_esc) then
 				if H.try_escape_fallen_sky(me, mp, esc_pos, fwd, true, now) then
 					state.safe_engaged = false
+					state.safe_burst_casts = 0
 					state.safe_exited_at = now
 					state.combo_phase_mode = nil
 					return
@@ -5564,10 +5590,11 @@ function H.run_combo(me, target, now)
 
 			-- 4. Priority Exit D: Wind Waker / Eul bridge at end of Phase Shift (buys 2.5s for Blink/Orb CD!)
 			if auto_exit and ui.elusive_use_windwaker:Get() and phase_rem <= 0.20
-				and not ok_blink_exit and not (ok_jaunt and state.orb and state.orb.is_escape) then
+				and not ok_blink_exit and not (ok_jaunt and orb_is_esc) then
 				local ok_c, cid = H.cast_self_cyclone(me, mp, now)
 				if ok_c then
 					state.safe_engaged = false
+					state.safe_burst_casts = 0
 					state.safe_exited_at = now
 					state.combo_phase_mode = nil
 					H.dbg("Combo [Full Safe]: Phase Shift -> Self " .. tostring(cid))
@@ -5662,8 +5689,7 @@ function H.run_combo(me, target, now)
 	local function is_burst_dumped(allow_in_phase, safe_mode_flag)
 		local rift_done = (not use_rift) or (not ok_rift_now) or tr.immune or (dist > r_dist_now + r_rad_now - 35)
 		local coil_min_ok = (ui.coil_min_combo:Get() or 1) <= math.max(1, nearby_enemies)
-		local coil_skip_exec = sit.simple_kill and (not sit.is_channeling) and (not sit.is_clustered)
-		local coil_done = (not use_coil) or (not coil_min_ok) or coil_skip_exec or (not ok_coil_now)
+		local coil_done = (not use_coil) or (not coil_min_ok) or (not ok_coil_now)
 			or (tr.immune and not H.has_coil_bkb_pierce(me))
 			or (dist > c_range_now + c_rad_now - 25)
 		local dagon_wait = is_dagon_pending(allow_in_phase)
@@ -5811,8 +5837,6 @@ function H.run_combo(me, target, now)
 
 	local function try_cast_coil()
 		if not use_coil or tr.out_of_game then return false end
-		-- Situational economy: don't waste Dream Coil on an easy low-HP execute unless interrupting or multi-hero!
-		if sit.simple_kill and (not sit.is_channeling) and (not sit.is_clustered) then return false end
 		local air_rem = math.max(0, (tr.cyclone_end or 0) - now)
 		if tr.invuln and not (air_rem > 0 and air_rem <= (0.14 + H.ping())) then return false end
 		if tr.immune and not H.has_coil_bkb_pierce(me) then return false end
@@ -6060,20 +6084,26 @@ function H.run_combo(me, target, now)
 	end
 
 	-- ========================================================================
-	-- MODE 1: FULL SAFE (Fixed & Situational Pro Hit-and-Run!)
-	--   Flow: Smart Escape Orb -> Safe Blink -> Situational Blitz Burst (guaranteed casts!)
-	--         -> Phase Shift -> 0-Tick Ethereal Jaunt / 0-Turn Blink / Fallen Sky / Wind Waker
+	-- MODE 1: FULL SAFE (Real Pro Hit-and-Run: Zero Pre-Dive Spin!)
+	--   Flow: Instant Safe Edge Blink -> Rapid Situational Control & Burst + Back-Hop Waning Rift
+	--         -> Fresh Escape Orb (full 2.6s flight!) -> Phase Shift (Shard + Scepter Coil + full Orb travel)
+	--         -> 0-Tick Max-Range Ethereal Jaunt / 0-Turn Blink / Fallen Sky / Wind Waker
 	-- ========================================================================
-	local has_esc_orb = (state.orb ~= nil and state.orb.is_escape == true)
-	local recent_esc_orb = has_esc_orb or ((now - (state.escape_orb_thrown_at or 0)) <= 0.45)
+	local has_esc_orb = (state.orb ~= nil) and (state.orb.is_escape == true or ((now - (state.escape_orb_thrown_at or 0)) <= 3.2))
 	local did_safe_burst = (state.safe_burst_casts or 0) > 0
 
-	-- Helper: trigger safe disengage (Phase Shift -> 0-tick Jaunt/Blink/Fallen Sky/Wind Waker)
+	-- Helper: Post-Burst Clean Exit (Fresh Escape Orb -> Phase Shift -> Max-Range Ethereal Jaunt / Blink / Fallen Sky / Wind Waker)
 	local function execute_safe_exit(urgent)
 		if not ui.elusive_auto_exit:Get() then return false end
-		-- 1. Phase Shift stall before exit (dodges retaliation, Shard attack, Scepter Coil, Orb flies to max!)
-		if (not urgent) and ui.elusive_phase_stall:Get() and use_phase and ok_phase_now and phase_now
-			and ((not has_esc_orb) or orb_rem >= 0.50)
+		-- 1. Launch FRESH Smart Enemy-Avoiding Escape Orb right after burst (100% full 2.6s flight time!)
+		if (not state.orb) and use_orb and use_jaunt then
+			if try_cast_escape_orb() then
+				return true
+			end
+		end
+		-- 2. Pop Phase Shift immediately after Escape Orb leaves hand (invulnerable while Orb flies to max range + Shard + Scepter Coil!)
+		if ui.elusive_phase_stall:Get() and use_phase and ok_phase_now and phase_now
+			and ((not has_esc_orb) or orb_rem >= 0.45)
 			and (not state.combo_phase_stalled_round) and not H.is_phased(me) then
 			local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
 			if sent then
@@ -6081,35 +6111,47 @@ function H.run_combo(me, target, now)
 				state.combo_phase_entered = false
 				state.combo_phase_stalled_round = true
 				H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
-				H.dbg("Combo [Full Safe]: Phase Shift -> Safe Exit!")
+				H.dbg("Combo [Full Safe]: Phase Shift -> Max-Range Exit!")
 				return true
 			end
 		end
-		-- 2. Direct 0-tick Ethereal Jaunt onto Escape Orb
+		-- 3. Direct Ethereal Jaunt when Phase Shift is on CD (at max range or urgent HP)
 		if has_esc_orb and use_jaunt and ok_jaunt and jaunt then
-			local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
-			if sent then
-				state.safe_engaged = false
-				state.safe_burst_casts = 0
-				state.safe_exited_at = now
-				H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
-				H.dbg("Combo [Full Safe]: Direct Ethereal Jaunt to safety!")
-				return true
+			local direct_jaunt = (orb_rem <= 0.36)
+				or (orb_dist >= orb_max_d - 240)
+				or (urgent and orb_dist >= 420)
+				or (my_hp <= exit_hp and orb_dist >= 360)
+			if direct_jaunt then
+				local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
+				if sent then
+					state.safe_engaged = false
+					state.safe_burst_casts = 0
+					state.safe_exited_at = now
+					H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
+					H.dbg("Combo [Full Safe]: Direct Ethereal Jaunt to safety!")
+					return true
+				end
 			end
+			-- Orb still flying away while Phase Shift is on CD -> kite away cleanly until max range!
+			if (not ok_phase_now) and now - state.last_move_at >= 0.10 and H.queue_len() < 2 then
+				NPC.MoveTo(me, esc_pos, false, false, false, false, K.ORDER_ID, false)
+				state.last_move_at = now
+			end
+			return true
 		end
-		-- 3. Direct Exit Blink
+		-- 4. Direct Exit Blink (when Orb unavailable)
 		if cast_safe_exit_blink(false) then
 			state.safe_burst_casts = 0
 			return true
 		end
-		-- 4. Direct Fallen Sky exit leap
+		-- 5. Direct Fallen Sky leap
 		if H.try_escape_fallen_sky(me, mp, esc_pos, fwd, false, now) then
 			state.safe_engaged = false
 			state.safe_burst_casts = 0
 			state.safe_exited_at = now
 			return true
 		end
-		-- 5. Direct Self Wind Waker / Eul bridge
+		-- 6. Direct Self Wind Waker / Eul bridge
 		if ui.elusive_use_windwaker:Get() and (danger_close or my_hp <= exit_hp) then
 			local ok_c, cid = H.cast_self_cyclone(me, mp, now)
 			if ok_c then
@@ -6123,52 +6165,34 @@ function H.run_combo(me, target, now)
 		return false
 	end
 
-	-- 1. Engaged Exit Check: ONLY exit after actually delivering burst (safe_burst_casts > 0) OR true emergency / BKB!
+	-- 1. Active Escape Orb or Engaged Exit Check (exits ONLY after burst lands OR true HP/BKB emergency!)
+	if has_esc_orb and state.safe_engaged and ui.elusive_auto_exit:Get() then
+		if execute_safe_exit(my_hp <= exit_hp) then return end
+	end
 	if state.safe_engaged and ui.elusive_auto_exit:Get() then
 		local bkb_abort = sit.is_bkb_active and (not H.has_coil_bkb_pierce(me)) and (not H.pick_smart_item(me, target, dist, tr, now, false, break_phase, true, sit))
-		local urgent_exit = (has_esc_orb and (orb_rem <= 0.40 or orb_dist >= orb_max_d - 220))
-			or (my_hp <= exit_hp and (now - state.safe_started_at) >= 0.25)
-			or ((now - state.safe_started_at) >= 2.00)
+		local urgent_exit = (my_hp <= exit_hp and (now - state.safe_started_at) >= 0.22)
+			or ((now - state.safe_started_at) >= 1.85)
 			or bkb_abort
 		local burst_done = did_safe_burst and is_burst_dumped(break_phase, true)
-		-- In solo killable 1v1 with high HP, allow finishing an in-flight Ethereal->Dagon before leaving
 		if burst_done or urgent_exit then
 			if execute_safe_exit(urgent_exit) then return end
 		end
 	end
 
-	-- 2. Pre-Dive Safety Lifeline: launch Smart Enemy-Avoiding Escape Orb BEFORE Blinking or casting (NEVER sets safe_engaged prematurely!)
-	local hold_blink_for_safe_orb = false
-	if (not state.safe_engaged) and (not recent_esc_orb) and (not state.orb) and use_orb and use_jaunt then
-		local b_ok_p, b_ent_p = H.is_blink_ready(me, break_phase)
-		local b_range_p = b_ent_p and H.get_blink_max_range(me, b_ent_p) or 1200
-		local can_dive_blink = b_ok_p and b_ent_p and dist <= (b_range_p + 320)
-		local in_cast_reach = dist <= math.max(760, r_dist_now + r_rad_now)
-		if can_dive_blink or in_cast_reach then
-			if try_cast_escape_orb() then
-				return
-			else
-				local orb_ent_chk = H.get_action_entity(me, "orb")
-				local orb_cd_chk = (orb_ent_chk and Ability.GetLevel(orb_ent_chk) > 0) and (Ability.GetCooldown(orb_ent_chk) or 99) or 99
-				if orb_cd_chk <= 0.85 and can_dive_blink then
-					hold_blink_for_safe_orb = true
-				end
-			end
-		end
-	end
-
-	-- 3. Safe Edge Blink Engage (dives right after Escape Orb launches, or with Phase/Wind Waker exit plan!)
-	if not hold_blink_for_safe_orb then
-		local has_exit_plan = recent_esc_orb
+	-- 2. Instant Safe Edge Blink Engage (ZERO pre-dive spin! Lands strictly on outer spell/attack edge!)
+	if not state.safe_engaged then
+		local orb_ready_chk = use_orb and use_jaunt and H.can_cast_action(me, "orb", false)
+		local has_exit_plan = orb_ready_chk
 			or (use_phase and ok_phase_now)
 			or (ui.elusive_use_windwaker:Get() and (H.can_cast_action(me, "wind_waker", true) or H.can_cast_action(me, "eul", true)))
+			or (not ui.elusive_auto_exit:Get())
 		if has_exit_plan then
-			local force_dive = recent_esc_orb and (not state.safe_engaged)
-			if try_cast_blink_engage(force_dive) then return end
+			if try_cast_blink_engage(false) then return end
 		end
 	end
 
-	-- 4. Situational Blitz Opener: 0-tick Amps (Shiva/Veil/Crozier) + Situational Control (Hex/Nullifier/Bloodthorn/Orchid/Abyssal/Vessel)
+	-- 3. Situational Blitz Opener: 0-tick Amps (Shiva/Veil/Crozier) + Situational Control (Hex/Nullifier/Bloodthorn/Orchid/Abyssal/Vessel)
 	local target_locked_safe = tr.silenced or (hard_rem > 0.25) or tr.is_hex
 	if (not target_locked_safe) and (not has_instant_disable_ready()) and (sit.has_bkb_or_manta or sit.has_escape or sit.is_channeling)
 		and not tr.invuln and not tr.out_of_game then
@@ -6181,7 +6205,7 @@ function H.run_combo(me, target, now)
 	end
 	if try_opener_items(true) then return end
 
-	-- 5. Situational Dream Coil + Safe Back-Hop Waning Rift (locks enemies from chasing Orb while hopping backward!)
+	-- 4. Situational Dream Coil + Safe Back-Hop Waning Rift (locks enemies in Coil while hopping backward away from danger!)
 	local coil_first_safe = sit.is_channeling
 		or sit.is_clustered
 		or (has_scepter and ui.scepter_coil_first:Get())
@@ -6198,20 +6222,15 @@ function H.run_combo(me, target, now)
 		if try_cast_coil() then return end
 	end
 
-	-- 6. Fast Non-Channeled Situational Burst Items (Ethereal -> Dagon, Gleipnir/Atos, Vessel, Halberd, Neutrals; NO Meteor Hammer!)
+	-- 5. Fast Non-Channeled Situational Burst Items (Ethereal -> Dagon, Gleipnir/Atos, Vessel, Halberd, Neutrals; NO Meteor Hammer!)
 	if try_burst_items(true) then return end
 
-	-- 7. Mid-Dive Escape Orb (if we engaged while Orb was on CD and Orb just came ready)
-	if state.safe_engaged and (not state.orb) and use_orb and use_jaunt then
-		if try_cast_escape_orb() then return end
-	end
-
-	-- 8. Post-Burst Safe Exit: ONLY after actually landing burst (safe_burst_casts > 0) and no Dagon waiting on Ethereal!
+	-- 6. Post-Burst Clean Exit: Fresh Escape Orb -> Phase Shift (Shard + Scepter Coil) -> 0-Tick Max-Range Ethereal Jaunt!
 	if state.safe_engaged and did_safe_burst and (not is_dagon_pending(false)) then
 		if execute_safe_exit(false) then return end
 	end
 
-	-- 9. Unit Control + Approach / Safe Spacing (when out of range without Blink, walks cleanly into cast reach!)
+	-- 7. Unit Control + True Hit-and-Kite / Clean Approach when out of range
 	H.control_units(me, target, now)
 	H.try_attack_or_move(me, target, tr, now, break_phase)
 end
@@ -7360,6 +7379,7 @@ function H.reset_state()
 	state.last_attack_at = 0
 	state.last_atk_launch_at = 0
 	state.last_atk_target = nil
+	state.was_attacking = false
 	state.last_hold_at = 0
 	state.last_unit_order_at = 0
 	state.block_orders_until = 0

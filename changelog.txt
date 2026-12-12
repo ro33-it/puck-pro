@@ -1,3 +1,13 @@
+[v3.2.6]
+ru:
+- Полностью переработан «Фулл сейф» прокаст: мгновенный Блинк без разворотов -> быстрый ситуативный прокаст и отпрыг Waning Rift -> свежая Сейв-Орба (полный полёт 2.6с) -> Phase Shift (Shard + Scepter Coil) -> 0-тик Ethereal Jaunt на макс дистанцию
+- Ускорен и исправлен «Фулл урон» прокаст: вдвое быстрее цепочка предметов и спеллов, исправлен баг ситуативного ИИ, из-за которого пропускались Dream Coil и Hex по целям с 700–1100 HP
+- Переделан Кайтинг: теперь настоящий Hit -> Отход -> Hit -> Отход на откате каждой тычки независимо от «Сохранять дистанцию %», с двойным детектом вылета тычки
+en:
+- Rebuilt Full Safe combo from scratch: instant edge Blink (zero pre-dive spin) -> rapid situational burst & back-hop Waning Rift -> fresh Escape Orb (full 2.6s flight) -> Phase Shift (Shard + Scepter Coil) -> 0-tick max-range Ethereal Jaunt
+- Fixed & accelerated Full Damage combo: 2x faster item/spell chaining and fixed situational AI bug that skipped Dream Coil/Hex on 700-1100 HP targets
+- Rebuilt Kiting: true Hit -> Step Away -> Hit -> Step Away between every attack independent of Keep Distance %, with dual attack-launch detection
+
 [v3.2.5]
 ru:
 - Полностью переработан Хит-энд-ран и Кайтинг по эталону Invoker Pro: трекинг реального вылета тычки в OnProjectile (больше не сбивает замах!), мгновенная отмена бэксвинга и обход препятствий под ±45°
