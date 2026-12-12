@@ -1,3 +1,13 @@
+[v3.3.3]
+ru:
+- «Аганим Coil: связка Wind Waker / Eul» теперь работает и в Автоиспользовании: после Авто Dream Coil (или ручного Аганим Coil + Авто Phase Shift) скрипт сам прожимает Phase Shift -> Wind Waker (с отлётом на фланг!) / Eul, пока Аганим Coil расстреливает врагов
+- Защита Авто-сбива: во время активного Аганим Dream Coil не тратит Wind Waker / Eul на врага, сохраняя его для связки на себя
+- Обновлён README.md под все последние функции (единый про-прокаст, закручивание Curveball, кайтинг, визуалы, автообновление)
+en:
+- Scepter Coil Wind Waker / Eul Bridge now works in Auto Usage too: after Auto Dream Coil (or manual Scepter Coil + Auto Phase Shift), automatically chains Phase Shift -> self Wind Waker (gliding to a flank!) / Eul while Scepter Coil rapid-fires
+- Auto Interrupt guard: reserves Wind Waker / Eul during active Scepter Dream Coil so it is never wasted on enemies
+- Updated README.md for all latest features (unified Pro Combo, Curveball orb-curving, kiting, visuals, live updater)
+
 [v3.3.2]
 ru:
 - Исправлена «Аганим Coil: связка Wind Waker / Eul»: теперь ветра на себя даются СТРОГО во время активного Аганим Dream Coil (приоритет #1 в конце Phase Shift или сразу после прокаста, с отлётом на фланг на Wind Waker, пока ульта расстреливает врагов) и НИКОГДА не тратятся просто так без Аганим Coil

@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.3.2",
+		pkp_upd_status_lbl = "v3.3.3",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -452,7 +452,7 @@ local localization = qLocalization.new({
 
 		-- Auto Usage
 		pkp_auto_coil = "Auto Dream Coil",
-		pkp_auto_coil_tip = "Automatically Blink + Dream Coil when enough enemy heroes group together.",
+		pkp_auto_coil_tip = "Automatically Blink + Dream Coil when enough enemy heroes group together. Also chains Phase Shift -> Wind Waker / Eul when Scepter Coil Bridge is enabled.",
 		pkp_auto_coil_min = "Min Enemies for Auto Coil",
 		pkp_auto_coil_hp = "Don't Auto Coil if HP <",
 		pkp_auto_coil_blink = "Use Blink for Auto Coil",
@@ -590,7 +590,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.3.2",
+		pkp_upd_status_lbl = "v3.3.3",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -740,7 +740,7 @@ local localization = qLocalization.new({
 
 		-- Auto Usage
 		pkp_auto_coil = "Авто Dream Coil",
-		pkp_auto_coil_tip = "Автоматически давать Blink + Dream Coil при скоплении врагов.",
+		pkp_auto_coil_tip = "Автоматически давать Blink + Dream Coil при скоплении врагов. При включённой «Аганим Coil: связка Wind Waker / Eul» автоматически продлевает Аганим-ульту через Phase Shift -> Wind Waker / Eul.",
 		pkp_auto_coil_min = "Мин. врагов для авто-Coil",
 		pkp_auto_coil_hp = "Не давать авто-Coil при HP <",
 		pkp_auto_coil_blink = "Использовать Blink для авто-Coil",
@@ -869,7 +869,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.3.2",
+	VERSION = "v3.3.3",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -883,15 +883,30 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Исправлена «Аганим Coil: связка Wind Waker / Eul»: теперь ветра на себя даются СТРОГО во время активного Аганим Dream Coil (приоритет #1 в конце Phase Shift или сразу после прокаста, с отлётом на фланг на Wind Waker, пока ульта расстреливает врагов) и НИКОГДА не тратятся просто так без Аганим Coil",
-			"Усилен детект Аганима (Scepter + Aghanim's Blessing) и активного Dream Coil (модификатор + таймер каста)",
+			"«Аганим Coil: связка Wind Waker / Eul» теперь работает и в Автоиспользовании: после Авто Dream Coil (или ручного Аганим Coil + Авто Phase Shift) скрипт сам прожимает Phase Shift -> Wind Waker (с отлётом на фланг!) / Eul, пока Аганим Coil расстреливает врагов",
+			"Защита Авто-сбива: во время активного Аганим Dream Coil не тратит Wind Waker / Eul на врага, сохраняя его для связки на себя",
+			"Обновлён README.md под все последние функции (единый про-прокаст, закручивание Curveball, кайтинг, визуалы, автообновление)",
 		},
 		en = {
-			"Fixed Scepter Coil Wind Waker / Eul Bridge: self-casts cyclone STRICTLY during active Aghanim's Scepter Dream Coil (Priority #1 at end of Phase Shift or right after burst, gliding to a flank while Scepter Coil rapid-fires) and NEVER wastes Wind Waker / Eul outside Scepter Coil",
-			"Hardened Aghanim's Scepter detection (Scepter + Blessing) and live Dream Coil tracking (modifier + cast timer fallback)",
+			"Scepter Coil Wind Waker / Eul Bridge now works in Auto Usage too: after Auto Dream Coil (or manual Scepter Coil + Auto Phase Shift), automatically chains Phase Shift -> self Wind Waker (gliding to a flank!) / Eul while Scepter Coil rapid-fires",
+			"Auto Interrupt guard: reserves Wind Waker / Eul during active Scepter Dream Coil so it is never wasted on enemies",
+			"Updated README.md for all latest features (unified Pro Combo, Curveball orb-curving, kiting, visuals, live updater)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.3.3",
+			ru = {
+				"«Аганим Coil: связка Wind Waker / Eul» теперь работает и в Автоиспользовании: после Авто Dream Coil (или ручного Аганим Coil + Авто Phase Shift) скрипт сам прожимает Phase Shift -> Wind Waker (с отлётом на фланг!) / Eul, пока Аганим Coil расстреливает врагов",
+				"Защита Авто-сбива: во время активного Аганим Dream Coil не тратит Wind Waker / Eul на врага, сохраняя его для связки на себя",
+				"Обновлён README.md под все последние функции (единый про-прокаст, закручивание Curveball, кайтинг, визуалы, автообновление)",
+			},
+			en = {
+				"Scepter Coil Wind Waker / Eul Bridge now works in Auto Usage too: after Auto Dream Coil (or manual Scepter Coil + Auto Phase Shift), automatically chains Phase Shift -> self Wind Waker (gliding to a flank!) / Eul while Scepter Coil rapid-fires",
+				"Auto Interrupt guard: reserves Wind Waker / Eul during active Scepter Dream Coil so it is never wasted on enemies",
+				"Updated README.md for all latest features (unified Pro Combo, Curveball orb-curving, kiting, visuals, live updater)",
+			},
+		},
 		{
 			ver = "v3.3.2",
 			ru = {
@@ -2224,6 +2239,8 @@ local state = {
 	coil_cast_at = 0,
 	coil_cast_pos = nil,
 	coil_combo_cast_at = 0,
+	auto_coil_cast_at = 0,
+	auto_scepter_phase_at = 0,
 	escape_orb_thrown_at = 0,
 	escape_blinked_at = 0,
 	fountain_cache = nil,
@@ -6636,9 +6653,125 @@ function H.run_auto_coil(me, now)
 	if (not latched) and H.hp_pct(me) < (ui.auto_coil_hp:Get() or 20) then return false end
 	if not H.can_issue_auto_order() then return false end
 	local min_e = latched and math.max(1, (ui.auto_coil_min:Get() or 3) - 1) or (ui.auto_coil_min:Get() or 3)
+	local prev_coil_t = state.coil_cast_at or 0
 	local fired = H.execute_best_coil(me, min_e, ui.auto_coil_blink:Get(), ui.auto_coil_rift:Get(), now)
-	if fired then H.mark_auto_order_tick() end
+	if fired then
+		H.mark_auto_order_tick()
+		if (state.coil_cast_at or 0) > prev_coil_t then
+			state.auto_coil_cast_at = now
+		end
+	end
 	return fired
+end
+
+-- Check whether Aghanim's Scepter Dream Coil is currently active on any enemy (returns active, coiled_pos)
+function H.is_scepter_coil_live(me, now)
+	local has_scepter = (NPC.HasScepter and NPC.HasScepter(me))
+		or NPC.HasModifier(me, "modifier_item_ultimate_scepter")
+		or NPC.HasModifier(me, "modifier_item_ultimate_scepter_consumed")
+	if not has_scepter then return false, nil end
+	local mp = Entity.GetAbsOrigin(me)
+	local best_pos, best_d = nil, math.huge
+	for _, htr in pairs(state.enemies) do
+		if htr.alive and not htr.dormant and htr.is_coiled and htr.pos and mp then
+			local ed = H.dist2d(mp, htr.pos)
+			if ed <= 1650 and ed < best_d then
+				best_d = ed
+				best_pos = htr.pos
+			end
+		end
+	end
+	if best_pos then return true, best_pos end
+	if (state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) <= 5.6 and state.coil_cast_pos then
+		for _, htr in pairs(state.enemies) do
+			if htr.alive and not htr.dormant and htr.pos and H.dist2d(state.coil_cast_pos, htr.pos) <= 640 then
+				return true, htr.pos
+			end
+		end
+	end
+	return false, nil
+end
+
+-- Passive Auto Usage: Aghanim's Scepter Dream Coil -> Phase Shift -> Self Wind Waker (gliding to flank!) / Eul
+function H.run_auto_scepter_windwaker(me, now)
+	if not ui.elusive_use_windwaker:Get() then return false end
+	if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED) then
+		return false
+	end
+
+	local coil_live, coil_enemy_pos = H.is_scepter_coil_live(me, now)
+	local mp = Entity.GetAbsOrigin(me)
+
+	-- 1. Already cycloned in Wind Waker during Scepter Coil: smoothly glide to a safe flank while Coil keeps shooting!
+	if H.is_self_cycloned(me) then
+		if coil_live and H.has_wind_waker_cyclone(me) then
+			local cyc_rem = H.self_cyclone_remaining(me)
+			if cyc_rem > 0.10 and now - state.last_move_at >= 0.10 and H.queue_len() < 2 then
+				local esc_pos = H.get_escape_target_pos(me)
+				local glide_pos = (H.hp_pct(me) <= (ui.elusive_exit_hp:Get() or 50) or not coil_enemy_pos)
+					and esc_pos
+					or H.combo_safe_flank_pos(me, mp, coil_enemy_pos, esc_pos, 760)
+				NPC.MoveTo(me, glide_pos, false, false, false, false, K.ORDER_ID, false)
+				state.last_move_at = now
+			end
+			return true
+		end
+		return false
+	end
+
+	if not coil_live then return false end
+	if H.tick_pending_cast(me, now) then return true end
+
+	-- 2. Inside Phase Shift during active Scepter Dream Coil (from Auto Coil, Auto Dodge, or manual Phase Shift):
+	--    at the end of Phase Shift (<= 0.34s), seamlessly lift SELF into Wind Waker / Eul!
+	if H.is_phased(me) then
+		local phase_rem = H.phase_remaining(me)
+		if phase_rem <= 0.34 then
+			local ok_c, cid = H.cast_self_cyclone(me, mp, now, false)
+			if ok_c then
+				H.mark_auto_order_tick()
+				H.dbg("Auto Usage: Scepter Coil Phase Shift -> Self " .. tostring(cid) .. "!")
+				return true
+			end
+		end
+		return false
+	end
+
+	-- 3. Right after Auto Dream Coil (or manual Scepter Coil when Auto Coil / Auto Dodge is active):
+	--    chain Phase Shift (if enabled & ready) -> Wind Waker / Eul so Puck stays invulnerable while Scepter Coil shoots!
+	local from_auto_coil = (state.auto_coil_cast_at or 0) > 0 and (now - state.auto_coil_cast_at) <= 5.6
+	local allow_manual_chain = (ui.auto_coil:Get() or ui.auto_dodge:Get()) and (not H.is_manual_paused(now))
+		and ((state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) >= 0.25 and (now - state.coil_cast_at) <= 5.4)
+	if not (from_auto_coil or allow_manual_chain) then return false end
+	if not H.can_issue_auto_order() then return false end
+
+	-- Don't cut off Auto Coil's queued Waning Rift on the very first 0.22s
+	if from_auto_coil and (now - state.auto_coil_cast_at) < 0.22 then return false end
+
+	local ww_ready = H.can_cast_action(me, "wind_waker", false) or H.can_cast_action(me, "eul", false)
+	if not ww_ready then return false end
+
+	-- Step 3A: If "Phase Shift Before Exit" is enabled and Phase Shift is ready (and not yet used for this Coil), pop Phase Shift first!
+	local ok_p, phase = H.can_cast_action(me, "phase", false)
+	if ui.elusive_phase_stall:Get() and ok_p and phase and (state.auto_scepter_phase_at or 0) < (state.coil_cast_at or 0) then
+		local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
+		if sent then
+			state.auto_scepter_phase_at = now
+			H.mark_auto_order_tick()
+			H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
+			H.dbg("Auto Usage: Scepter Coil -> Phase Shift (then Wind Waker / Eul)!")
+			return true
+		end
+	end
+
+	-- Step 3B: Phase Shift is on CD or disabled -> immediately self-cast Wind Waker (glides to flank!) / Eul!
+	local ok_c, cid = H.cast_self_cyclone(me, mp, now, false)
+	if ok_c then
+		H.mark_auto_order_tick()
+		H.dbg("Auto Usage: Scepter Coil -> Self " .. tostring(cid) .. "!")
+		return true
+	end
+	return false
 end
 
 -- ============================================================================
@@ -6994,7 +7127,9 @@ function H.run_auto_interrupt(me, now)
 				if sent then H.mark_auto_order_tick(); H.begin_pending_cast(me, "hex", sent_ent, target, tr_t.pos, now); return true end
 			end
 		elseif mname == K.ITEMS.eul.menu and not tr_t.immune and not tr_t.linken and not tr_t.lotus then
-			local id = H.can_cast_action(me, "wind_waker", false) and "wind_waker" or (H.can_cast_action(me, "eul", false) and "eul" or nil)
+			-- Preserve Wind Waker / Eul for self-cast while Aghanim's Scepter Dream Coil is live!
+			local reserve_ww = ui.elusive_use_windwaker:Get() and H.is_scepter_coil_live(me, now)
+			local id = (not reserve_ww) and (H.can_cast_action(me, "wind_waker", false) and "wind_waker" or (H.can_cast_action(me, "eul", false) and "eul" or nil)) or nil
 			if id then
 				local it, def = H.get_action_entity(me, id)
 				if it and dist <= H.spell_cast_range(me, it, def, id) then
@@ -7667,6 +7802,8 @@ function H.reset_state()
 	state.coil_cast_at = 0
 	state.coil_cast_pos = nil
 	state.coil_combo_cast_at = 0
+	state.auto_coil_cast_at = 0
+	state.auto_scepter_phase_at = 0
 	state.escape_orb_thrown_at = 0
 	state.escape_blinked_at = 0
 	state.fountain_cache = nil
@@ -9206,6 +9343,7 @@ function script.OnUpdate()
 	if H.try_self_items(me, now, false, false) then return end
 	if H.try_neutral_saves(me, false, now, false) then return end
 	if H.run_auto_coil(me, now) then return end
+	if H.run_auto_scepter_windwaker(me, now) then return end
 	if H.run_auto_interrupt(me, now) then return end
 	if H.run_auto_ks(me, now) then return end
 end
