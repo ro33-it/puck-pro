@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.2.4",
+		pkp_upd_status_lbl = "v3.2.5",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -596,7 +596,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.2.4",
+		pkp_upd_status_lbl = "v3.2.5",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -881,7 +881,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.2.4",
+	VERSION = "v3.2.5",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -895,17 +895,30 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Исправлен режим комбо «Фулл сейф»: убран преждевременный уход в Phase Shift/Jaunt до выдачи прокаста и зависание после отхода, добавлен счётчик выданных кастов и работа без Blink",
-			"Добавлен ситуативный ИИ-анализатор боя для обоих режимов: сам определяет ситуацию (BKB/эскейп, ченнелинг, сейв-баффы, высокий реген, уклонение, кластер врагов, добивание)",
-			"Умный подбор предметов и скиллов под ситуацию: Hex/Abyssal против BKB и эскейпов, Nullifier против Ghost/Glimmer/Aeon/Windrun, Shiva/Vessel против регена, Bloodthorn против уклонения, экономия Dream Coil при простом добивании",
+			"Полностью переработан Хит-энд-ран и Кайтинг по эталону Invoker Pro: трекинг реального вылета тычки в OnProjectile (больше не сбивает замах!), мгновенная отмена бэксвинга и обход препятствий под ±45°",
+			"Кайтинг теперь корректно работает и в режиме «К цели», и в режиме «К курсору», с нормальным шагом отхода и остановкой строго на кольце «Сохранять дистанцию %»",
+			"Оба режима комбо (Blink и Waning Rift) теперь учитывают «Сохранять дистанцию %» и Хит-энд-ран: не прыгают в упор в мили-радиус, оставаясь на безопасном крае AoE и ренджа атаки",
 		},
 		en = {
-			"Fixed Full Safe combo mode: eliminated premature Phase Shift/Jaunt before landing burst and post-exit lock, added burst-cast tracking and smooth no-Blink safe poke",
-			"Added live Situational Combat Analyzer for both modes (detects BKB/escapes, channels, save buffs, high regen, evasion, multi-hero clusters, and simple executes)",
-			"Dynamic situational item & spell prioritization: Hex/Abyssal vs escapes/BKB, Nullifier vs Ghost/Glimmer/Aeon/Windrun, Shiva/Vessel vs regen, Bloodthorn vs evasion, saves Dream Coil on low-HP executes",
+			"Rebuilt Hit & Run and Kiting to Invoker Pro standard: tracks real attack projectile launch in OnProjectile (zero cancelled swings!), instant backswing cancel, and ±45° obstacle sidestepping",
+			"Kiting now works cleanly in both To Target and To Cursor move styles with full kite stride and Keep Distance % ring spacing",
+			"Both combo modes (Blink & Waning Rift) now honor Keep Distance % and Hit & Run instead of face-hugging melee range",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.5",
+			ru = {
+				"Полностью переработан Хит-энд-ран и Кайтинг по эталону Invoker Pro: трекинг реального вылета тычки в OnProjectile (больше не сбивает замах!), мгновенная отмена бэксвинга и обход препятствий под ±45°",
+				"Кайтинг теперь корректно работает и в режиме «К цели», и в режиме «К курсору», с нормальным шагом отхода и остановкой строго на кольце «Сохранять дистанцию %»",
+				"Оба режима комбо (Blink и Waning Rift) теперь учитывают «Сохранять дистанцию %» и Хит-энд-ран: не прыгают в упор в мили-радиус, оставаясь на безопасном крае AoE и ренджа атаки",
+			},
+			en = {
+				"Rebuilt Hit & Run and Kiting to Invoker Pro standard: tracks real attack projectile launch in OnProjectile (zero cancelled swings!), instant backswing cancel, and ±45° obstacle sidestepping",
+				"Kiting now works cleanly in both To Target and To Cursor move styles with full kite stride and Keep Distance % ring spacing",
+				"Both combo modes (Blink & Waning Rift) now honor Keep Distance % and Hit & Run instead of face-hugging melee range",
+			},
+		},
 		{
 			ver = "v3.2.4",
 			ru = {
@@ -2129,7 +2142,11 @@ local state = {
 	last_manual_t = 0,
 	last_auto_tick = -1,
 	last_move_at = 0,
+	last_move_pos = nil,
 	last_attack_at = 0,
+	last_atk_launch_at = 0,
+	last_atk_target = nil,
+	last_hold_at = 0,
 	last_unit_order_at = 0,
 	last_blink_mode = 2,
 	block_orders_until = 0,
@@ -5108,8 +5125,112 @@ function H.run_escape(me, now)
 end
 
 -- ============================================================================
--- Orbwalk / Hit & Run (Attack-Speed Scaled Windup + Guaranteed Phase Break!)
+-- Orbwalk / Hit & Run / Kiting (Exact Invoker Pro Attack-Launch Sync!)
 -- ============================================================================
+function H.get_combo_keep_dist(me)
+	local atk_r = (NPC.GetAttackRange(me) or 550) + (NPC.GetAttackRangeBonus(me) or 0)
+	local keep_pct = (ui.keep_distance and ui.keep_distance:Get()) or 65
+	local keep_on = keep_pct > 0
+	local eff_keep = math.min(atk_r - 25, atk_r * (keep_pct / 100.0))
+	local kite_on = (ui.hitrun and ui.hitrun:Get() == true) and (ui.kiting and ui.kiting:Get() == true)
+	return atk_r, eff_keep, kite_on, keep_on
+end
+
+function H.hold_no_stray_attack(me, now)
+	if H.is_hero_channelling(me) or state.pending_cast then return end
+	if H.queue_len() >= 2 then return end
+	if not NPC.IsAttacking(me) then return end
+	if now - (state.last_hold_at or 0) < 0.14 then return end
+	local pl = Players.GetLocal()
+	if pl then
+		Player.HoldPosition(pl, me, false, false, false, K.ORDER_ID)
+		state.last_hold_at = now
+	end
+end
+
+function H.move_step(me, target, tr, now)
+	if H.queue_len() >= 2 then return end
+	local mp = Entity.GetAbsOrigin(me)
+	if not target then
+		if ui.no_target_mode:Get() == 0 and now - state.last_move_at >= 0.14 then
+			local cp = Input.GetWorldCursorPos()
+			if cp and (not state.last_move_pos or H.dist2d(cp, state.last_move_pos) > 30 or now - state.last_move_at >= 0.40) then
+				NPC.MoveTo(me, cp, false, false, false, false, K.ORDER_ID, false)
+				state.last_move_at = now
+				state.last_move_pos = H.copy_vec(cp)
+			end
+		end
+		return
+	end
+
+	local ms = ui.move_style:Get() -- 0=To Target, 1=To Cursor, 2=Stand Still
+	if ms == 2 then return end
+	local tp = H.target_pos(target, tr)
+	local atk_r, eff_keep, kite_on, keep_on = H.get_combo_keep_dist(me)
+
+	-- 1. Pro Kiting Step Back (works in BOTH To Target AND To Cursor move styles + ±45° tree/cliff sidestep!)
+	if tp and kite_on and eff_keep > 90 then
+		local d = H.dist2d(mp, tp)
+		if d < eff_keep - 20 then
+			if now - state.last_move_at < 0.11 then return end
+			local ax, ay = H.norm2d(mp.x - tp.x, mp.y - tp.y)
+			if math.abs(ax) < 0.01 and math.abs(ay) < 0.01 then ax, ay = 1, 0 end
+			local nx, ny = ax, ay
+			if ms == 1 then
+				local cp = Input.GetWorldCursorPos()
+				if cp then
+					local cx, cy, cl = H.norm2d(cp.x - mp.x, cp.y - mp.y)
+					if cl > 45 and (cx * ax + cy * ay) > 0.25 then
+						nx, ny = cx, cy
+					end
+				end
+			end
+			local step_d = math.max(190, math.min(350, (eff_keep - d) + 80))
+			local away = H.clamp_traversable(mp, Vector(mp.x + nx * step_d, mp.y + ny * step_d, mp.z))
+			if H.dist2d(mp, away) < 60 then
+				local c45, s45 = 0.70710678, 0.70710678
+				local a1 = H.clamp_traversable(mp, Vector(mp.x + (nx * c45 - ny * s45) * step_d, mp.y + (nx * s45 + ny * c45) * step_d, mp.z))
+				local a2 = H.clamp_traversable(mp, Vector(mp.x + (nx * c45 + ny * s45) * step_d, mp.y + (-nx * s45 + ny * c45) * step_d, mp.z))
+				away = (H.dist2d(a1, tp) >= H.dist2d(a2, tp)) and a1 or a2
+			end
+			NPC.MoveTo(me, away, false, false, false, false, K.ORDER_ID, false)
+			state.last_move_at = now
+			state.last_move_pos = H.copy_vec(away)
+			return
+		end
+	end
+
+	-- 2. Move to Cursor style
+	if ms == 1 then
+		if now - state.last_move_at < 0.14 then return end
+		local cp = Input.GetWorldCursorPos()
+		if cp and (not state.last_move_pos or H.dist2d(cp, state.last_move_pos) > 30 or now - state.last_move_at >= 0.40) then
+			NPC.MoveTo(me, cp, false, false, false, false, K.ORDER_ID, false)
+			state.last_move_at = now
+			state.last_move_pos = H.copy_vec(cp)
+		end
+		return
+	end
+
+	-- 3. Move to Target while strictly respecting Keep Distance % ring (stops ON the ring, never face-hugs!)
+	if not tp then return end
+	local stop_r = keep_on and math.min(atk_r - 25, math.max(eff_keep, 100)) or math.min(atk_r - 35, 510)
+	local d = H.dist2d(mp, tp)
+	local chase_r = math.max(stop_r + 20, atk_r - 20)
+	if d > chase_r and now - state.last_move_at >= 0.14 then
+		local dst = tp
+		if stop_r > 60 then
+			local nx, ny = H.norm2d(mp.x - tp.x, mp.y - tp.y)
+			if math.abs(nx) >= 0.01 or math.abs(ny) >= 0.01 then
+				dst = H.clamp_traversable(mp, Vector(tp.x + nx * stop_r, tp.y + ny * stop_r, tp.z))
+			end
+		end
+		NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
+		state.last_move_at = now
+		state.last_move_pos = H.copy_vec(dst)
+	end
+end
+
 function H.try_attack_or_move(me, target, tr, now, break_phase)
 	if H.is_hero_channelling(me) or state.pending_cast then return end
 	local mp = Entity.GetAbsOrigin(me)
@@ -5124,40 +5245,97 @@ function H.try_attack_or_move(me, target, tr, now, break_phase)
 			end
 			return
 		end
-		if ui.no_target_mode:Get() == 0 and now - state.last_move_at >= 0.14 and H.queue_len() < 2 then
-			NPC.MoveTo(me, Input.GetWorldCursorPos(), false, false, false, false, K.ORDER_ID, false)
-			state.last_move_at = now
-		end
+		H.move_step(me, nil, nil, now)
 		return
 	end
 
-	local tp = tr.pos
+	local tp = H.target_pos(target, tr)
+	if not tp then return end
 	local d = H.dist2d(mp, tp)
-	local atk_r = (NPC.GetAttackRange(me) or 550) + (NPC.GetAttackRangeBonus(me) or 0)
-	local atk_cd = NPC.GetSecondsPerAttack and NPC.GetSecondsPerAttack(me, false) or 0.9
-	local atk_pt = NPC.GetAttackAnimPoint and NPC.GetAttackAnimPoint(me) or 0.50
-	local as = math.max(20, (NPC.GetAttackSpeed and NPC.GetAttackSpeed(me)) or 100)
-	local windup = math.min(atk_cd * 0.65, atk_pt / (as / 100.0))
-	local can_attack_now = (force_break and (now - state.last_attack_at) >= 0.08)
-		or ((now - state.last_attack_at) >= math.max(0.16, atk_cd * 0.85))
-	local in_windup = (not force_break) and NPC.IsAttacking(me) and (now - state.last_attack_at) < (windup + 0.05)
+	local atk_r, eff_keep, kite_on, keep_on = H.get_combo_keep_dist(me)
 
-	if in_windup then return end
+	-- Invulnerable / cycloned target: hold Keep Distance ring cleanly while waiting for landing!
+	if tr.invuln or tr.out_of_game or NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
+		if force_break then
+			if (now - state.last_move_at) >= 0.08 and H.queue_len() < 5 then
+				NPC.MoveTo(me, (ui.move_style:Get() == 1 and Input.GetWorldCursorPos()) or tp, false, false, false, true, K.ORDER_ID, false)
+				state.last_move_at = now
+			end
+			return
+		end
+		H.move_step(me, target, tr, now)
+		return
+	end
 
-	if ui.attack_in_combo:Get() and not tr.dormant and not tr.invuln and not tr.out_of_game and not tr.nightmared
+	-- Attack-launch synced Hit & Run + Kiting (never cancels swing before projectile leaves!)
+	if ui.attack_in_combo:Get() and not tr.dormant and not tr.nightmared
 		and not NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE)
 		and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DISARMED) then
-		if d <= atk_r + 30 and can_attack_now and H.queue_len() < (force_break and 5 or 2) then
+		local chase_atk_r = (ui.move_style:Get() == 0 and not kite_on) and (atk_r + 160) or (atk_r + 45)
+		if d <= chase_atk_r then
+			local max_q = force_break and 5 or 2
+			if H.queue_len() >= max_q then return end
 			local pl = Players.GetLocal()
-			if pl then
-				Player.AttackTarget(pl, me, target, false, false, force_break, K.ORDER_ID, false)
-				state.last_attack_at = now
+			local atk_cd = (NPC.GetSecondsPerAttack and NPC.GetSecondsPerAttack(me, false)) or 0.85
+			local since_launch = now - (state.last_atk_launch_at or 0)
+			local since_cmd = now - (state.last_attack_at or 0)
+			local target_changed = (state.last_atk_target ~= target)
+			local attacking_now = (NPC.IsAttacking(me) == true)
+
+			if force_break then
+				if pl and since_cmd >= 0.08 then
+					Player.AttackTarget(pl, me, target, false, false, true, K.ORDER_ID, false)
+					state.last_attack_at = now
+					state.last_atk_target = target
+					return
+				end
+			elseif ui.hitrun:Get() then
+				-- Exact Invoker Pro backswing-cancel & projectile-launch sync!
+				local atk_pt = H.clamp(atk_cd * 0.30, 0.14, 0.36)
+				local ready = since_launch >= math.max(0.14, atk_cd - atk_pt)
+				local atk_pending = (state.last_attack_at or 0) > (state.last_atk_launch_at or 0)
+				local swing_wait = H.clamp(atk_cd * 0.45 + 0.28, 0.36, 1.15)
+
+				-- Emergency kite away at critical HP if enemy is way inside keep_distance and we aren't mid-swing
+				if kite_on and d < (eff_keep - 120) and H.hp_pct(me) < 35 and not (atk_pending and attacking_now and since_cmd < swing_wait) then
+					H.move_step(me, target, tr, now)
+					return
+				end
+
+				-- NEVER cancel an in-progress turn / windup before the projectile actually fires!
+				local active_pending = atk_pending and (not target_changed) and ((attacking_now and since_cmd < swing_wait) or since_cmd < 0.24)
+				if active_pending then
+					return
+				end
+
+				if ready and pl and (not attacking_now or target_changed or since_cmd >= swing_wait) and since_cmd >= 0.14 then
+					Player.AttackTarget(pl, me, target, false, false, false, K.ORDER_ID, false)
+					state.last_attack_at = now
+					state.last_atk_target = target
+					return
+				elseif (not ready) and (not active_pending) and since_launch >= 0.02 then
+					-- Projectile JUST launched -> instant backswing cancel into smooth kite / move!
+					H.move_step(me, target, tr, now)
+					return
+				end
+				return
+			else
+				if kite_on and d < eff_keep - 65 then
+					H.move_step(me, target, tr, now)
+					return
+				end
+				if pl and (not attacking_now or target_changed) and since_cmd >= 0.22 then
+					Player.AttackTarget(pl, me, target, false, false, false, K.ORDER_ID, false)
+					state.last_attack_at = now
+					state.last_atk_target = target
+					return
+				end
 				return
 			end
 		end
 	end
 
-	-- Guaranteed Phase Shift break order if nothing else broke Phase Shift (prevents 3.25s self-trap!)
+	-- Guaranteed Phase Shift break order if nothing else broke Phase Shift
 	if force_break then
 		if (now - state.last_move_at) >= 0.08 and (now - state.last_attack_at) >= 0.08 and H.queue_len() < 5 then
 			local dst = (ui.move_style:Get() == 1 and Input.GetWorldCursorPos()) or tp
@@ -5167,30 +5345,7 @@ function H.try_attack_or_move(me, target, tr, now, break_phase)
 		return
 	end
 
-	local ms = ui.move_style:Get()
-	if ms == 2 then return end
-	if now - state.last_move_at < 0.14 or H.queue_len() >= 2 then return end
-
-	if ms == 1 then
-		NPC.MoveTo(me, Input.GetWorldCursorPos(), false, false, false, false, K.ORDER_ID, false)
-		state.last_move_at = now
-		return
-	end
-
-	if ui.hitrun:Get() then
-		local keep_r = math.min(atk_r - 25, atk_r * ((ui.keep_distance:Get() or 65) / 100.0))
-		if ui.kiting:Get() and keep_r > 100 and d < keep_r - 40 then
-			local dst = H.clamp_traversable(mp, H.extend2d(tp, mp, keep_r))
-			NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
-			state.last_move_at = now
-		elseif d > keep_r + 35 then
-			NPC.MoveTo(me, tp, false, false, false, false, K.ORDER_ID, false)
-			state.last_move_at = now
-		end
-	elseif d > atk_r - 30 then
-		NPC.MoveTo(me, tp, false, false, false, false, K.ORDER_ID, false)
-		state.last_move_at = now
-	end
+	H.move_step(me, target, tr, now)
 end
 
 function H.control_units(me, target, now)
@@ -5520,17 +5675,18 @@ function H.run_combo(me, target, now)
 		local b_ok, b_ent = H.is_blink_ready(me, break_phase)
 		if not b_ok or not b_ent or tr.dormant then return false end
 		local bm = ui.blink_mode:Get() -- 0=Off, 1=Initiate, 2=Smart
-		if bm == 0 and not force_engage then return false end
-		local off = H.clamp(ui.blink_safe_dist:Get(), 0, 350)
+		if bm == 0 then return false end
+		local atk_r_b, eff_keep_b, _, keep_on_b = H.get_combo_keep_dist(me)
+		local base_off = H.clamp(ui.blink_safe_dist:Get(), 0, 350)
 		local b_range = H.get_blink_max_range(me, b_ent)
 
 		local base_reach
 		if use_rift and ok_rift_now then
-			base_reach = math.min(r_dist_now + r_rad_now - 60, 650)
+			base_reach = math.min(r_dist_now + r_rad_now - 60, 680)
 		elseif use_coil and ok_coil_now then
-			base_reach = math.min(c_range_now, 700)
+			base_reach = math.min(c_range_now, 720)
 		else
-			base_reach = 600
+			base_reach = math.max(550, atk_r_b)
 		end
 		local min_item_r = math.huge
 		if ui.items_enable:Get() then
@@ -5545,13 +5701,19 @@ function H.run_combo(me, target, now)
 				end
 			end
 		end
-		local smart_reach = math.max(math.max(off + 150, 260), math.min(base_reach, min_item_r))
+		-- Honor Keep Distance % while ensuring Blink lands strictly inside ALL ready spells & items!
+		local desired_off = base_off
+		if ui.hitrun:Get() and keep_on_b and eff_keep_b > base_off then
+			local max_safe_off = math.min(eff_keep_b, math.min(base_reach - 40, min_item_r - 35))
+			desired_off = math.max(base_off, math.min(480, max_safe_off))
+		end
+		local smart_reach = math.max(math.max(desired_off + 120, 280), math.min(base_reach, min_item_r))
 
 		local want_blink = false
 		if force_engage then
-			want_blink = dist > math.max(off + 90, 220) and dist <= (b_range + 320)
+			want_blink = dist > math.max(desired_off + 90, 260) and dist <= (b_range + 320)
 		elseif bm == 1 then
-			want_blink = (not state.combo_engaged) and dist > (off + 140) and dist <= (b_range + 320)
+			want_blink = (not state.combo_engaged) and dist > (desired_off + 120) and dist <= (b_range + 320)
 		elseif bm == 2 then
 			want_blink = dist > smart_reach and dist <= (b_range + 320)
 		end
@@ -5559,7 +5721,7 @@ function H.run_combo(me, target, now)
 
 		local pred_tp = H.predict_enemy_pos(target, 0.08 + H.ping(), now) or tp
 		local pred_d = H.dist2d(mp, pred_tp)
-		local jump_d = math.min(math.max(0, pred_d - off), b_range - 18)
+		local jump_d = math.min(math.max(0, pred_d - desired_off), b_range - 18)
 		local blink_pt = H.find_traversable_near(mp, H.extend2d(mp, pred_tp, jump_d, fwd), b_range - 10)
 		local sent, sent_ent, used_pos = H.cast_order(me, "blink", nil, blink_pt, true)
 		if sent then
@@ -5587,8 +5749,9 @@ function H.run_combo(me, target, now)
 		local pred = tr.invuln and tp or (H.predict_enemy_pos(target, 0.10 + H.ping(), now) or tp)
 		local aim = H.cluster_aim(me, target, pred, r_rad - 25, 0.45)
 		local cast_pt = nil
+		local d_aim = H.dist2d(mp, aim)
 
-		if safe_back_hop and ui.safe_rift_hop:Get() and H.dist2d(mp, aim) <= (r_rad - 55) then
+		if safe_back_hop and ui.safe_rift_hop:Get() and d_aim <= (r_rad - 55) then
 			local max_hop = math.min(r_dist - 10, r_rad - 45)
 			if max_hop > 40 then
 				for _, frac in ipairs({ 1.0, 0.72, 0.45 }) do
@@ -5599,9 +5762,34 @@ function H.run_combo(me, target, now)
 					end
 				end
 			end
+		elseif ui.hitrun:Get() then
+			-- Respect Keep Distance % in Waning Rift: land on the outer AoE edge (~eff_keep) instead of face-hugging 0 range!
+			local _, eff_keep_r, kite_on_r, keep_on_r = H.get_combo_keep_dist(me)
+			if keep_on_r and eff_keep_r > 120 then
+				local target_standoff = math.min(eff_keep_r, r_rad - 45)
+				if target_standoff > 80 then
+					if d_aim < target_standoff - 20 and kite_on_r then
+						-- Hop backward toward Keep Distance while keeping enemy inside Rift AoE!
+						local back_pt = H.find_traversable_near(mp, H.extend2d(aim, mp, target_standoff, fwd), r_dist - 5)
+						if back_pt and H.dist2d(mp, back_pt) <= (r_dist - 5) and H.dist2d(back_pt, aim) <= (r_rad - 40) then
+							cast_pt = back_pt
+						end
+					elseif d_aim > target_standoff then
+						-- Hop ONLY as close as needed to hit target at outer edge!
+						local edge_jump = math.min(d_aim - target_standoff, r_dist - 10)
+						if edge_jump > 15 then
+							cast_pt = H.find_traversable_near(mp, H.extend2d(mp, aim, edge_jump, fwd), r_dist - 5)
+						else
+							cast_pt = mp
+						end
+					else
+						cast_pt = mp
+					end
+				end
+			end
 		end
 		if not cast_pt then
-			local jump_d = math.min(H.dist2d(mp, aim), r_dist - 10)
+			local jump_d = math.min(d_aim, r_dist - 10)
 			cast_pt = H.extend2d(mp, aim, jump_d, fwd)
 		end
 
@@ -7168,7 +7356,11 @@ function H.reset_state()
 	state.last_manual_t = 0
 	state.last_auto_tick = -1
 	state.last_move_at = 0
+	state.last_move_pos = nil
 	state.last_attack_at = 0
+	state.last_atk_launch_at = 0
+	state.last_atk_target = nil
+	state.last_hold_at = 0
 	state.last_unit_order_at = 0
 	state.block_orders_until = 0
 	state.grenade_target_cd = {}
@@ -8820,7 +9012,13 @@ end
 function script.OnProjectile(data)
 	if not ui.enable:Get() or not data then return end
 	local me = H.get_me()
-	if not me or data.target ~= me then return end
+	if not me then return end
+	-- Track Puck's own attack projectile launches for exact Hit & Run / Kiting backswing cancel!
+	if data.isAttack and H.same_entity(data.source, me) then
+		state.last_atk_launch_at = H.now()
+		return
+	end
+	if data.target ~= me then return end
 	if data.source and Entity.IsSameTeam(me, data.source) then return end
 
 	local speed = (data.moveSpeed and data.moveSpeed > 0) and data.moveSpeed or 1000

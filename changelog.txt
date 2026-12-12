@@ -1,3 +1,13 @@
+[v3.2.5]
+ru:
+- Полностью переработан Хит-энд-ран и Кайтинг по эталону Invoker Pro: трекинг реального вылета тычки в OnProjectile (больше не сбивает замах!), мгновенная отмена бэксвинга и обход препятствий под ±45°
+- Кайтинг теперь корректно работает и в режиме «К цели», и в режиме «К курсору», с нормальным шагом отхода и остановкой строго на кольце «Сохранять дистанцию %»
+- Оба режима комбо (Blink и Waning Rift) теперь учитывают «Сохранять дистанцию %» и Хит-энд-ран: не прыгают в упор в мили-радиус, оставаясь на безопасном крае AoE и ренджа атаки
+en:
+- Rebuilt Hit & Run and Kiting to Invoker Pro standard: tracks real attack projectile launch in OnProjectile (zero cancelled swings!), instant backswing cancel, and ±45° obstacle sidestepping
+- Kiting now works cleanly in both To Target and To Cursor move styles with full kite stride and Keep Distance % ring spacing
+- Both combo modes (Blink & Waning Rift) now honor Keep Distance % and Hit & Run instead of face-hugging melee range
+
 [v3.2.4]
 ru:
 - Исправлен режим комбо «Фулл сейф»: убран преждевременный уход в Phase Shift/Jaunt до выдачи прокаста и зависание после отхода, добавлен счётчик выданных кастов и работа без Blink
