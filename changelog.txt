@@ -1,3 +1,9 @@
+[v3.5.2]
+ru:
+- Убрана отдельная клавиша «Комбо через Ветра (на себя)» — связка Wind Waker / Eul перенесена прямо в основной про-прокаст: после Ethereal Jaunt (из Phase Shift или напрямую) Пак мгновенно поднимает себя в Wind Waker (с отлётом на фланг) или Eul!
+en:
+- Removed the separate Wind Waker Self-Combo keybind and merged Wind Waker / Eul directly into the main Pro Combo: right after Ethereal Jaunt (from Phase Shift or directly), Puck instantly self-casts Wind Waker (gliding to a flank) or Eul!
+
 [v3.5.1]
 ru:
 - Аудит и исправление 5 багов: (1) починена максимальная закрутка Curveball Illusory Orb для макс. урона (широкая дуга 100°, vec_len 740–880u через цель на фланг вместо короткого вектора назад); (2) починен Ethereal Jaunt в основном комбо — убран IsHidden(jaunt) в update_orb_tracker, который сбрасывал state.orb на 0.45s, и убран запрет Jaunt за 680u Койла; (3) исправлен H.is_hero_channelling (если GetChannellingAbility возвращал nil во время Phase Shift, он блокировал выход из фазы через Jaunt/Blink/Wind Waker!); (4) добавлен фоллбэк bit.band в H.has_behavior; (5) комбо стабильно крутит Burst → Макс. закрученная Orb → Phase Shift → 0-tick Ethereal Jaunt на фланг!
