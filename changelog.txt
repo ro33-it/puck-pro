@@ -1,3 +1,9 @@
+[v3.5.0]
+ru:
+- Про-комбо с умным разделением кулдаунов (Staggered Pro Loop): Пак больше НЕ сливает все 5 кнопок разом в первую секунду — на врыве даёт Blink → Контроль/Ампы → Coil → Back-Hop Rift и бьёт/кайтит, пока враг в сайленсе/хексе, а Illusory Orb + Phase Shift включает ровно под окончание контроля, контр-атаку врага, 1v2+, добивание или Аганим Coil, выходя через 0-tick Jaunt / Flank Blink уже с почти откатившимися спеллами!
+en:
+- Staggered Pro Puck Combo Loop: Puck no longer dumps all 5 cooldowns in the first second — engages with Blink -> Control/Amps -> Coil -> Back-Hop Rift and hit-and-kites while the target is silenced/hexed, then fires Curved Illusory Orb -> Phase Shift right as CC ends, on counter-threat, 1v2+, kill finish, or Scepter Coil, exiting via 0-tick Jaunt / Flank Blink with cooldowns already staggered!
+
 [v3.4.9]
 ru:
 - Починена выживаемость основного комбо: после отдачи прокаста (Coil/Rift/Orb) Пак больше НЕ стоит голым под врагами — сразу уходит в Phase Shift (не выпрыгивает раньше времени на 0.38s!), пережидает контр-инициацию/КД Блинка и вылетает через 0-tick Ethereal Jaunt по закрученной орбе или Flank Blink (~820u), а при врыве держит безопасную дистанцию 320–380u

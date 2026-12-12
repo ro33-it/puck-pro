@@ -1,4 +1,4 @@
--- Puck Pro v3.4.9 for Umbrella API v2.0
+-- Puck Pro v3.5.0 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo, Self Wind Waker Combo, Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.4.9",
+		pkp_upd_status_lbl = "v3.5.0",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -599,7 +599,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.4.9",
+		pkp_upd_status_lbl = "v3.5.0",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -887,7 +887,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.4.9",
+	VERSION = "v3.5.0",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -901,13 +901,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Починена выживаемость основного комбо: после отдачи прокаста (Coil/Rift/Orb) Пак больше НЕ стоит голым под врагами — сразу уходит в Phase Shift (не выпрыгивает раньше времени на 0.38s!), пережидает контр-инициацию/КД Блинка и вылетает через 0-tick Ethereal Jaunt по закрученной орбе или Flank Blink (~820u), а при врыве держит безопасную дистанцию 320–380u",
+			"Про-комбо с умным разделением кулдаунов (Staggered Pro Loop): Пак больше НЕ сливает все 5 кнопок разом в первую секунду — на врыве даёт Blink → Контроль/Ампы → Coil → Back-Hop Rift и бьёт/кайтит, пока враг в сайленсе/хексе, а Illusory Orb + Phase Shift включает ровно под окончание контроля, контр-атаку врага, 1v2+, добивание или Аганим Coil, выходя через 0-tick Jaunt / Flank Blink уже с почти откатившимися спеллами!",
 		},
 		en = {
-			"Fixed main combo post-burst survival: after dumping spells (Coil/Rift/Orb), Puck no longer stands naked taking damage — reliably enters Phase Shift (no premature 0.38s early cancel!), waits out counter-initiation/Blink CD, and exits via 0-tick Curved Orb Jaunt or Flank Blink (~820u), with safer 320–380u Blink engage spacing",
+			"Staggered Pro Puck Combo Loop: Puck no longer dumps all 5 cooldowns in the first second — engages with Blink -> Control/Amps -> Coil -> Back-Hop Rift and hit-and-kites while the target is silenced/hexed, then fires Curved Illusory Orb -> Phase Shift right as CC ends, on counter-threat, 1v2+, kill finish, or Scepter Coil, exiting via 0-tick Jaunt / Flank Blink with cooldowns already staggered!",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.0",
+			ru = {
+				"Про-комбо с умным разделением кулдаунов (Staggered Pro Loop): Пак больше НЕ сливает все 5 кнопок разом в первую секунду — на врыве даёт Blink → Контроль/Ампы → Coil → Back-Hop Rift и бьёт/кайтит, пока враг в сайленсе/хексе, а Illusory Orb + Phase Shift включает ровно под окончание контроля, контр-атаку врага, 1v2+, добивание или Аганим Coil, выходя через 0-tick Jaunt / Flank Blink уже с почти откатившимися спеллами!",
+			},
+			en = {
+				"Staggered Pro Puck Combo Loop: Puck no longer dumps all 5 cooldowns in the first second — engages with Blink -> Control/Amps -> Coil -> Back-Hop Rift and hit-and-kites while the target is silenced/hexed, then fires Curved Illusory Orb -> Phase Shift right as CC ends, on counter-threat, 1v2+, kill finish, or Scepter Coil, exiting via 0-tick Jaunt / Flank Blink with cooldowns already staggered!",
+			},
+		},
 		{
 			ver = "v3.4.9",
 			ru = {
@@ -6435,9 +6444,9 @@ function H.combo_handle_phase(me, target, now)
 				(ctx.orb_rem <= 0.45 and orb_safe)
 				or (phase_rem <= 0.32 and orb_safe)
 				or ((not ctx.scepter_coil_active) and (not emergency) and orb_safe
-					and ctx.orb_to_enemy >= ((ctx.coil_active and not outnumbered) and 480 or 640)
+					and ctx.orb_to_enemy >= ((ctx.coil_active and not outnumbered) and 480 or 620)
 					and ctx.orb_to_enemy <= ((ctx.coil_active and not outnumbered) and 680 or 1250)
-					and now >= (state.combo_phase_started_at + 0.65))
+					and now >= (state.combo_phase_started_at + 0.75))
 			)
 			if jaunt_now then
 				local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
@@ -6493,16 +6502,16 @@ function H.combo_handle_phase(me, target, now)
 			end
 		end
 
-		-- Smart Early Release: ONLY exit Phase Shift early when 100% safe (1v1, no Orb/Blink exit pending, no un-stunned enemy <= 680u!)
+		-- Smart Early Release: exit Phase Shift cleanly after 0.50s ONLY when 1v1 safe (no Orb/Blink exit pending, no un-stunned enemy <= 620u!)
 		local waiting_orb_exit = allow_reposition and state.orb ~= nil and ctx.use_jaunt and ctx.ok_jaunt
-		local waiting_blink_cd = allow_reposition and (not ctx.ok_blink) and ctx.blink_cd > 0 and ctx.blink_cd <= (phase_rem + 0.15)
+		local waiting_blink_cd = allow_reposition and (not ctx.ok_blink) and ctx.blink_cd > 0 and ctx.blink_cd <= (phase_rem + 0.12)
 		local still_threatened = ctx.incoming_threat
 			or ctx.enemy_attacking_near
-			or (ctx.nearby_enemies >= 2 and ctx.closest_enemy_d <= 820)
-			or (ctx.closest_enemy_d <= 680 and ctx.hard_rem <= 0.30)
+			or (ctx.nearby_enemies >= 2 and ctx.closest_enemy_d <= 780)
+			or (ctx.closest_enemy_d <= 620 and ctx.hard_rem <= 0.25)
 		if (not ctx.scepter_coil_active) and (not want_self_ww) and (not emergency)
 			and (not waiting_orb_exit) and (not waiting_blink_cd) and (not still_threatened)
-			and now >= (state.combo_phase_started_at + 0.55) then
+			and now >= (state.combo_phase_started_at + 0.50) then
 			state.combo_phase_release_until = now + 0.35
 			state.combo_phase_mode = nil
 			state.combo_phase_stalled_round = false
@@ -7011,8 +7020,18 @@ function H.run_combo_pro(ctx)
 		if H.combo_cast_coil(ctx) then return end
 	end
 
-	-- 7F. Curved Pro Illusory Orb (hits target for max damage AND bends onto safe flank for guaranteed Jaunt!)
-	if (not state.orb) and ctx.use_orb and ctx.ok_orb and ctx.dist <= 1250 then
+	-- 7F. Staggered Curved Pro Illusory Orb:
+	-- While target is safely silenced/hexed in 1v1, SAVE Orb & hit-and-kite!
+	-- Throw Curved Orb right as CC ends, on kill-finish, out of attack range, in 1v2+, low HP, or before Scepter Coil Phase Shift!
+	local orb_kill_now = (sit and (sit.can_kill_now or sit.simple_kill)) or (ctx.tr and ctx.tr.hp_pct and ctx.tr.hp_pct <= 45)
+	local want_staggered_orb = (not ctx.target_locked)
+		or orb_kill_now
+		or (ctx.dist > 620)
+		or (ctx.nearby_enemies >= 2 and ctx.closest_enemy_d <= 780)
+		or ctx.scepter_coil_active
+		or (ctx.my_hp <= ctx.exit_hp + 15)
+		or (state.combo_force_ww == true)
+	if (not state.orb) and ctx.use_orb and ctx.ok_orb and ctx.dist <= 1250 and want_staggered_orb then
 		if H.combo_cast_pro_orb(ctx, false) then return end
 	end
 
@@ -7020,16 +7039,16 @@ function H.run_combo_pro(ctx)
 	local safe_for_hammer = (ctx.closest_enemy_d > 480) and (ctx.hard_rem >= 1.2 or ctx.tr.is_coiled)
 	if H.combo_cast_item_pass(ctx, false, safe_for_hammer) then return end
 
-	-- 7H. Pro Post-Burst Survival Phase Shift (NEVER stand naked with all spells on CD under enemy counter-initiation!)
+	-- 7H. Staggered Pro Phase Shift (dodges counter-combo right as silence/CC ends, on incoming threat/attack, in 1v2+, or during Scepter Coil — NEVER wasted while 1v1 enemy is silenced!)
 	local force_ww = state.combo_force_ww == true
 	local force_ww_ready = force_ww and (H.can_cast_action(ctx.me, "wind_waker", true) or H.can_cast_action(ctx.me, "eul", true))
 	local force_ww_after_burst = force_ww_ready and ((state.safe_casts or 0) > 0 or ctx.dist <= 650)
-	local spells_dumped = (not ctx.ok_rift) and ((not ctx.ok_orb) or state.orb ~= nil)
+	local spent_opener = (not ctx.ok_rift) or (state.orb ~= nil) or ((state.safe_casts or 0) > 0)
 	local real_threat = ctx.incoming_threat
 		or ctx.enemy_attacking_near
-		or (ctx.closest_enemy_d <= 520 and ctx.hard_rem <= 0.30)
-		or (spells_dumped and (not (sit and sit.simple_kill)) and ctx.closest_enemy_d <= 720 and ctx.hard_rem <= 0.30)
-		or (ctx.nearby_enemies >= 2 and (spells_dumped or (state.safe_casts or 0) > 0) and ctx.closest_enemy_d <= 820)
+		or ((not ctx.target_locked) and spent_opener and (not (sit and sit.simple_kill)) and ctx.closest_enemy_d <= 620)
+		or (ctx.closest_enemy_d <= 440 and ctx.hard_rem <= 0.25)
+		or (ctx.nearby_enemies >= 2 and spent_opener and ctx.closest_enemy_d <= 760)
 	if (use_phase_stall or force_ww_after_burst) and ctx.use_phase and ctx.ok_phase and not H.is_phased(ctx.me)
 		and (not H.combo_dagon_waiting(ctx))
 		and (ctx.scepter_coil_active or force_ww_after_burst or real_threat) then
@@ -7039,7 +7058,7 @@ function H.run_combo_pro(ctx)
 			state.combo_phase_entered = false
 			state.combo_phase_stalled_round = true
 			H.begin_pending_cast(ctx.me, "phase", sent_ent, nil, nil, ctx.now, false)
-			H.dbg(force_ww_after_burst and "Wind Waker Combo: Burst -> Phase Shift -> Self Wind Waker!" or (ctx.scepter_coil_active and "Combo: Scepter Coil Phase Shift!" or "Combo: Post-Burst Survival Phase Shift!"))
+			H.dbg(force_ww_after_burst and "Wind Waker Combo: Burst -> Phase Shift -> Self Wind Waker!" or (ctx.scepter_coil_active and "Combo: Scepter Coil Phase Shift!" or "Combo: Staggered Pro Phase Shift!"))
 			return
 		end
 	end
@@ -7057,10 +7076,10 @@ function H.run_combo_pro(ctx)
 		end
 	end
 
-	-- 7H-3. Post-Burst Flank Blink fallback (when spells are dumped, Phase Shift & Orb are unavailable, and un-CC'd enemies are close -> Blink out to safe flank!)
-	if use_auto_repop and spells_dumped and (not state.orb) and ctx.ok_blink and (not ctx.ok_phase or not use_phase_stall)
+	-- 7H-3. Post-Burst Flank Blink fallback (when CC ended, Phase Shift & Orb are unavailable, and un-CC'd enemies are close -> Blink out to safe flank!)
+	if use_auto_repop and (not ctx.ok_rift) and (not state.orb) and ctx.ok_blink and (not ctx.ok_phase or not use_phase_stall)
 		and (not H.combo_dagon_waiting(ctx)) and not H.is_phased(ctx.me)
-		and ((ctx.closest_enemy_d <= 540 and ctx.hard_rem <= 0.30) or (ctx.nearby_enemies >= 2 and ctx.closest_enemy_d <= 650)) then
+		and (((not ctx.target_locked) and ctx.closest_enemy_d <= 540) or (ctx.nearby_enemies >= 2 and ctx.closest_enemy_d <= 650)) then
 		if H.combo_cast_reposition_blink(ctx, false, false) then return end
 	end
 
