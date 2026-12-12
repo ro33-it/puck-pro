@@ -1,3 +1,13 @@
+[v3.2.4]
+ru:
+- Исправлен режим комбо «Фулл сейф»: убран преждевременный уход в Phase Shift/Jaunt до выдачи прокаста и зависание после отхода, добавлен счётчик выданных кастов и работа без Blink
+- Добавлен ситуативный ИИ-анализатор боя для обоих режимов: сам определяет ситуацию (BKB/эскейп, ченнелинг, сейв-баффы, высокий реген, уклонение, кластер врагов, добивание)
+- Умный подбор предметов и скиллов под ситуацию: Hex/Abyssal против BKB и эскейпов, Nullifier против Ghost/Glimmer/Aeon/Windrun, Shiva/Vessel против регена, Bloodthorn против уклонения, экономия Dream Coil при простом добивании
+en:
+- Fixed Full Safe combo mode: eliminated premature Phase Shift/Jaunt before landing burst and post-exit lock, added burst-cast tracking and smooth no-Blink safe poke
+- Added live Situational Combat Analyzer for both modes (detects BKB/escapes, channels, save buffs, high regen, evasion, multi-hero clusters, and simple executes)
+- Dynamic situational item & spell prioritization: Hex/Abyssal vs escapes/BKB, Nullifier vs Ghost/Glimmer/Aeon/Windrun, Shiva/Vessel vs regen, Bloodthorn vs evasion, saves Dream Coil on low-HP executes
+
 [v3.2.3]
 ru:
 - Улучшены оба про-режима комбо: мгновенная связка NO_TARGET-ампов в 0 тиков, тайминг приземления из циклона, более точный Jaunt и сейв-выпад без Blink
