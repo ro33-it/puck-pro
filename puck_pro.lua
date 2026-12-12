@@ -1,4 +1,4 @@
--- Puck Pro v3.5.0 for Umbrella API v2.0
+-- Puck Pro v3.5.1 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo, Self Wind Waker Combo, Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.5.0",
+		pkp_upd_status_lbl = "v3.5.1",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -599,7 +599,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.5.0",
+		pkp_upd_status_lbl = "v3.5.1",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -887,7 +887,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.5.0",
+	VERSION = "v3.5.1",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -901,13 +901,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Про-комбо с умным разделением кулдаунов (Staggered Pro Loop): Пак больше НЕ сливает все 5 кнопок разом в первую секунду — на врыве даёт Blink → Контроль/Ампы → Coil → Back-Hop Rift и бьёт/кайтит, пока враг в сайленсе/хексе, а Illusory Orb + Phase Shift включает ровно под окончание контроля, контр-атаку врага, 1v2+, добивание или Аганим Coil, выходя через 0-tick Jaunt / Flank Blink уже с почти откатившимися спеллами!",
+			"Аудит и исправление 5 багов: (1) починена максимальная закрутка Curveball Illusory Orb для макс. урона (широкая дуга 100°, vec_len 740–880u через цель на фланг вместо короткого вектора назад); (2) починен Ethereal Jaunt в основном комбо — убран IsHidden(jaunt) в update_orb_tracker, который сбрасывал state.orb на 0.45s, и убран запрет Jaunt за 680u Койла; (3) исправлен H.is_hero_channelling (если GetChannellingAbility возвращал nil во время Phase Shift, он блокировал выход из фазы через Jaunt/Blink/Wind Waker!); (4) добавлен фоллбэк bit.band в H.has_behavior; (5) комбо стабильно крутит Burst → Макс. закрученная Orb → Phase Shift → 0-tick Ethereal Jaunt на фланг!",
 		},
 		en = {
-			"Staggered Pro Puck Combo Loop: Puck no longer dumps all 5 cooldowns in the first second — engages with Blink -> Control/Amps -> Coil -> Back-Hop Rift and hit-and-kites while the target is silenced/hexed, then fires Curved Illusory Orb -> Phase Shift right as CC ends, on counter-threat, 1v2+, kill finish, or Scepter Coil, exiting via 0-tick Jaunt / Flank Blink with cooldowns already staggered!",
+			"Full script bug audit & 5 fixes: (1) fixed max-damage Curveball Illusory Orb geometry (wide 100-deg curve, vec_len 740-880u sweeping through target to flank instead of short backward vector); (2) fixed Ethereal Jaunt not firing in main combo — removed IsHidden(jaunt) in update_orb_tracker that wiped state.orb at 0.45s and removed restrictive 680u Coil Jaunt cap; (3) fixed H.is_hero_channelling bug where nil GetChannellingAbility during Phase Shift blocked Phase Shift Jaunt/Blink/Wind Waker exits; (4) added bit.band fallback in H.has_behavior; (5) reliable Burst -> Max-Curve Orb -> Phase Shift -> 0-tick Ethereal Jaunt flank loop!",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.1",
+			ru = {
+				"Аудит и исправление 5 багов: (1) починена максимальная закрутка Curveball Illusory Orb для макс. урона (широкая дуга 100°, vec_len 740–880u через цель на фланг вместо короткого вектора назад); (2) починен Ethereal Jaunt в основном комбо — убран IsHidden(jaunt) в update_orb_tracker, который сбрасывал state.orb на 0.45s, и убран запрет Jaunt за 680u Койла; (3) исправлен H.is_hero_channelling (если GetChannellingAbility возвращал nil во время Phase Shift, он блокировал выход из фазы через Jaunt/Blink/Wind Waker!); (4) добавлен фоллбэк bit.band в H.has_behavior; (5) комбо стабильно крутит Burst → Макс. закрученная Orb → Phase Shift → 0-tick Ethereal Jaunt на фланг!",
+			},
+			en = {
+				"Full script bug audit & 5 fixes: (1) fixed max-damage Curveball Illusory Orb geometry (wide 100-deg curve, vec_len 740-880u sweeping through target to flank instead of short backward vector); (2) fixed Ethereal Jaunt not firing in main combo — removed IsHidden(jaunt) in update_orb_tracker that wiped state.orb at 0.45s and removed restrictive 680u Coil Jaunt cap; (3) fixed H.is_hero_channelling bug where nil GetChannellingAbility during Phase Shift blocked Phase Shift Jaunt/Blink/Wind Waker exits; (4) added bit.band fallback in H.has_behavior; (5) reliable Burst -> Max-Curve Orb -> Phase Shift -> 0-tick Ethereal Jaunt flank loop!",
+			},
+		},
 		{
 			ver = "v3.5.0",
 			ru = {
@@ -2641,6 +2650,10 @@ function H.has_behavior(ent, flag)
 	if not ent or not flag then return false end
 	local ok, raw = pcall(Ability.GetBehavior, ent)
 	if not ok or type(raw) ~= "number" then return false end
+	if bit and type(bit.band) == "function" then
+		local ok_b, res_b = pcall(bit.band, raw, flag)
+		if ok_b and type(res_b) == "number" then return res_b ~= 0 end
+	end
 	local ok2, res = pcall(function() return (raw & flag) ~= 0 end)
 	return ok2 and res == true
 end
@@ -2743,14 +2756,15 @@ end
 
 function H.is_hero_channelling(me)
 	if not me or not NPC.IsChannellingAbility(me) then return false end
-	-- Phase Shift itself is a channelling ability; handle it separately so Shard/Escape/Combo exit works
+	-- Phase Shift itself is a channelling ability; ALWAYS check is_phased first so nil GetChannellingAbility never blocks Phase Shift exits!
+	if H.is_phased(me) then
+		return false
+	end
 	if NPC.GetChannellingAbility then
 		local ca = NPC.GetChannellingAbility(me)
 		if ca and Ability.GetName(ca) == K.SPELLS.phase.ability then
 			return false
 		end
-	elseif H.is_phased(me) then
-		return false
 	end
 	return true
 end
@@ -4773,7 +4787,7 @@ function H.update_orb_tracker(me, now)
 	local orb_ab = H.get_action_entity(me, "orb")
 	local jaunt = H.get_action_entity(me, "jaunt")
 	local mp = Entity.GetAbsOrigin(me)
-	local jaunt_active = jaunt and Ability.IsActivated(jaunt) and not Ability.IsHidden(jaunt)
+	local jaunt_active = jaunt ~= nil and Ability.IsActivated(jaunt)
 	local is_vec_orb = orb_ab ~= nil and H.has_behavior(orb_ab, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 
 	-- Detect manual or freshly launched Illusory Orb via cooldown jump OR manual OnPrepareUnitOrders (works in Free Spells!)
@@ -4872,7 +4886,7 @@ function H.update_orb_tracker(me, now)
 		local max_life = state.orb.max_life or (is_vec_orb and (state.orb.is_fountain_jaunt and 4.95 or 3.0) or 2.6)
 		-- Never drop tracked Orb while Ethereal Jaunt is still active (Curveball Fountain-Jaunt can live up to ~5.2s!)
 		if (elapsed > (max_life + (state.orb.is_curveball and 1.1 or 0.35)) and not jaunt_active)
-			or (elapsed > 0.45 and not jaunt_active and not found)
+			or (elapsed > 0.95 and not jaunt_active and not found)
 			or elapsed > 5.8 then
 			state.orb = nil
 		end
@@ -6113,13 +6127,14 @@ function H.compute_pro_curve_orb(me, mp, target, tr, pred, esc_pos, orb_ent, orb
 	local px, py = -fy * side, fx * side
 
 	if is_vec then
-		-- Clip target cleanly (90u flank offset, inside 225 orb radius -> 100% impact damage!) with compact ~3.0s arc!
-		local clip_pt = Vector(pred.x + px * 90, pred.y + py * 90, pred.z)
-		local cast_d = math.min(math.min(780, orb_max - 320), math.max(220, H.dist2d(mp, clip_pt) + (coil_active and 60 or 80)))
+		-- FULL MAX-DAMAGE Curveball arc: aim past target (+55u flank offset, well inside 225u Orb radius = 100% hit!)
+		-- and drag a wide ~100° perpendicular vector (740-880u) for MAXIMUM Curveball bonus damage + clean flank Jaunt!
+		local clip_pt = Vector(pred.x + px * 55, pred.y + py * 55, pred.z)
+		local d_clip = H.dist2d(mp, clip_pt)
+		local cast_d = math.min(math.min(1050, orb_max - 200), math.max(580, d_clip + 260))
 		local cast_pos = H.extend2d(mp, clip_pt, cast_d)
-		-- Tight bend back onto combat flank (~340u coiled / ~420u normal) so Safe Orb stays close & finishes cleanly in 3.0s!
-		local ang = (coil_active and 2.48 or 2.38) * side
-		local vec_len = coil_active and 340 or 420
+		local ang = (coil_active and 1.82 or 1.72) * side
+		local vec_len = coil_active and 740 or 880
 		local ca, sa = math.cos(ang), math.sin(ang)
 		local rx, ry = fx * ca - fy * sa, fx * sa + fy * ca
 		local vec_end = Vector(cast_pos.x + rx * vec_len, cast_pos.y + ry * vec_len, cast_pos.z)
@@ -6433,20 +6448,16 @@ function H.combo_handle_phase(me, target, now)
 			end
 		end
 
-		-- Priority A: 0-tick Ethereal Jaunt onto flying curved Orb (NEVER insta-Jaunt in place; escapes past Coil leash in 1v2+ or danger!)
+		-- Priority A: 0-tick Ethereal Jaunt onto flying curved Orb (NEVER insta-Jaunt in place; reliably exits Phase Shift onto flank!)
 		if allow_reposition and (not want_self_ww or emergency) and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt and state.orb then
 			local orb_age = now - (state.orb.cast_time or now)
-			local outnumbered = (ctx.nearby_enemies >= 2) or (ctx.closest_enemy_d <= 520)
-			local orb_in_coil_leash = (not ctx.coil_active) or emergency or outnumbered or (not ctx.tp) or (ctx.orb_to_enemy <= 680)
-			local min_safe_orb = (ctx.coil_active and not outnumbered and not emergency) and 380 or 480
-			local orb_safe = orb_in_coil_leash and ((not ctx.tp) or (ctx.orb_to_enemy >= min_safe_orb) or emergency)
-			local jaunt_now = (orb_age >= 0.55 and ctx.orb_dist >= 260) and (
-				(ctx.orb_rem <= 0.45 and orb_safe)
-				or (phase_rem <= 0.32 and orb_safe)
-				or ((not ctx.scepter_coil_active) and (not emergency) and orb_safe
-					and ctx.orb_to_enemy >= ((ctx.coil_active and not outnumbered) and 480 or 620)
-					and ctx.orb_to_enemy <= ((ctx.coil_active and not outnumbered) and 680 or 1250)
-					and now >= (state.combo_phase_started_at + 0.75))
+			local orb_far_enough = (not ctx.tp) or (ctx.orb_to_enemy >= 360) or emergency
+			local jaunt_now = (orb_age >= 0.55 and ctx.orb_dist >= 240) and (
+				(ctx.orb_rem <= 0.50 and orb_far_enough)
+				or (phase_rem <= 0.34 and orb_far_enough)
+				or ((not ctx.scepter_coil_active) and (not emergency) and orb_far_enough
+					and ctx.orb_to_enemy >= 420 and ctx.orb_to_enemy <= 1350
+					and now >= (state.combo_phase_started_at + 0.60))
 			)
 			if jaunt_now then
 				local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
@@ -6884,20 +6895,15 @@ function H.run_combo_pro(ctx)
 		return
 	end
 
-	-- 2. ACTIVE CURVED ORB REPOSITION & CHASE JAUNT (NEVER insta-Jaunts right after Orb cast; escapes past Coil leash when outnumbered!)
+	-- 2. ACTIVE CURVED ORB REPOSITION & CHASE JAUNT (NEVER insta-Jaunts right after Orb cast; reliably Jaunts onto curved flank!)
 	if state.orb and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt then
 		local orb_age = ctx.now - (state.orb.cast_time or ctx.now)
-		if use_auto_repop and orb_age >= 0.55 and ctx.orb_dist >= 280 then
-			local outnumbered = (ctx.nearby_enemies >= 2) or (ctx.closest_enemy_d <= 520)
-			local orb_in_leash = (not ctx.coil_active) or outnumbered or (ctx.orb_to_enemy <= 680)
-			local min_orb_d = (ctx.coil_active and not outnumbered) and 380 or 480
-			local max_flank_d = (ctx.coil_active and not outnumbered) and 680 or 1250
-			local orb_safe = orb_in_leash and (ctx.orb_to_enemy >= min_orb_d)
-			local orb_expiring = ctx.orb_rem <= 0.50 and orb_safe
-			local enemy_on_me = (ctx.dist <= 460 or ctx.closest_enemy_d <= 440) and (ctx.hard_rem <= 0.25) and orb_in_leash and (ctx.orb_to_enemy > ctx.dist + 120)
+		if use_auto_repop and orb_age >= 0.55 and ctx.orb_dist >= 240 then
+			local orb_safe = (ctx.orb_to_enemy >= 380)
+			local orb_expiring = ctx.orb_rem <= 0.55 and orb_safe
+			local enemy_on_me = (ctx.dist <= 480 or ctx.closest_enemy_d <= 460) and (ctx.hard_rem <= 0.25) and (ctx.orb_to_enemy > ctx.dist + 100)
 			local no_phase_avail = (not ctx.ok_phase) or (not ctx.use_phase) or (not use_phase_stall)
-			local post_dump_flank = no_phase_avail and (not ctx.ok_rift) and orb_safe and ctx.orb_to_enemy <= max_flank_d
-				and ((ctx.closest_enemy_d <= 580 and ctx.hard_rem <= 0.30) or (ctx.nearby_enemies >= 2 and ctx.closest_enemy_d <= 740))
+			local post_dump_flank = no_phase_avail and orb_safe and ctx.orb_to_enemy >= 420 and ctx.orb_to_enemy <= 1350 and orb_age >= 0.75
 			if orb_expiring or enemy_on_me or post_dump_flank then
 				local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
 				if sent then
@@ -7020,18 +7026,8 @@ function H.run_combo_pro(ctx)
 		if H.combo_cast_coil(ctx) then return end
 	end
 
-	-- 7F. Staggered Curved Pro Illusory Orb:
-	-- While target is safely silenced/hexed in 1v1, SAVE Orb & hit-and-kite!
-	-- Throw Curved Orb right as CC ends, on kill-finish, out of attack range, in 1v2+, low HP, or before Scepter Coil Phase Shift!
-	local orb_kill_now = (sit and (sit.can_kill_now or sit.simple_kill)) or (ctx.tr and ctx.tr.hp_pct and ctx.tr.hp_pct <= 45)
-	local want_staggered_orb = (not ctx.target_locked)
-		or orb_kill_now
-		or (ctx.dist > 620)
-		or (ctx.nearby_enemies >= 2 and ctx.closest_enemy_d <= 780)
-		or ctx.scepter_coil_active
-		or (ctx.my_hp <= ctx.exit_hp + 15)
-		or (state.combo_force_ww == true)
-	if (not state.orb) and ctx.use_orb and ctx.ok_orb and ctx.dist <= 1250 and want_staggered_orb then
+	-- 7F. Max-Damage Curved Pro Illusory Orb (full 100° Curveball arc through target for MAX damage + clean flank Jaunt!)
+	if (not state.orb) and ctx.use_orb and ctx.ok_orb and ctx.dist <= 1250 then
 		if H.combo_cast_pro_orb(ctx, false) then return end
 	end
 
@@ -7039,13 +7035,15 @@ function H.run_combo_pro(ctx)
 	local safe_for_hammer = (ctx.closest_enemy_d > 480) and (ctx.hard_rem >= 1.2 or ctx.tr.is_coiled)
 	if H.combo_cast_item_pass(ctx, false, safe_for_hammer) then return end
 
-	-- 7H. Staggered Pro Phase Shift (dodges counter-combo right as silence/CC ends, on incoming threat/attack, in 1v2+, or during Scepter Coil — NEVER wasted while 1v1 enemy is silenced!)
+	-- 7H. Pro Phase Shift -> 0-tick Ethereal Jaunt Bridge (chains after Max-Curve Orb / under threat / 1v2+ / Scepter Coil!)
 	local force_ww = state.combo_force_ww == true
 	local force_ww_ready = force_ww and (H.can_cast_action(ctx.me, "wind_waker", true) or H.can_cast_action(ctx.me, "eul", true))
 	local force_ww_after_burst = force_ww_ready and ((state.safe_casts or 0) > 0 or ctx.dist <= 650)
 	local spent_opener = (not ctx.ok_rift) or (state.orb ~= nil) or ((state.safe_casts or 0) > 0)
+	local orb_phase_bridge = (state.orb ~= nil) and use_auto_repop and ctx.use_jaunt and ctx.ok_jaunt and ctx.closest_enemy_d <= 780
 	local real_threat = ctx.incoming_threat
 		or ctx.enemy_attacking_near
+		or orb_phase_bridge
 		or ((not ctx.target_locked) and spent_opener and (not (sit and sit.simple_kill)) and ctx.closest_enemy_d <= 620)
 		or (ctx.closest_enemy_d <= 440 and ctx.hard_rem <= 0.25)
 		or (ctx.nearby_enemies >= 2 and spent_opener and ctx.closest_enemy_d <= 760)

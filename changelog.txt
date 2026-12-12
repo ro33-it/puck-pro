@@ -1,3 +1,9 @@
+[v3.5.1]
+ru:
+- Аудит и исправление 5 багов: (1) починена максимальная закрутка Curveball Illusory Orb для макс. урона (широкая дуга 100°, vec_len 740–880u через цель на фланг вместо короткого вектора назад); (2) починен Ethereal Jaunt в основном комбо — убран IsHidden(jaunt) в update_orb_tracker, который сбрасывал state.orb на 0.45s, и убран запрет Jaunt за 680u Койла; (3) исправлен H.is_hero_channelling (если GetChannellingAbility возвращал nil во время Phase Shift, он блокировал выход из фазы через Jaunt/Blink/Wind Waker!); (4) добавлен фоллбэк bit.band в H.has_behavior; (5) комбо стабильно крутит Burst → Макс. закрученная Orb → Phase Shift → 0-tick Ethereal Jaunt на фланг!
+en:
+- Full script bug audit & 5 fixes: (1) fixed max-damage Curveball Illusory Orb geometry (wide 100-deg curve, vec_len 740-880u sweeping through target to flank instead of short backward vector); (2) fixed Ethereal Jaunt not firing in main combo — removed IsHidden(jaunt) in update_orb_tracker that wiped state.orb at 0.45s and removed restrictive 680u Coil Jaunt cap; (3) fixed H.is_hero_channelling bug where nil GetChannellingAbility during Phase Shift blocked Phase Shift Jaunt/Blink/Wind Waker exits; (4) added bit.band fallback in H.has_behavior; (5) reliable Burst -> Max-Curve Orb -> Phase Shift -> 0-tick Ethereal Jaunt flank loop!
+
 [v3.5.0]
 ru:
 - Про-комбо с умным разделением кулдаунов (Staggered Pro Loop): Пак больше НЕ сливает все 5 кнопок разом в первую секунду — на врыве даёт Blink → Контроль/Ампы → Coil → Back-Hop Rift и бьёт/кайтит, пока враг в сайленсе/хексе, а Illusory Orb + Phase Shift включает ровно под окончание контроля, контр-атаку врага, 1v2+, добивание или Аганим Coil, выходя через 0-tick Jaunt / Flank Blink уже с почти откатившимися спеллами!
