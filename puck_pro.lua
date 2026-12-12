@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.2.2",
+		pkp_upd_status_lbl = "v3.2.3",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -355,9 +355,9 @@ local localization = qLocalization.new({
 		pkp_combo_key_tip = "Hold to run instant initiation & burst combo on the locked target.",
 		pkp_bind_combo = "Puck Pro: Combo",
 
-		pkp_coil_key = "Best Dream Coil Key",
-		pkp_coil_key_tip = "Hold to Blink + Dream Coil + Waning Rift onto the best multi-hero cluster.",
-		pkp_bind_coil = "Puck Pro: Best Coil",
+		pkp_coil_key = "Dream Coil Combo Key",
+		pkp_coil_key_tip = "Hold: Blink + optimal Dream Coil + Waning Rift, then seamlessly continues into your selected Combo Mode (Full Damage / Full Safe).",
+		pkp_bind_coil = "Puck Pro: Dream Coil Combo",
 
 		pkp_combo_mode = "Combo Mode",
 		pkp_combo_mode_tip = "Full Damage: Pro max burst & chase (Blink/Orb-in -> Shiva/Veil -> Hex/Orchid -> Ethereal -> Coil -> Rift -> Orb -> Dagon -> Shard Phase -> Refresher Round 2).\nFull Safe: Pro untouchable hit & run (Escape Orb -> Blink -> Instant Control/Burst + Safe Rift Hop -> Phase Shift -> 0-tick Jaunt/Blink/Wind Waker out).",
@@ -511,16 +511,17 @@ local localization = qLocalization.new({
 		pkp_inv_ctrl_toggle = "Misclick Guard (Require Ctrl + Click)",
 		pkp_inv_ctrl_toggle_tip = "Prevents accidental toggling when dragging items between inventory slots. Hold Ctrl and click an item to toggle it.",
 
+		pkp_vis_enable = "Enable World Visuals",
+		pkp_vis_enable_tip = "Master switch for all Puck world visuals (Best Coil, Orb Tracker, Phase Helper, Tether Radius).",
 		pkp_vis_coil_best = "Draw Best Dream Coil Spot",
-		pkp_vis_coil_best_tip = "Draws optimal multi-hero Dream Coil circle, hero links, and count badge.",
-		pkp_vis_coil_min = "Indicator Min Enemies",
+		pkp_vis_coil_best_tip = "Draws optimal multi-hero Dream Coil zone using the Min Enemies value from Auto Usage -> Auto Dream Coil.",
 		pkp_vis_coil_color = "Coil Indicator Color",
 		pkp_vis_orb = "Draw Live Illusory Orb Tracker",
-		pkp_vis_orb_tip = "Shows line to flying Orb, live radius, and remaining Jaunt timer.",
+		pkp_vis_orb_tip = "Shows Orb trajectory, endpoint marker, live radius, and Jaunt timer.",
 		pkp_vis_phase = "Phase Shift Facing & Blink Helper",
-		pkp_vis_phase_tip = "Shows 0-turn instant Blink direction arrow and Blink cooldown timer while phased.",
+		pkp_vis_phase_tip = "Shows 0-turn instant Blink arrow, progress ring, and Blink cooldown timer while phased.",
 		pkp_vis_tether = "Draw Dream Coil Break Radius (600)",
-		pkp_vis_tether_tip = "Draws the 600-unit break radius around coiled enemy heroes.",
+		pkp_vis_tether_tip = "Draws the true 600-unit Dream Coil break zone and tension lines to coiled enemies.",
 
 		-- Additional Settings
 		pkp_target_style = "Target Lock Style",
@@ -567,6 +568,9 @@ local localization = qLocalization.new({
 		-- Visuals & Badge Strings
 		pkp_hud_blink_ready = "BLINK READY",
 		pkp_hud_orb_tag = "ORB",
+		pkp_hud_escape_orb = "SAFE ORB",
+		pkp_hud_coil_ready = "READY",
+		pkp_hud_coil_blink = "BLINK",
 		pkp_badge_on = "On",
 		pkp_badge_off = "Off",
 	},
@@ -592,7 +596,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.2.2",
+		pkp_upd_status_lbl = "v3.2.3",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -645,9 +649,9 @@ local localization = qLocalization.new({
 		pkp_combo_key_tip = "Удерживайте для мгновенной инициации и прокаста в цель.",
 		pkp_bind_combo = "Puck Pro: Комбо",
 
-		pkp_coil_key = "Клавиша лучшего Dream Coil",
-		pkp_coil_key_tip = "Удерживайте для Blink + Dream Coil + Waning Rift в максимальное число врагов.",
-		pkp_bind_coil = "Puck Pro: Лучший Coil",
+		pkp_coil_key = "Прокаст через Dream Coil",
+		pkp_coil_key_tip = "Удерживайте: Blink + лучший Dream Coil + Waning Rift, после чего автоматически продолжается прокаст из выбранного режима комбо (Фулл урон / Фулл сейф).",
+		pkp_bind_coil = "Puck Pro: Прокаст через Dream Coil",
 
 		pkp_combo_mode = "Режим комбо",
 		pkp_combo_mode_tip = "Фулл урон: про-прокаст на максимум ДПС (Blink/Орба -> Shiva/Veil -> Hex/Orchid -> Ethereal -> Coil -> Rift -> Orb в цель -> Dagon -> Shard Phase -> Refresher 2-й круг).\nФулл сейф: неуловимый про-выпад (Сейв-орба -> Blink -> контроль/прокаст + отскок Rift -> Phase Shift -> мгновенный Jaunt/Blink/Wind Waker в сейф).",
@@ -801,16 +805,17 @@ local localization = qLocalization.new({
 		pkp_inv_ctrl_toggle = "Защита от мисклика (Ctrl + ЛКМ)",
 		pkp_inv_ctrl_toggle_tip = "Предотвращает случайное переключение при перетаскивании предметов. Удерживайте Ctrl и кликните по слоту.",
 
+		pkp_vis_enable = "Включить визуалы в мире",
+		pkp_vis_enable_tip = "Общий переключатель всех визуалов Puck в мире (точка Coil, трекер Orb, Phase Shift, радиус разрыва Coil).",
 		pkp_vis_coil_best = "Показывать лучшую точку Dream Coil",
-		pkp_vis_coil_best_tip = "Рисует круг лучшего мульти-Coil, линии к целям и счётчик героев.",
-		pkp_vis_coil_min = "Мин. врагов для индикатора",
+		pkp_vis_coil_best_tip = "Рисует зону лучшего мульти-Coil, берёт мин. врагов напрямую из Авто-использования (Мин. врагов для авто-Coil).",
 		pkp_vis_coil_color = "Цвет индикатора Coil",
 		pkp_vis_orb = "Трекер летящей Illusory Orb",
-		pkp_vis_orb_tip = "Рисует линию до орбы, её позицию и оставшиеся секунды для Jaunt.",
+		pkp_vis_orb_tip = "Рисует траекторию орбы, конечную точку, кольцо и таймер Jaunt.",
 		pkp_vis_phase = "Помощник Phase Shift (взгляд и Blink)",
-		pkp_vis_phase_tip = "Показывает стрелку мгновенного Блинка без поворота и таймер КД Блинка в фазе.",
+		pkp_vis_phase_tip = "Показывает стрелку 0-turn Blink, кольцо длительности и КД Блинка в фазе.",
 		pkp_vis_tether = "Радиус разрыва Dream Coil (600)",
-		pkp_vis_tether_tip = "Отображает кольцо 600 ед. вокруг врагов под действием Dream Coil.",
+		pkp_vis_tether_tip = "Рисует реальную зону разрыва 600 ед. вокруг центра Dream Coil и линии натяжения к врагам.",
 
 		-- Additional Settings
 		pkp_target_style = "Стиль",
@@ -857,6 +862,9 @@ local localization = qLocalization.new({
 		-- Visuals & Badge Strings
 		pkp_hud_blink_ready = "БЛИНК ГОТОВ",
 		pkp_hud_orb_tag = "ОРБА",
+		pkp_hud_escape_orb = "СЕЙВ ОРБА",
+		pkp_hud_coil_ready = "ГОТОВ",
+		pkp_hud_coil_blink = "BLINK",
 		pkp_badge_on = "Вкл",
 		pkp_badge_off = "Выкл",
 	},
@@ -873,7 +881,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.2.2",
+	VERSION = "v3.2.3",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -887,17 +895,34 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Мгновенное определение обновлений и changelog.txt на GitHub без 5-минутного кэша (через актуальный commit SHA ветки main)",
-			"Автопроверка обновлений теперь запускается каждые 5 минут и стабильно работает и в главном меню, и в игре (OnUpdateEx + OnFrame)",
-			"Исправлена работа кнопки «Проверить / Обновить» в режиме Авто (сразу запускает скачивание с индикатором прогресса)",
+			"Улучшены оба про-режима комбо: мгновенная связка NO_TARGET-ампов в 0 тиков, тайминг приземления из циклона, более точный Jaunt и сейв-выпад без Blink",
+			"Клавиша «Прокаст через Dream Coil»: после лучшего Blink + Dream Coil + Waning Rift автоматически продолжается выбранный режим комбо (Фулл урон / Фулл сейф)",
+			"Полностью переработаны визуалы в мире: исправлено выключение, добавлен главный свитч, реальный центр разрыва Coil 600, иконки скиллов и клиппинг колец",
+			"Индикатор лучшей точки Dream Coil теперь берёт мин. врагов напрямую из Авто-использования (дублирующий слайдер убран)",
 		},
 		en = {
-			"Instant GitHub update & changelog.txt detection bypassing 5-min Raw / 24-hr CDN cache via live main commit SHA",
-			"Periodic auto-check interval shortened to 5 minutes and hooked into both OnUpdateEx and OnFrame for 100% reliability",
-			"Improved manual Check / Update button in Auto mode (immediately downloads with live progress card)",
+			"Improved both pro combo modes: 0-tick NO_TARGET amp chaining, frame-0 cyclone landing casts, tighter Jaunt chase, and smoother no-Blink Full Safe poke",
+			"Renamed to Dream Coil Combo Key: after optimal Blink + Dream Coil + Waning Rift, seamlessly continues into your selected Combo Mode (Full Damage / Full Safe)",
+			"Overhauled World Visuals: fixed toggle-off behavior, added master visuals switch, true 600-unit Coil anchor radius, spell icon pills, and off-screen ring clipping",
+			"Best Dream Coil indicator now reads Min Enemies directly from Auto Usage -> Auto Dream Coil (removed redundant slider)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.3",
+			ru = {
+				"Улучшены оба про-режима комбо: мгновенная связка NO_TARGET-ампов в 0 тиков, тайминг приземления из циклона, более точный Jaunt и сейв-выпад без Blink",
+				"Клавиша «Прокаст через Dream Coil»: после лучшего Blink + Dream Coil + Waning Rift автоматически продолжается выбранный режим комбо (Фулл урон / Фулл сейф)",
+				"Полностью переработаны визуалы в мире: исправлено выключение, добавлен главный свитч, реальный центр разрыва Coil 600, иконки скиллов и клиппинг колец",
+				"Индикатор лучшей точки Dream Coil теперь берёт мин. врагов напрямую из Авто-использования (дублирующий слайдер убран)",
+			},
+			en = {
+				"Improved both pro combo modes: 0-tick NO_TARGET amp chaining, frame-0 cyclone landing casts, tighter Jaunt chase, and smoother no-Blink Full Safe poke",
+				"Renamed to Dream Coil Combo Key: after optimal Blink + Dream Coil + Waning Rift, seamlessly continues into your selected Combo Mode (Full Damage / Full Safe)",
+				"Overhauled World Visuals: fixed toggle-off behavior, added master visuals switch, true 600-unit Coil anchor radius, spell icon pills, and off-screen ring clipping",
+				"Best Dream Coil indicator now reads Min Enemies directly from Auto Usage -> Auto Dream Coil (removed redundant slider)",
+			},
+		},
 		{
 			ver = "v3.2.2",
 			ru = {
@@ -1719,10 +1744,11 @@ do
 	local p_panels = tab:Create("Panel Settings")
 	local g_vis = p_panels:Create("pkp_group_visuals", Enum.GroupSide.Left)
 
+	ui.vis_enable = g_vis:Switch("pkp_vis_enable", true, "\u{f06e}")
+	ui.vis_enable:ToolTip("pkp_vis_enable_tip")
+
 	ui.vis_coil_best = g_vis:Switch("pkp_vis_coil_best", true, K.SPELLS.coil.icon)
 	ui.vis_coil_best:ToolTip("pkp_vis_coil_best_tip")
-	ui.vis_coil_min = g_vis:Slider("pkp_vis_coil_min", 1, 5, 2, "%d")
-	ui.vis_coil_min:Icon("\u{f0c0}")
 	ui.vis_coil_color = g_vis:ColorPicker("pkp_vis_coil_color", Color(120, 210, 255, 220), "\u{f53f}")
 
 	ui.vis_orb = g_vis:Switch("pkp_vis_orb", true, K.SPELLS.orb.icon)
@@ -1898,12 +1924,13 @@ do
 		ui.inv_hotkey_toggle:Disabled(not inv_on)
 		ui.inv_ctrl_toggle:Disabled(not inv_on)
 
-		ui.vis_coil_best:Disabled(not on)
-		ui.vis_coil_min:Disabled(not on or not ui.vis_coil_best:Get())
-		ui.vis_coil_color:Disabled(not on or not ui.vis_coil_best:Get())
-		ui.vis_orb:Disabled(not on)
-		ui.vis_phase:Disabled(not on)
-		ui.vis_tether:Disabled(not on)
+		local vis_on = on and ui.vis_enable:Get()
+		ui.vis_enable:Disabled(not on)
+		ui.vis_coil_best:Disabled(not vis_on)
+		ui.vis_coil_color:Disabled(not vis_on or not ui.vis_coil_best:Get())
+		ui.vis_orb:Disabled(not vis_on)
+		ui.vis_phase:Disabled(not vis_on)
+		ui.vis_tether:Disabled(not vis_on)
 
 		ui.target_style:Disabled(not on)
 		ui.target_radius:Disabled(not on)
@@ -1944,6 +1971,7 @@ do
 	ui.dodge_puckish:SetCallback(refresh_disabled)
 	ui.orb_auto_jaunt_low:SetCallback(refresh_disabled)
 	ui.inv_item_badges:SetCallback(refresh_disabled)
+	ui.vis_enable:SetCallback(refresh_disabled)
 	ui.vis_coil_best:SetCallback(refresh_disabled)
 	ui.target_indicator:SetCallback(refresh_disabled)
 	ui.target_tracer:SetCallback(refresh_disabled)
@@ -2001,6 +2029,8 @@ local state = {
 	last_orb_cd = 0,
 	last_orb_cast_at = 0,
 	coil_cast_at = 0,
+	coil_cast_pos = nil,
+	coil_combo_cast_at = 0,
 	escape_orb_thrown_at = 0,
 	escape_blinked_at = 0,
 	fountain_cache = nil,
@@ -2060,6 +2090,9 @@ local R = {
 	font_panel = nil,
 	font_icon = nil,
 	hero_img = nil,
+	coil_img = nil,
+	orb_img = nil,
+	phase_img = nil,
 	theme = nil,
 	theme_at = 0,
 	inv_rects = {},
@@ -4052,7 +4085,12 @@ function H.cast_smart_item(me, id, target, tr, now, fast, allow_in_phase)
 
 	local sent, sent_ent, used_pos = H.cast_order(me, id, target, aim_pos, ef)
 	if sent then
-		H.begin_pending_cast(me, id, sent_ent, target, used_pos, now, true)
+		if K.INSTANT_SELF_ITEMS[id] then
+			state.combo_engaged = true
+			state.combo_did_cast = true
+		else
+			H.begin_pending_cast(me, id, sent_ent, target, used_pos, now, true)
+		end
 		H.dbg("Combo item: " .. id)
 		return true
 	end
@@ -4898,6 +4936,7 @@ function H.run_combo(me, target, now)
 		state.combo_phase_stalled_round = false
 		state.safe_engaged = false
 		state.safe_started_at = 0
+		state.safe_exited_at = 0
 		state.pending_cast = nil
 		state.pending_linken = nil
 		state.combo_last_target = target
@@ -5219,13 +5258,15 @@ function H.run_combo(me, target, now)
 	end
 
 	local function try_cast_rift(safe_back_hop)
-		if not use_rift or tr.invuln or tr.out_of_game or tr.immune then return false end
+		if not use_rift or tr.out_of_game or tr.immune then return false end
+		local air_rem = math.max(0, (tr.cyclone_end or 0) - now)
+		if tr.invuln and not (air_rem > 0 and air_rem <= (0.14 + H.ping())) then return false end
 		local ok_r, rift = H.can_cast_action(me, "rift", break_phase)
 		if not ok_r or not rift then return false end
 		local r_dist, r_rad = H.get_rift_stats(me, rift)
 		if dist > (r_dist + r_rad - 35) then return false end
 
-		local pred = H.predict_enemy_pos(target, 0.10 + H.ping(), now) or tp
+		local pred = tr.invuln and tp or (H.predict_enemy_pos(target, 0.10 + H.ping(), now) or tp)
 		local aim = H.cluster_aim(me, target, pred, r_rad - 25, 0.45)
 		local cast_pt = nil
 
@@ -5260,7 +5301,9 @@ function H.run_combo(me, target, now)
 	end
 
 	local function try_cast_coil()
-		if not use_coil or tr.invuln or tr.out_of_game then return false end
+		if not use_coil or tr.out_of_game then return false end
+		local air_rem = math.max(0, (tr.cyclone_end or 0) - now)
+		if tr.invuln and not (air_rem > 0 and air_rem <= (0.14 + H.ping())) then return false end
 		if tr.immune and not H.has_coil_bkb_pierce(me) then return false end
 		local ok_c, coil = H.can_cast_action(me, "coil", break_phase)
 		if not ok_c or not coil then return false end
@@ -5268,7 +5311,7 @@ function H.run_combo(me, target, now)
 		if dist > (c_range + c_rad - 25) then return false end
 
 		local min_e = ui.coil_min_combo:Get() or 1
-		local pred = H.predict_enemy_pos(target, 0.10 + H.ping(), now) or tp
+		local pred = tr.invuln and tp or (H.predict_enemy_pos(target, 0.10 + H.ping(), now) or tp)
 		local aim = H.cluster_aim(me, target, pred, c_rad - 15, 0.48)
 		local cast_pt = (H.dist2d(mp, aim) <= c_range - 10) and aim or H.extend2d(mp, aim, c_range - 10, fwd)
 
@@ -5285,6 +5328,8 @@ function H.run_combo(me, target, now)
 		if hit_count >= min_e then
 			local sent, sent_ent, used_pos = H.cast_order(me, "coil", nil, cast_pt, true)
 			if sent then
+				state.coil_cast_pos = H.copy_vec(used_pos or cast_pt)
+				state.coil_cast_at = now
 				H.begin_pending_cast(me, "coil", sent_ent, target, used_pos, now, true)
 				if is_full_safe and not state.safe_engaged then
 					state.safe_engaged = true
@@ -5409,7 +5454,7 @@ function H.run_combo(me, target, now)
 		-- Aggressive Ethereal Jaunt gap-close / chase onto offensive Orb
 		if use_jaunt and ok_jaunt and jaunt and state.orb and state.orb.pos and not state.orb.is_escape then
 			local orb_to_t = H.dist2d(state.orb.pos, tp)
-			if (ui.jaunt_chase:Get() or not b_ok_now) and dist > 350 and orb_to_t <= 290 and orb_to_t < (dist - 140) then
+			if (ui.jaunt_chase:Get() or not b_ok_now) and dist > 340 and orb_to_t <= 320 and orb_to_t < (dist - 120) then
 				local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
 				if sent then
 					H.begin_pending_cast(me, "jaunt", sent_ent, target, state.orb.pos, now, true)
@@ -5561,7 +5606,7 @@ function H.run_combo(me, target, now)
 		local b_ok_p, b_ent_p = H.is_blink_ready(me, break_phase)
 		local b_range_p = b_ent_p and H.get_blink_max_range(me, b_ent_p) or 1200
 		local can_dive_blink = b_ok_p and b_ent_p and dist <= (b_range_p + 320)
-		local already_in_range = dist <= math.max(680, r_dist_now + r_rad_now)
+		local already_in_range = dist <= math.max(760, r_dist_now + r_rad_now)
 		if can_dive_blink or already_in_range then
 			if try_cast_escape_orb(already_in_range and not can_dive_blink) then
 				return
@@ -5705,7 +5750,10 @@ function H.execute_best_coil(me, min_enemies, allow_blink, allow_rift, now)
 	if ui.auto_coil_block:Get() then state.block_orders_until = now + 0.30 end
 	local sent, sent_ent, used_pos = H.cast_order(me, "coil", nil, best.pos, true)
 	if sent then
-		H.begin_pending_cast(me, "coil", sent_ent, nil, used_pos, now)
+		state.coil_cast_pos = H.copy_vec(used_pos or best.pos)
+		state.coil_cast_at = now
+		state.coil_combo_cast_at = now
+		H.begin_pending_cast(me, "coil", sent_ent, nil, used_pos, now, true)
 		H.dbg("Best Coil: Dream Coil x" .. best.count)
 		if allow_rift then
 			local ok_r, rift = H.can_cast_action(me, "rift", true)
@@ -5720,6 +5768,31 @@ function H.execute_best_coil(me, min_enemies, allow_blink, allow_rift, now)
 		return true
 	end
 	return false
+end
+
+function H.select_coil_followup_target(me, now)
+	local mp = Entity.GetAbsOrigin(me)
+	local cursor = Input.GetWorldCursorPos()
+	local best, best_score = nil, math.huge
+	for h, tr in pairs(state.enemies) do
+		if tr.is_coiled and H.is_target_valid_for_combo(me, h, now) then
+			local hp = H.target_pos(h, tr)
+			if hp and mp and H.dist2d(mp, hp) <= 1650 then
+				local sc = cursor and H.dist2d(cursor, hp) or H.dist2d(mp, hp)
+				if not NPC.IsIllusion(h) then sc = sc * 0.85 end
+				if sc < best_score then
+					best_score = sc
+					best = h
+				end
+			end
+		end
+	end
+	if best then
+		state.locked_target = best
+		state.preview_target = best
+		return best
+	end
+	return H.select_target(me, true, now)
 end
 
 function H.run_auto_coil(me, now)
@@ -6309,6 +6382,9 @@ function R.ensure_fonts()
 	end
 	if Render.LoadImage then
 		R.hero_img = Render.LoadImage(K.HERO_ICON)
+		R.coil_img = Render.LoadImage(K.SPELLS.coil.icon)
+		R.orb_img = Render.LoadImage(K.SPELLS.orb.icon)
+		R.phase_img = Render.LoadImage(K.SPELLS.phase.icon)
 	end
 	R.fonts_loaded = true
 end
@@ -6447,113 +6523,258 @@ function R.draw_inventory_badges(me, scr, now)
 	end
 end
 
-function R.draw_world_circle(center, radius, color, thickness, segments)
-	segments = segments or 36
-	local pts = {}
+-- Clipped 3D ground ring: breaks cleanly at screen edges so lines NEVER cut across the screen!
+function R.draw_world_ring(center, radius, color, thickness, segments, z_off)
+	segments = segments or 48
+	z_off = z_off or 10
 	local step = (math.pi * 2) / segments
+	local run = {}
+	local function flush()
+		if #run >= 2 then
+			Render.PolyLine(run, color, thickness or 2.0)
+		end
+		run = {}
+	end
 	for i = 0, segments do
 		local a = i * step
 		local x = center.x + math.cos(a) * radius
 		local y = center.y + math.sin(a) * radius
-		local z = H.ground_z(x, y, center.z)
-		local sp, vis = Render.WorldToScreen(Vector(x, y, z + 10))
-		if vis then pts[#pts + 1] = sp end
+		local z = H.ground_z(x, y, center.z) + z_off
+		local sp, vis = Render.WorldToScreen(Vector(x, y, z))
+		if vis then
+			run[#run + 1] = sp
+		else
+			flush()
+		end
 	end
-	if #pts >= 2 then
-		Render.PolyLine(pts, color, thickness or 2.0)
+	flush()
+end
+
+function R.draw_world_pill(cx, cy, text, accent, icon_img, sub_text, sub_col)
+	local th = R.get_theme()
+	local fsz = 12
+	local tsz = Render.TextSize(R.font_panel, fsz, text)
+	local ssz = sub_text and Render.TextSize(R.font_panel, 11, sub_text) or nil
+	local icon_w = icon_img and 16 or 0
+	local pad_x = 8
+	local gap = icon_img and 6 or 0
+	local sub_gap = ssz and 7 or 0
+	local pw = math.floor(pad_x * 2 + icon_w + gap + tsz.x + (ssz and (sub_gap + ssz.x) or 0))
+	local ph = 22
+	local bx = math.floor(cx - pw * 0.5)
+	local by = math.floor(cy - ph * 0.5)
+
+	Render.FilledRect(Vec2(bx - 1, by + 2), Vec2(bx + pw + 1, by + ph + 2), Color(0, 0, 0, 115), 6, Enum.DrawFlags.RoundCornersAll)
+	Render.FilledRect(Vec2(bx, by), Vec2(bx + pw, by + ph), Color(th.bg.r, th.bg.g, th.bg.b, 228), 6, Enum.DrawFlags.RoundCornersAll)
+	Render.Rect(Vec2(bx, by), Vec2(bx + pw, by + ph), Color(accent.r, accent.g, accent.b, 175), 6, Enum.DrawFlags.RoundCornersAll, 1.1)
+
+	local x = bx + pad_x
+	if icon_img then
+		Render.Image(icon_img, Vec2(x, by + 3), Vec2(16, 16), Color(255, 255, 255, 255), 3, Enum.DrawFlags.RoundCornersAll, Vec2(0, 0), Vec2(1, 1), 0)
+		x = x + icon_w + gap
+	end
+	Render.Text(R.font_panel, fsz, text, Vec2(x, by + (ph - tsz.y) * 0.5), Color(245, 248, 255, 250))
+	if ssz then
+		x = x + tsz.x + sub_gap
+		local sc = sub_col or accent
+		Render.Text(R.font_panel, 11, sub_text, Vec2(x, by + (ph - ssz.y) * 0.5), sc)
 	end
 end
 
 function R.draw_world_visuals(me, now)
 	local mp = Entity.GetAbsOrigin(me)
+	local vis_master = ui.vis_enable and ui.vis_enable:Get() == true
+	local pulse = 0.5 + 0.5 * math.sin((os.clock() or 0) * 5.2)
 
-	if ui.vis_coil_best:Get() and state.best_coil and state.best_coil.count >= (ui.vis_coil_min:Get() or 2) then
-		local bc = state.best_coil
-		local col = ui.vis_coil_color:Get() or Color(120, 210, 255, 220)
-		R.draw_world_circle(bc.pos, bc.c_rad or 375, col, 2.2, 40)
-		local c_sp, c_vis = Render.WorldToScreen(bc.pos)
-		if c_vis then
-			Render.FilledCircle(c_sp, 5, col)
-			for i = 1, #bc.targets do
-				local t = bc.targets[i]
-				if t and Entity.IsAlive(t) then
-					local tp, tvis = Render.WorldToScreen(Entity.GetAbsOrigin(t))
-					if tvis then Render.Line(c_sp, tp, Color(col.r, col.g, col.b, 170), 1.6) end
+	if vis_master then
+		-- 1. Best Dream Coil Spot (uses Min Enemies directly from Auto Usage -> Auto Dream Coil!)
+		if ui.vis_coil_best:Get() and state.best_coil then
+			local coil_ab = H.get_action_entity(me, "coil")
+			local coil_ready = coil_ab and Ability.GetLevel(coil_ab) > 0 and (Ability.GetCooldown(coil_ab) or 99) <= 1.5
+			local min_coil = (ui.auto_coil_min and ui.auto_coil_min:Get()) or 3
+			local bc = state.best_coil
+			if coil_ready and bc.count >= min_coil and bc.pos then
+				local col = ui.vis_coil_color:Get() or Color(120, 210, 255, 220)
+				local rad = bc.c_rad or 375
+				-- Soft outer glow + crisp main ring + subtle pulsing inner ring
+				R.draw_world_ring(bc.pos, rad + 6, Color(col.r, col.g, col.b, math.floor(45 + 35 * pulse)), 4.5, 48, 8)
+				R.draw_world_ring(bc.pos, rad, Color(col.r, col.g, col.b, 225), 2.0, 48, 10)
+				R.draw_world_ring(bc.pos, rad * (0.42 + 0.05 * pulse), Color(col.r, col.g, col.b, 85), 1.3, 32, 10)
+
+				local c_sp, c_vis = Render.WorldToScreen(Vector(bc.pos.x, bc.pos.y, H.ground_z(bc.pos.x, bc.pos.y, bc.pos.z) + 12))
+				if c_vis then
+					Render.FilledCircle(c_sp, 6.5, Color(col.r, col.g, col.b, 85))
+					Render.FilledCircle(c_sp, 3.8, Color(255, 255, 255, 240))
+					for i = 1, #bc.targets do
+						local t = bc.targets[i]
+						if t and Entity.IsAlive(t) and not Entity.IsDormant(t) then
+							local tpos = Entity.GetAbsOrigin(t)
+							local tp, tvis = Render.WorldToScreen(Vector(tpos.x, tpos.y, tpos.z + 12))
+							if tvis then
+								Render.Line(c_sp, tp, Color(col.r, col.g, col.b, 65), 3.6)
+								Render.Line(c_sp, tp, Color(col.r, col.g, col.b, 200), 1.5)
+								Render.FilledCircle(tp, 4.0, Color(col.r, col.g, col.b, 230))
+							end
+						end
+					end
+					local sub = bc.needs_blink and L("pkp_hud_coil_blink") or L("pkp_hud_coil_ready")
+					local scol = bc.needs_blink and Color(255, 198, 92, 245) or Color(102, 245, 168, 245)
+					R.draw_world_pill(c_sp.x, c_sp.y - 26, "COIL x" .. tostring(bc.count), col, R.coil_img, sub, scol)
 				end
 			end
-			local badge = "COIL x" .. tostring(bc.count)
-			local bs = Render.TextSize(R.font_b, 14, badge)
-			local bx, by = c_sp.x - bs.x * 0.5, c_sp.y - 26
-			Render.FilledRect(Vec2(bx - 6, by - 3), Vec2(bx + bs.x + 6, by + bs.y + 3), Color(12, 16, 26, 210), 5, Enum.DrawFlags.RoundCornersAll)
-			Render.Rect(Vec2(bx - 6, by - 3), Vec2(bx + bs.x + 6, by + bs.y + 3), col, 5, Enum.DrawFlags.RoundCornersAll, 1.2)
-			Render.Text(R.font_b, 14, badge, Vec2(bx, by), Color(255, 255, 255, 255))
 		end
-	end
 
-	if ui.vis_orb:Get() and state.orb and state.orb.pos then
-		local rem = H.orb_remaining_time(now)
-		local o_col = state.orb.is_escape and Color(100, 245, 175, 230) or Color(117, 240, 255, 230)
-		local p_sp, p_vis = Render.WorldToScreen(mp)
-		local o_sp, o_vis = Render.WorldToScreen(state.orb.pos)
-		if p_vis and o_vis then Render.Line(p_sp, o_sp, Color(o_col.r, o_col.g, o_col.b, 160), 2.0) end
-		if o_vis then
-			Render.Circle(o_sp, 18, o_col, 2.2, 0, H.clamp(rem / math.max(0.1, state.orb.max_life or 2.6), 0, 1), true, 28)
-			local txt = string.format("%s %.1fs", L("pkp_hud_orb_tag"), rem)
-			local ts = Render.TextSize(R.font_b, 12, txt)
-			Render.Text(R.font_b, 12, txt, Vec2(o_sp.x - ts.x * 0.5, o_sp.y - 34), o_col)
-		end
-	end
+		-- 2. Live Illusory Orb Tracker (Trajectory + Endpoint + Glowing Ring + Timer Pill)
+		if ui.vis_orb:Get() and state.orb and state.orb.pos then
+			local rem = H.orb_remaining_time(now)
+			local max_life = math.max(0.1, state.orb.max_life or 2.6)
+			local frac = H.clamp(rem / max_life, 0, 1)
+			local urgent = rem <= 0.55
+			local o_col = urgent and Color(255, 108, 108, 240)
+				or (state.orb.is_escape and Color(100, 245, 175, 235) or Color(117, 240, 255, 235))
 
-	if ui.vis_phase:Get() and H.is_phased(me) then
-		local rem = H.phase_remaining(me)
-		local fwd = Entity.GetRotation(me):GetForward():Normalized()
-		local s1, v1 = Render.WorldToScreen(mp)
-		local s2, v2 = Render.WorldToScreen(mp + fwd:Scaled(340))
-		local blink = H.get_action_entity(me, "blink")
-		local blink_cd = blink and Ability.GetCooldown(blink) or -1
-		local b_ready = blink and blink_cd <= 0
-		local arrow_col = b_ready and Color(102, 245, 168, 240) or Color(255, 188, 90, 230)
-		if v1 and v2 then
-			Render.Line(s1, s2, arrow_col, 3.0)
-			Render.FilledCircle(s2, 5.5, arrow_col)
-		end
-		if v1 then
-			local phase_ab = H.get_action_entity(me, "phase")
-			local max_d = (phase_ab and Ability.GetLevelSpecialValueFor(phase_ab, "duration")) or 3.25
-			Render.Circle(s1, 34, Color(204, 132, 255, 240), 3.0, 270, H.clamp(rem / math.max(0.1, max_d), 0, 1), true, 36)
-			local label = string.format("PHASE %.2fs", rem)
-			if blink then
-				label = label .. (b_ready and (" | " .. L("pkp_hud_blink_ready")) or string.format(" | BLINK %.1fs", blink_cd))
+			local p_sp, p_vis = Render.WorldToScreen(Vector(mp.x, mp.y, mp.z + 25))
+			local o_pos = state.orb.pos
+			local oz = H.ground_z(o_pos.x, o_pos.y, mp.z)
+			local o_sp, o_vis = Render.WorldToScreen(Vector(o_pos.x, o_pos.y, oz + 25))
+
+			if p_vis and o_vis then
+				Render.Line(p_sp, o_sp, Color(o_col.r, o_col.g, o_col.b, 55), 4.0)
+				Render.Line(p_sp, o_sp, Color(o_col.r, o_col.g, o_col.b, 185), 1.6)
 			end
-			local ls = Render.TextSize(R.font_b, 13, label)
-			Render.Text(R.font_b, 13, label, Vec2(s1.x - ls.x * 0.5, s1.y + 40), arrow_col)
-		end
-	end
+			-- Projected endpoint marker showing where Orb will expire
+			if state.orb.origin and state.orb.velocity and state.orb.max_dist then
+				local vx, vy, vl = H.norm2d(state.orb.velocity.x, state.orb.velocity.y)
+				if vl > 10 then
+					local ex = state.orb.origin.x + vx * state.orb.max_dist
+					local ey = state.orb.origin.y + vy * state.orb.max_dist
+					local ez = H.ground_z(ex, ey, mp.z)
+					local e_sp, e_vis = Render.WorldToScreen(Vector(ex, ey, ez + 18))
+					if o_vis and e_vis then
+						Render.Line(o_sp, e_sp, Color(o_col.r, o_col.g, o_col.b, 70), 1.2)
+					end
+					if e_vis then
+						Render.Circle(e_sp, 8, Color(o_col.r, o_col.g, o_col.b, 130), 1.4, 0, 1.0, false, 16)
+					end
+				end
+			end
 
-	if ui.vis_tether:Get() then
-		for h, tr in pairs(state.enemies) do
-			if tr.alive and not tr.dormant and tr.is_coiled and tr.pos then
-				R.draw_world_circle(tr.pos, 600, Color(210, 118, 255, 155), 1.8, 36)
+			R.draw_world_ring(Vector(o_pos.x, o_pos.y, oz), 145, Color(o_col.r, o_col.g, o_col.b, 120), 1.6, 28, 10)
+			if o_vis then
+				Render.Circle(o_sp, 20, Color(0, 0, 0, 135), 4.0, 270, 1.0, true, 28)
+				Render.Circle(o_sp, 20, o_col, 2.5, 270, frac, true, 28)
+				local tag = state.orb.is_escape and L("pkp_hud_escape_orb") or L("pkp_hud_orb_tag")
+				local d_txt = string.format("%.1fs", rem)
+				R.draw_world_pill(o_sp.x, o_sp.y - 34, tag, o_col, R.orb_img, d_txt, o_col)
 			end
 		end
+
+		-- 3. Phase Shift Facing & 0-Turn Blink Helper
+		if ui.vis_phase:Get() and H.is_phased(me) then
+			local rem = H.phase_remaining(me)
+			local fwd = Entity.GetRotation(me):GetForward():Normalized()
+			local blink = H.get_action_entity(me, "blink")
+			local blink_cd = blink and Ability.GetCooldown(blink) or -1
+			local b_ready = blink and blink_cd <= 0
+			local arrow_col = b_ready and Color(102, 245, 168, 240) or Color(255, 190, 92, 235)
+			local arc_col = Color(204, 132, 255, 245)
+
+			local tip_w = mp + fwd:Scaled(380)
+			tip_w = Vector(tip_w.x, tip_w.y, H.ground_z(tip_w.x, tip_w.y, mp.z) + 14)
+			local s1, v1 = Render.WorldToScreen(Vector(mp.x, mp.y, mp.z + 18))
+			local s2, v2 = Render.WorldToScreen(tip_w)
+			if v1 and v2 then
+				Render.Line(s1, s2, Color(arrow_col.r, arrow_col.g, arrow_col.b, 70), 6.0)
+				Render.Line(s1, s2, arrow_col, 2.6)
+				-- Crisp arrowhead
+				local adx, ady, alen = H.norm2d(s2.x - s1.x, s2.y - s1.y)
+				if alen > 8 then
+					local px, py = -ady, adx
+					local a1 = Vec2(s2.x - adx * 13 + px * 6, s2.y - ady * 13 + py * 6)
+					local a2 = Vec2(s2.x - adx * 13 - px * 6, s2.y - ady * 13 - py * 6)
+					Render.Line(s2, a1, arrow_col, 2.4)
+					Render.Line(s2, a2, arrow_col, 2.4)
+				end
+				Render.FilledCircle(s2, 4.0, Color(255, 255, 255, 240))
+			end
+			if v1 then
+				local phase_ab = H.get_action_entity(me, "phase")
+				local max_d = (phase_ab and Ability.GetLevelSpecialValueFor(phase_ab, "duration")) or 3.25
+				local frac = H.clamp(rem / math.max(0.1, max_d), 0, 1)
+				Render.Circle(s1, 34, Color(0, 0, 0, 145), 5.0, 270, 1.0, true, 40)
+				Render.Circle(s1, 34, Color(arc_col.r, arc_col.g, arc_col.b, 70), 6.0, 270, frac, true, 40)
+				Render.Circle(s1, 34, arc_col, 2.8, 270, frac, true, 40)
+				local sub = nil
+				if blink then
+					sub = b_ready and L("pkp_hud_blink_ready") or string.format("BLINK %.1fs", blink_cd)
+				end
+				R.draw_world_pill(s1.x, s1.y + 46, string.format("PHASE %.2fs", rem), arc_col, R.phase_img, sub, arrow_col)
+			end
+		end
+
+		-- 4. True Dream Coil Break Radius (600u centered on actual Coil Anchor + Danger Tension Lines!)
+		if ui.vis_tether:Get() then
+			local coiled_list = {}
+			local cx, cy, cz = 0, 0, 0
+			for h, tr in pairs(state.enemies) do
+				if tr.alive and not tr.dormant and tr.is_coiled and tr.pos then
+					coiled_list[#coiled_list + 1] = tr
+					cx = cx + tr.pos.x
+					cy = cy + tr.pos.y
+					cz = cz + tr.pos.z
+				end
+			end
+			if #coiled_list > 0 then
+				local anchor = nil
+				if state.coil_cast_pos and (now - (state.coil_cast_at or 0)) <= 9.5 then
+					anchor = state.coil_cast_pos
+				else
+					anchor = Vector(cx / #coiled_list, cy / #coiled_list, cz / #coiled_list)
+				end
+				local base_col = Color(210, 122, 255, 190)
+				R.draw_world_ring(anchor, 606, Color(210, 122, 255, 50), 4.5, 52, 8)
+				R.draw_world_ring(anchor, 600, base_col, 2.0, 52, 10)
+				local a_sp, a_vis = Render.WorldToScreen(Vector(anchor.x, anchor.y, H.ground_z(anchor.x, anchor.y, anchor.z) + 14))
+				if a_vis then
+					Render.FilledCircle(a_sp, 5.0, Color(230, 170, 255, 235))
+				end
+				for i = 1, #coiled_list do
+					local tr = coiled_list[i]
+					local ed = H.dist2d(anchor, tr.pos)
+					local near_break = ed >= 460
+					local lcol = near_break and Color(255, 92, 118, 230) or Color(200, 130, 255, 165)
+					local e_sp, e_vis = Render.WorldToScreen(Vector(tr.pos.x, tr.pos.y, tr.pos.z + 18))
+					if a_vis and e_vis then
+						Render.Line(a_sp, e_sp, lcol, near_break and 2.4 or 1.5)
+					end
+				end
+			end
+		end
 	end
 
-	local vis_tgt = state.locked_target or state.preview_target
-	if vis_tgt then
-		local tr = state.enemies[vis_tgt]
-		if tr and tr.alive and not tr.dormant and tr.pos then
-			local tsp, tvis = Render.WorldToScreen(tr.pos)
-			local col = ui.target_ind_color:Get() or Color(117, 240, 255, 220)
-			local alpha = math.floor(255 * ((ui.target_ind_alpha:Get() or 100) / 100.0))
-			local c = Color(col.r, col.g, col.b, alpha)
-			if ui.target_indicator:Get() and tvis then
-				local sz = ui.target_ind_size:Get() or 22
-				Render.Circle(tsp, sz, c, 2.2, 0, 1.0, false, 32)
-				Render.Circle(tsp, sz + 4, Color(c.r, c.g, c.b, math.floor(alpha * 0.45)), 1.2, 0, 1.0, false, 32)
-			end
-			if ui.target_tracer:Get() and tvis then
-				local msp, mvis = Render.WorldToScreen(mp)
-				if mvis then Render.Line(msp, tsp, Color(c.r, c.g, c.b, math.floor(alpha * 0.7)), 1.8) end
+	-- 5. Target Ring & Target Tracer (controlled by Additional Settings -> Target Selection switches!)
+	if ui.target_indicator:Get() or ui.target_tracer:Get() then
+		local vis_tgt = state.locked_target or state.preview_target
+		if vis_tgt then
+			local tr = state.enemies[vis_tgt]
+			if tr and tr.alive and not tr.dormant and tr.pos then
+				local col = ui.target_ind_color:Get() or Color(117, 240, 255, 220)
+				local alpha = math.floor(255 * ((ui.target_ind_alpha:Get() or 100) / 100.0))
+				local c = Color(col.r, col.g, col.b, alpha)
+				local locked = (state.locked_target == vis_tgt)
+				if ui.target_indicator:Get() then
+					local world_r = math.max(55, (ui.target_ind_size:Get() or 22) * 3.4)
+					R.draw_world_ring(tr.pos, world_r + 5, Color(c.r, c.g, c.b, math.floor(alpha * 0.28)), 4.0, 32, 8)
+					R.draw_world_ring(tr.pos, world_r, c, locked and 2.4 or 1.8, 32, 10)
+				end
+				if ui.target_tracer:Get() then
+					local tsp, tvis = Render.WorldToScreen(Vector(tr.pos.x, tr.pos.y, tr.pos.z + 16))
+					local msp, mvis = Render.WorldToScreen(Vector(mp.x, mp.y, mp.z + 16))
+					if mvis and tvis then
+						Render.Line(msp, tsp, Color(c.r, c.g, c.b, math.floor(alpha * 0.25)), 4.0)
+						Render.Line(msp, tsp, Color(c.r, c.g, c.b, math.floor(alpha * 0.78)), 1.6)
+					end
+				end
 			end
 		end
 	end
@@ -6574,6 +6795,7 @@ function H.reset_combo_transient()
 	state.safe_engaged = false
 	state.safe_started_at = 0
 	state.safe_exited_at = 0
+	state.coil_combo_cast_at = 0
 end
 
 function H.reset_state()
@@ -6604,6 +6826,8 @@ function H.reset_state()
 	state.last_orb_cd = 0
 	state.last_orb_cast_at = 0
 	state.coil_cast_at = 0
+	state.coil_cast_pos = nil
+	state.coil_combo_cast_at = 0
 	state.escape_orb_thrown_at = 0
 	state.escape_blinked_at = 0
 	state.fountain_cache = nil
@@ -8079,10 +8303,11 @@ function script.OnUpdate()
 	local combo_down = (not input_blocked) and ui.combo_key:IsDown()
 	local escape_down = (not input_blocked) and ui.escape_key:IsDown()
 	local coil_down = (not input_blocked) and ui.coil_key:IsDown()
-	local active_key = combo_down or escape_down or coil_down
+	local any_combo_down = combo_down or coil_down
+	local active_key = any_combo_down or escape_down
 
-	-- Combo press / release edge cleanup
-	if combo_down and not state.was_in_combo then
+	-- Combo / Dream Coil Combo press & release edge cleanup
+	if any_combo_down and not state.was_in_combo then
 		state.pending_cast = nil
 		state.pending_linken = nil
 		state.combo_did_cast = false
@@ -8091,10 +8316,11 @@ function script.OnUpdate()
 		state.safe_engaged = false
 		state.safe_started_at = 0
 		state.safe_exited_at = 0
+		state.coil_combo_cast_at = 0
 		state.was_in_combo = true
-	elseif (not combo_down) and state.was_in_combo then
+	elseif (not any_combo_down) and state.was_in_combo then
 		state.was_in_combo = false
-		if not escape_down and not coil_down then
+		if not escape_down then
 			state.pending_cast = nil
 		end
 		state.pending_linken = nil
@@ -8115,11 +8341,22 @@ function script.OnUpdate()
 	end
 
 	if coil_down then
-		if not H.execute_best_coil(me, 1, true, true, now) then
-			if now - state.last_move_at >= 0.14 and H.queue_len() < 2 and not state.pending_cast then
-				NPC.MoveTo(me, Input.GetWorldCursorPos(), false, false, false, false, K.ORDER_ID, false)
-				state.last_move_at = now
-			end
+		-- Step 1: Execute optimal Blink + Dream Coil + Waning Rift (exact original behavior)
+		if H.execute_best_coil(me, 1, true, true, now) then
+			return
+		end
+		-- Step 2: Seamlessly continue into the selected Combo Mode (Full Damage / Full Safe)!
+		if ui.combo_mode:Get() == 1 and (now - (state.coil_combo_cast_at or 0)) <= 6.0
+			and not state.safe_engaged and (state.safe_exited_at or 0) == 0 then
+			state.safe_engaged = true
+			state.safe_started_at = state.coil_combo_cast_at
+		end
+		local target = H.select_coil_followup_target(me, now)
+		if target then
+			H.run_combo(me, target, now)
+		elseif now - state.last_move_at >= 0.14 and H.queue_len() < 2 and not state.pending_cast then
+			NPC.MoveTo(me, Input.GetWorldCursorPos(), false, false, false, false, K.ORDER_ID, false)
+			state.last_move_at = now
 		end
 		return
 	end
@@ -8204,6 +8441,9 @@ function script.OnPrepareUnitOrders(data)
 						state.manual_orb_dir = Vector(dx, dy, 0)
 					end
 				end
+			elseif aname == K.SPELLS.coil.ability then
+				state.coil_cast_pos = H.copy_vec(data.position)
+				state.coil_cast_at = now
 			elseif ui.orb_max_range:Get() then
 				for i = 1, #K.ITEMS.blink.names do
 					if aname == K.ITEMS.blink.names[i] then

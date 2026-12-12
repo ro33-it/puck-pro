@@ -1,3 +1,15 @@
+[v3.2.3]
+ru:
+- Улучшены оба про-режима комбо: мгновенная связка NO_TARGET-ампов в 0 тиков, тайминг приземления из циклона, более точный Jaunt и сейв-выпад без Blink
+- Клавиша «Прокаст через Dream Coil»: после лучшего Blink + Dream Coil + Waning Rift автоматически продолжается выбранный режим комбо (Фулл урон / Фулл сейф)
+- Полностью переработаны визуалы в мире: исправлено выключение, добавлен главный свитч, реальный центр разрыва Coil 600, иконки скиллов и клиппинг колец
+- Индикатор лучшей точки Dream Coil теперь берёт мин. врагов напрямую из Авто-использования (дублирующий слайдер убран)
+en:
+- Improved both pro combo modes: 0-tick NO_TARGET amp chaining, frame-0 cyclone landing casts, tighter Jaunt chase, and smoother no-Blink Full Safe poke
+- Renamed to Dream Coil Combo Key: after optimal Blink + Dream Coil + Waning Rift, seamlessly continues into your selected Combo Mode (Full Damage / Full Safe)
+- Overhauled World Visuals: fixed toggle-off behavior, added master visuals switch, true 600-unit Coil anchor radius, spell icon pills, and off-screen ring clipping
+- Best Dream Coil indicator now reads Min Enemies directly from Auto Usage -> Auto Dream Coil (removed redundant slider)
+
 [v3.2.2]
 ru:
 - Мгновенное определение обновлений и changelog.txt на GitHub без 5-минутного кэша (через актуальный commit SHA ветки main)
