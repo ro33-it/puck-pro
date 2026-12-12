@@ -8,10 +8,9 @@
 
 ## Возможности / Features
 
-- **Комбо (3 режима)**:
-  - **Сейвовый Jaunt-прокаст** — сейв-орба -> Blink -> предметы и скиллы -> Phase Shift -> Ethereal Jaunt.
-  - **Полный урон (All-In)** — агрессивный прокаст с догоном и контролем.
-  - **Неуловимый Teamfight** — умный отход при 2+ врагах или низком HP.
+- **Комбо (2 про-режима)**:
+  - **Фулл урон (Про-прокаст)** — Blink / Orb-in -> мгновенные ампы (`Shiva / Veil / Crozier`) + контроль (`Hex / Abyssal / Bloodthorn / Orchid / Nullifier`) -> `Ethereal Blade` -> `Dream Coil` -> `Waning Rift` -> `Illusory Orb` сквозь цель -> `Dagon` (синхрон с Ethereal) -> `Shard Phase Shift` (0.12с тычка) -> `Refresher Orb` (2-й круг) + агрессивный догон на Jaunt.
+  - **Фулл сейф (Про-уход)** — умная сейв-орба мимо врагов -> `Blink` на край радиуса -> мгновенный контроль + `Dream Coil` + отскок `Waning Rift` назад + быстрый бёрст -> `Phase Shift` -> 0-тик выход через `Ethereal Jaunt / 0-turn Blink / Fallen Sky / Wind Waker` + удержание безопасной дистанции после ухода.
 - **Предметы и приоритеты**:
   - Настраиваемый порядок (drag & drop) атакующих, защитных, нейтральных предметов и сбития Linken's Sphere.
   - Мгновенная активация защитных предметов (Blade Mail, Pipe, Crimson, Bloodstone, Lotus, Manta, BKB и др.) сразу после выхода из Phase Shift.

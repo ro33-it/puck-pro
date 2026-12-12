@@ -1,12 +1,14 @@
 [v3.2.1]
 ru:
-- Исправлена загрузка обновлений с GitHub (приоритет ветки main + fallback по тегу и зеркалам jsDelivr)
-- Кнопка «Что нового» теперь подтягивает актуальный changelog.txt напрямую с GitHub в реальном времени
-- Улучшена валидация скачиваемого скрипта и подробное логирование ошибок обновления в debug.log
+- Полностью переработано комбо — теперь 2 чётких про-режима: «Фулл урон» и «Фулл сейф»
+- Фулл урон: про-ротация на максимум ДПС (Blink/Orb-in -> Shiva/Veil -> Hex/Orchid -> Ethereal -> Coil -> Rift -> Orb в цель -> Dagon -> Shard Phase -> Refresher 2-й круг)
+- Фулл сейф: неуловимый про-выпад (умная сейв-орба мимо врагов -> Blink -> быстрый контроль/прокаст + отскок Rift -> Phase Shift -> 0-тик Jaunt/Blink/Fallen Sky/Wind Waker + удержание сейфа)
+- Исправлена загрузка обновлений с GitHub (приоритет ветки main) и живое чтение changelog.txt
 en:
-- Fixed GitHub update downloads (prioritizes main branch with tag and jsDelivr mirror fallbacks)
-- What's New card now fetches live changelog.txt directly from GitHub on open and check
-- Improved downloaded script validation and added diagnostic updater logging to debug.log
+- Completely reworked Combo into 2 dedicated pro modes: Full Damage and Full Safe
+- Full Damage: pro max-DPS chain (Blink/Orb-in -> Shiva/Veil -> Hex/Orchid -> Ethereal -> Coil -> Rift -> Orb -> Dagon -> Shard Phase -> Refresher Round 2)
+- Full Safe: pro untouchable hit & run (enemy-avoiding Escape Orb -> Blink -> instant burst + Safe Rift back-hop -> Phase Shift -> 0-tick Jaunt/Blink/Fallen Sky/Wind Waker + hold-safe lock)
+- Fixed GitHub update downloads (main-first priority) and live changelog.txt fetching
 
 [v3.2.0]
 ru:
