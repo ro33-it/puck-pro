@@ -1,6 +1,16 @@
+[v3.2.1]
+ru:
+- Исправлена загрузка обновлений с GitHub (приоритет ветки main + fallback по тегу и зеркалам jsDelivr)
+- Кнопка «Что нового» теперь подтягивает актуальный changelog.txt напрямую с GitHub в реальном времени
+- Улучшена валидация скачиваемого скрипта и подробное логирование ошибок обновления в debug.log
+en:
+- Fixed GitHub update downloads (prioritizes main branch with tag and jsDelivr mirror fallbacks)
+- What's New card now fetches live changelog.txt directly from GitHub on open and check
+- Improved downloaded script validation and added diagnostic updater logging to debug.log
+
 [v3.2.0]
 ru:
-- Добавлено встроенное автообновление через.
+- Добавлено встроенное автообновление через GitHub (ro33-it/puck-pro) с карточкой изменений и защитой от дубликатов
 - Расширенный эскейп: Phase Shift -> Illusory Orb -> Ethereal Jaunt + 18 предметов эскейпа (включая Fallen Sky)
 - Исправлены защитные предметы (Blade Mail, Pipe, Crimson, Bloodstone и др.) и их мгновенная активация сразу после Phase Shift
 - Переработана вкладка Additional Settings в стиле Invoker Pro (выбор цели, Хит-энд-ран, контроль юнитов, индикаторы предметов)

@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.2.0",
+		pkp_upd_status_lbl = "v3.2.1",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -596,7 +596,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.2.0",
+		pkp_upd_status_lbl = "v3.2.1",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -881,7 +881,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.2.0",
+	VERSION = "v3.2.1",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
 		{ name = "jsDelivr GCore", base = "https://gcore.jsdelivr.net/gh/ro33-it/puck-pro@", bust = false },
@@ -894,21 +894,30 @@ local K = {
 	UPD_CHECK_SEC = 1800,
 	CHANGELOG = {
 		ru = {
-			"Добавлено встроенное автообновление через GitHub (ro33-it/puck-pro) с карточкой изменений и защитой от дубликатов",
-			"Расширенный эскейп: Phase Shift -> Illusory Orb -> Ethereal Jaunt + 18 предметов эскейпа (включая Fallen Sky)",
-			"Исправлены защитные предметы (Blade Mail, Pipe, Crimson, Bloodstone и др.) и их мгновенная активация сразу после Phase Shift",
-			"Переработана вкладка Additional Settings в стиле Invoker Pro (выбор цели, Хит-энд-ран, контроль юнитов, индикаторы предметов)",
-			"Убран Waning Rift из авто-сбития, добавлены Abyssal / Atos / Gleipnir; улучшена скорость и порядок прокаста",
+			"Исправлена загрузка обновлений с GitHub (приоритет ветки main + fallback по тегу и зеркалам jsDelivr)",
+			"Кнопка «Что нового» теперь подтягивает актуальный changelog.txt напрямую с GitHub в реальном времени",
+			"Улучшена валидация скачиваемого скрипта и подробное логирование ошибок обновления в debug.log",
 		},
 		en = {
-			"Added built-in GitHub auto-updater (ro33-it/puck-pro) with in-game What's New card and duplicate guard",
-			"Reworked Escape flow (Phase Shift -> Illusory Orb -> Ethereal Jaunt) + 18 configurable escape items including Fallen Sky",
-			"Fixed defensive self-items (Blade Mail, Pipe, Crimson, Bloodstone, etc.) and zero-tick pop right after Phase Shift ends",
-			"Redesigned Additional Settings to match Invoker Pro (Target Selection, Hit and Run, Unit Controller, Item Indicators)",
-			"Removed Waning Rift from Auto Interrupt, added Abyssal / Atos / Gleipnir, and optimized burst item chaining",
+			"Fixed GitHub update downloads (prioritizes main branch with tag and jsDelivr mirror fallbacks)",
+			"What's New card now fetches live changelog.txt directly from GitHub on open and check",
+			"Improved downloaded script validation and added diagnostic updater logging to debug.log",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.2.1",
+			ru = {
+				"Исправлена загрузка обновлений с GitHub (приоритет ветки main + fallback по тегу и зеркалам jsDelivr)",
+				"Кнопка «Что нового» теперь подтягивает актуальный changelog.txt напрямую с GitHub в реальном времени",
+				"Улучшена валидация скачиваемого скрипта и подробное логирование ошибок обновления в debug.log",
+			},
+			en = {
+				"Fixed GitHub update downloads (prioritizes main branch with tag and jsDelivr mirror fallbacks)",
+				"What's New card now fetches live changelog.txt directly from GitHub on open and check",
+				"Improved downloaded script validation and added diagnostic updater logging to debug.log",
+			},
+		},
 		{
 			ver = "v3.2.0",
 			ru = {
@@ -2004,6 +2013,8 @@ local state = {
 		latest = nil,
 		err = nil,
 		remote_notes = nil,
+		remote_history = nil,
+		http_seq = 0,
 		card_open = false,
 		card_mode = "whatsnew",
 		card_opened_at = 0,
@@ -6579,18 +6590,39 @@ function H.upd_write_file(path, content)
 	return false
 end
 
+function H.upd_log(msg)
+	if Log and type(Log.Write) == "function" then
+		Log.Write("[Puck Pro] " .. tostring(msg))
+	end
+end
+
 function H.upd_validate_script(body, target_ver)
-	if type(body) ~= "string" or #body < K.UPD_MIN_BYTES then return false end
+	if type(body) ~= "string" or #body < K.UPD_MIN_BYTES then
+		H.upd_log("Update validate failed: size=" .. tostring(type(body) == "string" and #body or 0))
+		return false
+	end
 	if body:sub(1, 3) == "\239\187\191" then body = body:sub(4) end
-	if body:find("^%s*<") then return false end
+	if body:find("^%s*<") then
+		H.upd_log("Update validate failed: HTML response")
+		return false
+	end
 	local rv = body:match('^%s*VERSION%s*=%s*"([^"]+)"') or body:match('\r?\n%s*VERSION%s*=%s*"([^"]+)"')
 	local rv_t = H.upd_parse_ver(rv)
 	local tv_t = H.upd_parse_ver(target_ver)
-	if not rv_t or not tv_t or H.upd_ver_cmp(rv_t, tv_t) ~= 0 then return false end
-	if not body:find("return%s+script%s*$") then return false end
+	if not rv_t or not tv_t or H.upd_ver_cmp(rv_t, tv_t) < 0 then
+		H.upd_log("Update validate failed: expected >= " .. tostring(target_ver) .. ", got " .. tostring(rv))
+		return false
+	end
+	if not body:find("return%s+script%s*$") then
+		H.upd_log("Update validate failed: missing 'return script' at EOF")
+		return false
+	end
 	if type(load) == "function" then
-		local chunk = load(body, "puck_pro_upd", "t")
-		if not chunk then return false end
+		local ok_p, chunk, lerr = pcall(load, body, "puck_pro_upd", "t")
+		if not ok_p or not chunk then
+			H.upd_log("Update validate failed: Lua syntax error: " .. tostring(lerr or chunk))
+			return false
+		end
 	end
 	return true
 end
@@ -6905,7 +6937,8 @@ end
 function H.upd_mirror_url(mirror, ref, file)
 	local url = mirror.base .. ref .. "/" .. file
 	if mirror.bust and ref == "main" and os and type(os.time) == "function" then
-		url = url .. "?t=" .. tostring(math.floor(os.time()))
+		state.upd.http_seq = (state.upd.http_seq or 0) + 1
+		url = url .. "?t=" .. tostring(math.floor(os.time())) .. "_" .. tostring(state.upd.http_seq)
 	end
 	return url
 end
@@ -6921,10 +6954,14 @@ function H.upd_fetch(urls, idx, timeout_sec, validate_fn, on_done, is_stale_fn)
 		on_done(false, "no_url")
 		return
 	end
+	local u = state.upd
+	u.http_seq = (u.http_seq or 0) + 1
+	local tag = "pkp_upd_" .. tostring(u.http_seq) .. "_" .. tostring(idx)
 	local sent = HTTP.Request("GET", url, { timeout = timeout_sec or 8, headers = { ["User-Agent"] = "Umbrella-PuckPro" } }, function(res)
 		if is_stale_fn and is_stale_fn() then return end
 		local body = res and res.response or nil
-		local ok = res and tonumber(res.code) == 200 and type(body) == "string" and #body > 0
+		local code = res and tonumber(res.code) or 0
+		local ok = (code == 200) and type(body) == "string" and #body > 0
 		if ok and validate_fn then
 			ok = validate_fn(body) == true
 		end
@@ -6936,9 +6973,10 @@ function H.upd_fetch(urls, idx, timeout_sec, validate_fn, on_done, is_stale_fn)
 			H.upd_fetch(urls, idx + 1, timeout_sec, validate_fn, on_done, is_stale_fn)
 		else
 			local err = res and (res.error_message or tostring(res.code or "err")) or "err"
+			H.upd_log("Fetch failed on all mirrors (last code=" .. tostring(code) .. ", err=" .. tostring(err) .. ", url=" .. tostring(url) .. ")")
 			on_done(false, err)
 		end
-	end, "pkp_upd_" .. tostring(idx))
+	end, tag)
 	if sent == false then
 		if idx < #urls then
 			H.upd_fetch(urls, idx + 1, timeout_sec, validate_fn, on_done, is_stale_fn)
@@ -6948,64 +6986,100 @@ function H.upd_fetch(urls, idx, timeout_sec, validate_fn, on_done, is_stale_fn)
 	end
 end
 
-function H.upd_parse_changelog(body, target_ver)
+function H.upd_parse_changelog_all(body)
 	if type(body) ~= "string" or #body == 0 then return nil end
-	local ru_list, en_list = {}, {}
-	local tgt_v = H.upd_parse_ver(target_ver)
-	local in_target, matched_any, cur_lang = false, false, nil
+	if body:sub(1, 3) == "\239\187\191" then body = body:sub(4) end
+	local sections = {}
+	local cur_sec = nil
+	local cur_lang = nil
+	local function ensure_sec(ver_str)
+		local s = { ver = ver_str or K.VERSION, ru = {}, en = {} }
+		sections[#sections + 1] = s
+		cur_sec = s
+		cur_lang = nil
+	end
 	for raw in body:gmatch("[^\r\n]+") do
 		local line = raw:gsub("^%s+", ""):gsub("%s+$", "")
 		local hdr = line:match("^%[(.-)%]$")
 		if hdr then
 			local hv = H.upd_parse_ver(hdr)
-			if tgt_v and hv and H.upd_ver_cmp(hv, tgt_v) == 0 then
-				in_target = true
-				matched_any = true
-				cur_lang = nil
-			elseif not tgt_v and not matched_any then
-				in_target = true
-				matched_any = true
-				cur_lang = nil
-			elseif in_target then
-				break
-			end
-		elseif in_target or not matched_any then
+			local vlabel = hv and string.format("v%d.%d.%d", hv[1], hv[2], hv[3]) or hdr
+			ensure_sec(vlabel)
+		elseif line ~= "" then
 			local low = line:lower()
 			if low == "ru:" then
+				if not cur_sec then ensure_sec(K.VERSION) end
 				cur_lang = "ru"
 			elseif low == "en:" then
+				if not cur_sec then ensure_sec(K.VERSION) end
 				cur_lang = "en"
-			elseif cur_lang and (line:sub(1, 1) == "-" or line:sub(1, 1) == "*") then
+			elseif line:sub(1, 1) == "-" or line:sub(1, 1) == "*" then
+				if not cur_sec then ensure_sec(K.VERSION) end
 				local item = line:sub(2):gsub("^%s+", ""):gsub("%s+$", "")
 				if item ~= "" then
-					local dst = (cur_lang == "ru") and ru_list or en_list
-					if #dst < 6 then dst[#dst + 1] = item end
+					local dst = (cur_lang == "en") and cur_sec.en or cur_sec.ru
+					if #dst < 20 then dst[#dst + 1] = item end
 				end
 			end
 		end
 	end
-	if #ru_list == 0 and #en_list == 0 then return nil end
-	if #ru_list == 0 then ru_list = en_list end
-	if #en_list == 0 then en_list = ru_list end
-	return { ru = ru_list, en = en_list }
+	local out = {}
+	for i = 1, #sections do
+		local s = sections[i]
+		if #s.ru > 0 or #s.en > 0 then
+			if #s.ru == 0 then s.ru = s.en end
+			if #s.en == 0 then s.en = s.ru end
+			out[#out + 1] = s
+		end
+	end
+	if #out == 0 then return nil end
+	return out
+end
+
+function H.upd_parse_changelog(body, target_ver)
+	local all = H.upd_parse_changelog_all(body)
+	if not all then return nil end
+	local tgt_v = H.upd_parse_ver(target_ver)
+	if tgt_v then
+		for i = 1, #all do
+			local hv = H.upd_parse_ver(all[i].ver)
+			if hv and H.upd_ver_cmp(hv, tgt_v) == 0 then
+				return { ru = all[i].ru, en = all[i].en }
+			end
+		end
+	end
+	return { ru = all[1].ru, en = all[1].en }
 end
 
 function H.upd_fetch_changelog(target_ver, on_done)
 	local urls = {}
 	for _, m in ipairs(K.UPD_MIRRORS) do
-		urls[#urls + 1] = H.upd_mirror_url(m, target_ver, "changelog.txt")
-	end
-	for _, m in ipairs(K.UPD_MIRRORS) do
 		urls[#urls + 1] = H.upd_mirror_url(m, "main", "changelog.txt")
+	end
+	if target_ver and target_ver ~= "" and target_ver ~= "main" then
+		for _, m in ipairs(K.UPD_MIRRORS) do
+			urls[#urls + 1] = H.upd_mirror_url(m, target_ver, "changelog.txt")
+		end
 	end
 	H.upd_fetch(urls, 1, 6, function(body)
 		return type(body) == "string" and #body > 0 and not body:find("^%s*<")
 	end, function(ok, body)
 		if ok then
-			on_done(H.upd_parse_changelog(body, target_ver))
+			local hist = H.upd_parse_changelog_all(body)
+			if hist then
+				state.upd.remote_history = hist
+				state.upd.layout_cache = nil
+			end
+			if on_done then on_done(H.upd_parse_changelog(body, target_ver), hist) end
 		else
-			on_done(nil)
+			if on_done then on_done(nil, nil) end
 		end
+	end)
+end
+
+function H.upd_fetch_remote_history(on_done)
+	H.upd_fetch_changelog(nil, function(_, hist)
+		if on_done then on_done(hist) end
 	end)
 end
 
@@ -7059,7 +7133,7 @@ function H.upd_sections_for_card()
 		return { { ver = tostring(u.latest or K.VERSION), items = H.upd_notes_for_card() } }
 	end
 	local is_ru = (localization.GetLanguage() == "ru")
-	local hist = K.CHANGELOG_HISTORY
+	local hist = (type(u.remote_history) == "table" and #u.remote_history > 0) and u.remote_history or K.CHANGELOG_HISTORY
 	if type(hist) == "table" and #hist > 0 then
 		local out = {}
 		for i = 1, #hist do
@@ -7082,6 +7156,7 @@ function H.upd_get_layout(text_w)
 		and c.mode == u.card_mode
 		and c.latest == u.latest
 		and c.notes == u.remote_notes
+		and c.history == u.remote_history
 		and c.lang == lang
 		and c.text_w == text_w
 		and c.font_n == R.font_n
@@ -7118,6 +7193,7 @@ function H.upd_get_layout(text_w)
 		mode = u.card_mode,
 		latest = u.latest,
 		notes = u.remote_notes,
+		history = u.remote_history,
 		lang = lang,
 		text_w = text_w,
 		font_n = R.font_n,
@@ -7141,11 +7217,14 @@ function H.upd_install(target_ver, manual)
 	H.upd_refresh_ui()
 	local urls = {}
 	for _, m in ipairs(K.UPD_MIRRORS) do
-		urls[#urls + 1] = H.upd_mirror_url(m, target_ver, K.UPD_FILE)
-	end
-	for _, m in ipairs(K.UPD_MIRRORS) do
 		urls[#urls + 1] = H.upd_mirror_url(m, "main", K.UPD_FILE)
 	end
+	if target_ver and target_ver ~= "" and target_ver ~= "main" then
+		for _, m in ipairs(K.UPD_MIRRORS) do
+			urls[#urls + 1] = H.upd_mirror_url(m, target_ver, K.UPD_FILE)
+		end
+	end
+	H.upd_log("Downloading update " .. tostring(target_ver) .. "...")
 	H.upd_fetch(urls, 1, 15, function(body)
 		return H.upd_validate_script(body, target_ver)
 	end, function(ok, body)
@@ -7241,6 +7320,7 @@ function H.upd_check(manual)
 			u.checked_latest = true
 			u.st = u.pending_reload and "ready" or "idle"
 			H.upd_refresh_ui()
+			H.upd_fetch_remote_history()
 			if manual and not u.pending_reload and Render and type(Render.CenteredNotification) == "function" then
 				Render.CenteredNotification(string.format(L("pkp_upd_toast_latest"), K.VERSION), 4.0)
 			end
@@ -7322,6 +7402,7 @@ function H.upd_tick()
 		if pv == K.VERSION then
 			H.upd_kv_set("upd_post_ver", nil)
 			H.upd_open_card("done")
+			H.upd_fetch_remote_history()
 		end
 	end
 	if u.dup_reload_at and clk >= u.dup_reload_at and not in_game then
@@ -7716,6 +7797,16 @@ if ui.upd_changelog then
 		end
 		local mode = u.pending_reload and "ready" or ((u.st == "avail") and "avail" or "whatsnew")
 		H.upd_open_card(mode)
+		if mode == "avail" or mode == "ready" then
+			H.upd_fetch_changelog(u.latest, function(notes)
+				if notes then
+					u.remote_notes = notes
+					u.layout_cache = nil
+				end
+			end)
+		else
+			H.upd_fetch_remote_history()
+		end
 	end)
 end
 if ui.upd_reload then
