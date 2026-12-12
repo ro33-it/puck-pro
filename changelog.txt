@@ -1,3 +1,13 @@
+[v3.3.0]
+ru:
+- Объединены «Фулл урон» и «Фулл сейф» в единый идеальный про-прокаст на базе сейфовой логики каста: максимум урона (Ethereal перед скиллами, Scepter Coil, Refresher R2, Shard, Dagon, закрученный Curveball Орб) + неуловимый про-кайт и увороты
+- Исправлена связка Wind Waker / Eul: убран баг таймера Phase Shift (2.95с обрезал окно 0.28с!), расширена дистанция срабатывания и исправлен полёт в Wind Waker (учитывает реальный модификатор modifier_eul_cyclone)
+- Убран лишний переключатель режимов комбо — все 8 настроек про-прокаста удобно вынесены в шестерёнку на «Клавише комбо»
+en:
+- Unified Full Damage and Full Safe into one Pro Combo built on the Full Safe cast/kite engine: full damage (Ethereal Before Spells, Scepter Coil, Refresher R2, Shard, Dagon, Curveball Orb) + untouchable pro kiting & dodging
+- Fixed Wind Waker / Eul Bridge: resolved Phase Shift timer bug (2.95s cap exited at 0.30s before the 0.28s Wind Waker window!), expanded trigger range, and fixed Wind Waker gliding on modifier_eul_cyclone
+- Removed redundant Combo Mode dropdown — all 8 Pro Combo settings now live cleanly in the gear on Combo Key
+
 [v3.2.9]
 ru:
 - Полностью переработана концепция «Фулл сейф»: больше НЕ убегает на фонтан — держит врага на расстоянии, непрерывно наносит урон и противно кайтит/уворачивается (убрана настройка «не бежать обратно»)
