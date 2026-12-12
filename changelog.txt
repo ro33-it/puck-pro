@@ -1,3 +1,9 @@
+[v3.4.9]
+ru:
+- Починена выживаемость основного комбо: после отдачи прокаста (Coil/Rift/Orb) Пак больше НЕ стоит голым под врагами — сразу уходит в Phase Shift (не выпрыгивает раньше времени на 0.38s!), пережидает контр-инициацию/КД Блинка и вылетает через 0-tick Ethereal Jaunt по закрученной орбе или Flank Blink (~820u), а при врыве держит безопасную дистанцию 320–380u
+en:
+- Fixed main combo post-burst survival: after dumping spells (Coil/Rift/Orb), Puck no longer stands naked taking damage — reliably enters Phase Shift (no premature 0.38s early cancel!), waits out counter-initiation/Blink CD, and exits via 0-tick Curved Orb Jaunt or Flank Blink (~820u), with safer 320–380u Blink engage spacing
+
 [v3.4.8]
 ru:
 - Починена «Аганим Coil: связка Wind Waker / Eul» в комбо и в автоиспользовании: убрана блокировка ручной паузой (is_manual_paused) и привязкой к Auto Coil/Auto Dodge при активном Аганим Dream Coil, добавлена проверка item_ultimate_scepter и починен пропуск при выключенном Phase Shift в способностях комбо
