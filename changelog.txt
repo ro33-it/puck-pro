@@ -1,3 +1,11 @@
+[v3.4.4]
+ru:
+- Комбо через Ветра (на себя): Ethereal Jaunt теперь прожимается на оптимальной боевой дистанции (~420–660u от противника, больше не улетает далеко на край орбы!) с мгновенным Wind Waker / Eul сразу после Jaunt
+- Фонтан-Jaunt: исправлен ранний возврат с фонтана (OnLinearProjectileCreate занижал длительность 168° Curveball-орбы до 3.7–4.4с вместо реальных ~5.0–5.2с) — теперь Пак хилится на фонтане до самого конца орбы (~4.8с) и восстанавливает максимум HP/MP!
+en:
+- Wind Waker / Eul Self-Combo: Ethereal Jaunt now triggers at optimal combat-flank distance (~420-660u from the enemy instead of letting the Orb drift far away!) followed by instant Self Wind Waker / Eul
+- Fountain-Jaunt: fixed early return from fountain (OnLinearProjectileCreate underestimated the 168-degree Curveball Orb duration at 3.7-4.4s instead of ~5.0-5.2s) — Puck now heals on fountain all the way to the very end of the Orb (~4.8s) for maximum HP/MP!
+
 [v3.4.3]
 ru:
 - Исправлено «Комбо через Ветра (на себя)»: убран мгновенный Ethereal Jaunt сразу после броска Illusory Orb (из-за триггера danger_close и раннего выхода 0.45с из Phase Shift) — теперь орба нормально долетает по дуге, после чего идёт чёткий Ethereal Jaunt -> Wind Waker / Eul на себя

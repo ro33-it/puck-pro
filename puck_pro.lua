@@ -1,4 +1,4 @@
--- Puck Pro v3.4.3 for Umbrella API v2.0
+-- Puck Pro v3.4.4 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo, Self Wind Waker Combo, Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.4.3",
+		pkp_upd_status_lbl = "v3.4.4",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -599,7 +599,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.4.3",
+		pkp_upd_status_lbl = "v3.4.4",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -887,7 +887,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.4.3",
+	VERSION = "v3.4.4",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -901,15 +901,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Исправлено «Комбо через Ветра (на себя)»: убран мгновенный Ethereal Jaunt сразу после броска Illusory Orb (из-за триггера danger_close и раннего выхода 0.45с из Phase Shift) — теперь орба нормально долетает по дуге, после чего идёт чёткий Ethereal Jaunt -> Wind Waker / Eul на себя",
-			"Фонтан-Jaunt теперь остаётся на фонтане максимально долго до самого конца орбы (за 0.18с + ping до исчезновения), чтобы восстановить максимум HP/MP и Bottle (ранний возврат только при полных 99%+ HP/MP и полном Bottle)",
+			"Комбо через Ветра (на себя): Ethereal Jaunt теперь прожимается на оптимальной боевой дистанции (~420–660u от противника, больше не улетает далеко на край орбы!) с мгновенным Wind Waker / Eul сразу после Jaunt",
+			"Фонтан-Jaunt: исправлен ранний возврат с фонтана (OnLinearProjectileCreate занижал длительность 168° Curveball-орбы до 3.7–4.4с вместо реальных ~5.0–5.2с) — теперь Пак хилится на фонтане до самого конца орбы (~4.8с) и восстанавливает максимум HP/MP!",
 		},
 		en = {
-			"Fixed Wind Waker / Eul Self-Combo: removed instant Ethereal Jaunt right after casting Illusory Orb (caused by danger_close and early 0.45s Phase Shift exit) — Orb now flies out cleanly before Ethereal Jaunt -> instant Self Wind Waker / Eul",
-			"Fountain-Jaunt now stays on fountain healing until the very end of the Orb (0.18s + ping before expiry) for maximum HP/MP & Bottle regen (early return only once already at 99%+ HP/MP and full Bottle)",
+			"Wind Waker / Eul Self-Combo: Ethereal Jaunt now triggers at optimal combat-flank distance (~420-660u from the enemy instead of letting the Orb drift far away!) followed by instant Self Wind Waker / Eul",
+			"Fountain-Jaunt: fixed early return from fountain (OnLinearProjectileCreate underestimated the 168-degree Curveball Orb duration at 3.7-4.4s instead of ~5.0-5.2s) — Puck now heals on fountain all the way to the very end of the Orb (~4.8s) for maximum HP/MP!",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.4.4",
+			ru = {
+				"Комбо через Ветра (на себя): Ethereal Jaunt теперь прожимается на оптимальной боевой дистанции (~420–660u от противника, больше не улетает далеко на край орбы!) с мгновенным Wind Waker / Eul сразу после Jaunt",
+				"Фонтан-Jaunt: исправлен ранний возврат с фонтана (OnLinearProjectileCreate занижал длительность 168° Curveball-орбы до 3.7–4.4с вместо реальных ~5.0–5.2с) — теперь Пак хилится на фонтане до самого конца орбы (~4.8с) и восстанавливает максимум HP/MP!",
+			},
+			en = {
+				"Wind Waker / Eul Self-Combo: Ethereal Jaunt now triggers at optimal combat-flank distance (~420-660u from the enemy instead of letting the Orb drift far away!) followed by instant Self Wind Waker / Eul",
+				"Fountain-Jaunt: fixed early return from fountain (OnLinearProjectileCreate underestimated the 168-degree Curveball Orb duration at 3.7-4.4s instead of ~5.0-5.2s) — Puck now heals on fountain all the way to the very end of the Orb (~4.8s) for maximum HP/MP!",
+			},
+		},
 		{
 			ver = "v3.4.3",
 			ru = {
@@ -3824,7 +3835,7 @@ function H.tick_pending_cast(me, now)
 				local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
 				local is_vec_o = valid_ent and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 				local is_curved = is_vec_o and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
-				local raw_life = is_curved and (is_fj and 4.4 or 3.0) or (orb_max / orb_speed)
+				local raw_life = is_curved and (is_fj and 4.95 or 3.0) or (orb_max / orb_speed)
 				if is_combo_orb then raw_life = math.min(raw_life, 3.0) end
 				state.orb = {
 					handle = nil,
@@ -3870,7 +3881,7 @@ function H.tick_pending_cast(me, now)
 			local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
 			local is_vec_o = valid_ent and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 			local is_curved = is_vec_o and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
-			local raw_life = is_curved and (is_fj and 4.4 or 3.0) or (orb_max / orb_speed)
+			local raw_life = is_curved and (is_fj and 4.95 or 3.0) or (orb_max / orb_speed)
 			if is_combo_orb then raw_life = math.min(raw_life, 3.0) end
 			state.orb = {
 				handle = nil,
@@ -4730,7 +4741,7 @@ function H.update_orb_tracker(me, now)
 			local is_esc = ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.85)
 			local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
 			local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
-			local life_est = is_curved and (is_fj and 4.4 or 3.0) or (orb_max / orb_speed)
+			local life_est = is_curved and (is_fj and 4.95 or 3.0) or (orb_max / orb_speed)
 			if is_combo_orb then life_est = math.min(life_est, 3.0) end
 			state.orb = {
 				handle = nil,
@@ -4801,7 +4812,7 @@ function H.update_orb_tracker(me, now)
 		end
 
 		local elapsed = now - state.orb.cast_time
-		local max_life = state.orb.max_life or (is_vec_orb and (state.orb.is_fountain_jaunt and 4.4 or 3.0) or 2.6)
+		local max_life = state.orb.max_life or (is_vec_orb and (state.orb.is_fountain_jaunt and 4.95 or 3.0) or 2.6)
 		-- Never drop tracked Orb while Ethereal Jaunt is still active (Curveball Fountain-Jaunt can live up to ~5.2s!)
 		if (elapsed > (max_life + (state.orb.is_curveball and 1.1 or 0.35)) and not jaunt_active)
 			or (elapsed > 0.45 and not jaunt_active and not found)
@@ -4819,7 +4830,7 @@ function H.update_orb_tracker(me, now)
 				local is_fj = state.fountain_jaunt ~= nil
 				local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 1.2)
 				local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 1.2)
-				local rl = is_curved and (is_fj and 4.4 or 3.0) or (dist / spd)
+				local rl = is_curved and (is_fj and 4.95 or 3.0) or (dist / spd)
 				if is_combo_orb then rl = math.min(rl, 3.0) end
 				state.orb = {
 					handle = lp.handle,
@@ -5638,7 +5649,7 @@ function H.run_fountain_jaunt(me, now)
 		end
 
 		local orb_rem = state.orb and H.orb_remaining_time(now) or 0.12
-		local lead = 0.18 + H.ping()
+		local lead = 0.16 + H.ping()
 		local hp = H.hp_pct(me)
 		local mpp = H.mp_pct(me)
 		local on_f_time = now - (fj.on_fountain_at or now)
@@ -6289,10 +6300,17 @@ function H.combo_handle_phase(me, target, now)
 		local emergency = ctx.my_hp <= ctx.exit_hp
 		local ww_ready = H.can_cast_action(me, "wind_waker", true) or H.can_cast_action(me, "eul", true)
 
-		-- Priority #1: Ethereal Jaunt onto flying Orb ONLY once Orb has actually flown out (end of Orb or end of Phase Shift) -> then instant Self Wind Waker / Eul!
+		-- Priority #1: Ethereal Jaunt onto flying Orb at optimal combat-flank distance (~420-660u, NEVER too far!) -> then instant Self Wind Waker / Eul!
 		if ctx.use_jaunt and ctx.ok_jaunt and state.orb then
 			local orb_age = now - (state.orb.cast_time or now)
-			local jaunt_now = (orb_age >= 0.65) and ((ctx.orb_rem <= 0.40) or (phase_rem <= 0.34))
+			local orb_leaving_fight = (ctx.orb_to_enemy > 650 and ctx.orb_dist >= 280)
+			local in_sweet_flank = (ctx.orb_to_enemy >= 400 and ctx.orb_to_enemy <= 660 and ctx.orb_dist >= 320)
+			local jaunt_now = (orb_age >= 0.55) and (
+				orb_leaving_fight
+				or (ctx.orb_rem <= 0.42)
+				or (phase_rem <= 0.34)
+				or ((not ctx.scepter_coil_active) and in_sweet_flank and orb_age >= 0.85)
+			)
 			if jaunt_now then
 				local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
 				if sent then
@@ -7162,10 +7180,14 @@ function H.run_combo_windwaker(ctx)
 			end
 		end
 
-		-- 4B. Phase Shift is on CD & Orb is flying -> let Orb travel cleanly (NEVER insta-Jaunt!), then Ethereal Jaunt -> instant Self Wind Waker / Eul!
+		-- 4B. Phase Shift is on CD & Orb is flying -> Jaunt at optimal combat-flank range (~420-660u, NEVER insta-Jaunt & NEVER too far!), then instant Self Wind Waker / Eul!
 		if state.orb and ctx.use_jaunt and ctx.ok_jaunt and (not ctx.ok_phase or not ctx.use_phase) then
 			local orb_age = ctx.now - (state.orb.cast_time or ctx.now)
-			local ready_to_jaunt = (orb_age >= 0.75) and ((ctx.orb_rem <= 0.45) or (ctx.orb_dist >= 620 and ctx.orb_to_enemy >= 450))
+			local ready_to_jaunt = (orb_age >= 0.55) and (
+				(ctx.orb_to_enemy > 650 and ctx.orb_dist >= 280)
+				or (ctx.orb_dist >= 320 and ctx.orb_to_enemy >= 420 and ctx.orb_to_enemy <= 660)
+				or (ctx.orb_rem <= 0.45)
+			)
 			if ready_to_jaunt then
 				local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
 				if sent then
@@ -10387,8 +10409,8 @@ function script.OnLinearProjectileCreate(data)
 		local raw_life = dist / speed
 		if is_combo_orb then
 			raw_life = math.min(raw_life, 3.0)
-		elseif is_fj and is_curved and raw_life < 3.6 then
-			raw_life = 4.4
+		elseif is_fj and is_curved then
+			raw_life = math.max(raw_life, 4.95)
 		end
 		state.orb = {
 			handle = data.handle,
