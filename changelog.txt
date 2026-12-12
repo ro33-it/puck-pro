@@ -1,3 +1,13 @@
+[v3.2.8]
+ru:
+- Исправлены все 9 настроек режимов комбо (Урон и Сейф): Ethereal перед скиллами, приоритет Dream Coil с Аганимом, придерживание Ethereal под Scepter Coil, Phase Shift перед уходом, авто-уход, экстренный уход по HP%, связка Wind Waker/Eul, отскок Waning Rift и запрет бежать обратно
+- Добавлен трекинг safe_used (Фулл сейф делает 1 чёткий прокаст и сразу уходит даже в Free Spells) и защита от сброса cooldown при пропаже цели после Jaunt/Blink
+- Добавлен гистерезис в Кайтинг (65–95u) для полностью плавного отхода без микро-дёрганий
+en:
+- Fixed all 9 Combo Mode Settings (Damage & Safe): Ethereal Before Spells, Scepter Coil-First Priority, Hold Ethereal During Scepter Coil, Phase Shift Before Exit, Auto Exit, Emergency Exit HP%, Wind Waker/Eul Bridge, Waning Rift Back-Hop, and Hold Distance After Exit
+- Added per-dive safe_used tracking (Full Safe executes 1 crisp rotation and exits cleanly even in Free Spells) and fixed cooldown reset when target leaves range after Jaunt/Blink
+- Added 65-95u kiting hysteresis for completely smooth Hit -> Step Away rhythm with zero jitter
+
 [v3.2.7]
 ru:
 - Исправлен Кайтинг: убран преждевременный таймер отмены — отход теперь запускается СТРОГО после реального вылета снаряда в OnProjectile (ноль сбитых анимаций удара!)
