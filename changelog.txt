@@ -1,3 +1,11 @@
+[v3.4.2]
+ru:
+- Улучшен Фонтан-Jaunt (TP + Рефилл Орбой): теперь кидает Illusory Orb в сторону фонтана и закручивает Curveball в полную 168° U-петлю (до ~4.6–5.2с полёта), чтобы стабильно успевать сделать 3с TP, получить ауру фонтана + Bottle и вернуться по Ethereal Jaunt
+- Комбо через Ветра (на себя): ветра теперь прожимаются строго сразу после Ethereal Jaunt (полный прокаст -> Phase Shift -> Ethereal Jaunt -> мгновенный Wind Waker / Eul на себя)
+en:
+- Improved Fountain-Jaunt (TP + Orb Refill): now throws Illusory Orb toward your fountain with a sharp 168-degree Curveball U-loop (~4.6-5.2s duration) so 3s TP + fountain aura & Bottle refill + Ethereal Jaunt return always complete cleanly
+- Wind Waker / Eul Self-Combo: now triggers self-cyclone immediately after Ethereal Jaunt (Full Burst -> Phase Shift -> Ethereal Jaunt -> instant Self Wind Waker / Eul)
+
 [v3.4.1]
 ru:
 - Полностью переработано «Комбо через Ветра (на себя)» с нуля (отдельный движок H.run_combo_windwaker): чёткая связка — полный прокаст (Blink -> Ампы/Контроль -> Dream Coil -> Waning Rift -> Orb -> Dagon) -> Phase Shift -> Ethereal Jaunt -> мгновенный Wind Waker (с отлётом на фланг) / Eul на себя -> 2-й круг на приземлении

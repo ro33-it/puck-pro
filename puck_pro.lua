@@ -1,4 +1,4 @@
--- Puck Pro v3.4.1 for Umbrella API v2.0
+-- Puck Pro v3.4.2 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo, Self Wind Waker Combo, Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.4.1",
+		pkp_upd_status_lbl = "v3.4.2",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -599,7 +599,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.4.1",
+		pkp_upd_status_lbl = "v3.4.2",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -887,7 +887,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.4.1",
+	VERSION = "v3.4.2",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -901,19 +901,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Полностью переработано «Комбо через Ветра (на себя)» с нуля (отдельный движок H.run_combo_windwaker): чёткая связка — полный прокаст (Blink -> Ампы/Контроль -> Dream Coil -> Waning Rift -> Orb -> Dagon) -> Phase Shift -> Ethereal Jaunt -> мгновенный Wind Waker (с отлётом на фланг) / Eul на себя -> 2-й круг на приземлении",
-			"Починен Фонтан-Jaunt: теперь кидает Illusory Orb строго в сторону фонтана (макс. широкая дуга Curveball до ~4.5–5с или полная прямая 3.55с), исправлен преждевременный переход в refill до старта TP (в т.ч. в Demo Hero), добавлен трекинг modifier_teleporting и гарантированный Ethereal Jaunt сразу после получения ауры фонтана и рефилла Bottle",
-			"Починен Ghost Scepter в эскейпе и добавлен Ethereal Blade на себя в «Предметы для эскейпа»",
-			"Разделены Silver Edge и Shadow Blade в эскейпе и добавлена защита инвиза (H.is_stealth_protected): после активации Silver Edge / Shadow Blade / Glimmer скрипт больше НЕ сбивает собственный инвиз скиллами, предметами или авто-Jaunt (пока враг не раскроет Dust / True Sight)",
+			"Улучшен Фонтан-Jaunt (TP + Рефилл Орбой): теперь кидает Illusory Orb в сторону фонтана и закручивает Curveball в полную 168° U-петлю (до ~4.6–5.2с полёта), чтобы стабильно успевать сделать 3с TP, получить ауру фонтана + Bottle и вернуться по Ethereal Jaunt",
+			"Комбо через Ветра (на себя): ветра теперь прожимаются строго сразу после Ethereal Jaunt (полный прокаст -> Phase Shift -> Ethereal Jaunt -> мгновенный Wind Waker / Eul на себя)",
 		},
 		en = {
-			"Rebuilt Wind Waker / Eul Self-Combo from scratch (dedicated H.run_combo_windwaker): clean sequence — full burst (Blink -> Amps/CC -> Dream Coil -> Waning Rift -> Orb -> Dagon) -> Phase Shift -> Ethereal Jaunt -> instant Self Wind Waker (gliding on combat flank) / Eul -> Round 2 on landing",
-			"Fixed Fountain-Jaunt: now throws Illusory Orb strictly toward your fountain (full-range Curveball arc up to ~4.5-5s or full 3.55s straight Orb), fixed premature refill trigger before TP starts (including Demo Hero), added modifier_teleporting tracking and guaranteed Ethereal Jaunt right after fountain aura & Bottle refill",
-			"Fixed Ghost Scepter in Escape and added self-cast Ethereal Blade to Escape Items",
-			"Split Silver Edge and Shadow Blade into separate Escape Items and added stealth protection (H.is_stealth_protected): after popping Silver Edge / Shadow Blade / Glimmer, Puck NEVER breaks its own invisibility with spells, items, or auto-Jaunt unless revealed by Dust / True Sight",
+			"Improved Fountain-Jaunt (TP + Orb Refill): now throws Illusory Orb toward your fountain with a sharp 168-degree Curveball U-loop (~4.6-5.2s duration) so 3s TP + fountain aura & Bottle refill + Ethereal Jaunt return always complete cleanly",
+			"Wind Waker / Eul Self-Combo: now triggers self-cyclone immediately after Ethereal Jaunt (Full Burst -> Phase Shift -> Ethereal Jaunt -> instant Self Wind Waker / Eul)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.4.2",
+			ru = {
+				"Улучшен Фонтан-Jaunt (TP + Рефилл Орбой): теперь кидает Illusory Orb в сторону фонтана и закручивает Curveball в полную 168° U-петлю (до ~4.6–5.2с полёта), чтобы стабильно успевать сделать 3с TP, получить ауру фонтана + Bottle и вернуться по Ethereal Jaunt",
+				"Комбо через Ветра (на себя): ветра теперь прожимаются строго сразу после Ethereal Jaunt (полный прокаст -> Phase Shift -> Ethereal Jaunt -> мгновенный Wind Waker / Eul на себя)",
+			},
+			en = {
+				"Improved Fountain-Jaunt (TP + Orb Refill): now throws Illusory Orb toward your fountain with a sharp 168-degree Curveball U-loop (~4.6-5.2s duration) so 3s TP + fountain aura & Bottle refill + Ethereal Jaunt return always complete cleanly",
+				"Wind Waker / Eul Self-Combo: now triggers self-cyclone immediately after Ethereal Jaunt (Full Burst -> Phase Shift -> Ethereal Jaunt -> instant Self Wind Waker / Eul)",
+			},
+		},
 		{
 			ver = "v3.4.1",
 			ru = {
@@ -3806,7 +3813,7 @@ function H.tick_pending_cast(me, now)
 				local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
 				local is_vec_o = valid_ent and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 				local is_curved = is_vec_o and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
-				local raw_life = is_curved and (is_fj and 3.65 or 3.0) or (orb_max / orb_speed)
+				local raw_life = is_curved and (is_fj and 4.4 or 3.0) or (orb_max / orb_speed)
 				if is_combo_orb then raw_life = math.min(raw_life, 3.0) end
 				state.orb = {
 					handle = nil,
@@ -3852,7 +3859,7 @@ function H.tick_pending_cast(me, now)
 			local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
 			local is_vec_o = valid_ent and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 			local is_curved = is_vec_o and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
-			local raw_life = is_curved and (is_fj and 3.65 or 3.0) or (orb_max / orb_speed)
+			local raw_life = is_curved and (is_fj and 4.4 or 3.0) or (orb_max / orb_speed)
 			if is_combo_orb then raw_life = math.min(raw_life, 3.0) end
 			state.orb = {
 				handle = nil,
@@ -4712,7 +4719,7 @@ function H.update_orb_tracker(me, now)
 			local is_esc = ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.85)
 			local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
 			local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
-			local life_est = is_curved and (is_fj and 3.65 or 3.0) or (orb_max / orb_speed)
+			local life_est = is_curved and (is_fj and 4.4 or 3.0) or (orb_max / orb_speed)
 			if is_combo_orb then life_est = math.min(life_est, 3.0) end
 			state.orb = {
 				handle = nil,
@@ -4783,7 +4790,7 @@ function H.update_orb_tracker(me, now)
 		end
 
 		local elapsed = now - state.orb.cast_time
-		local max_life = state.orb.max_life or (is_vec_orb and (state.orb.is_fountain_jaunt and 3.65 or 3.0) or 2.6)
+		local max_life = state.orb.max_life or (is_vec_orb and (state.orb.is_fountain_jaunt and 4.4 or 3.0) or 2.6)
 		-- Never drop tracked Orb while Ethereal Jaunt is still active (Curveball Fountain-Jaunt can live up to ~5.2s!)
 		if (elapsed > (max_life + (state.orb.is_curveball and 1.1 or 0.35)) and not jaunt_active)
 			or (elapsed > 0.45 and not jaunt_active and not found)
@@ -4801,7 +4808,7 @@ function H.update_orb_tracker(me, now)
 				local is_fj = state.fountain_jaunt ~= nil
 				local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 1.2)
 				local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 1.2)
-				local rl = is_curved and (is_fj and 3.65 or 3.0) or (dist / spd)
+				local rl = is_curved and (is_fj and 4.4 or 3.0) or (dist / spd)
 				if is_combo_orb then rl = math.min(rl, 3.0) end
 				state.orb = {
 					handle = lp.handle,
@@ -5464,11 +5471,13 @@ function H.start_fountain_jaunt(me, now)
 
 	local cast_pos, vec_end
 	if is_vec then
-		-- Curveball: long anchor toward fountain (~1320u, matches H.cast_order clamp!) + smooth 90° bow vector -> max ~4.2-5.0s flight!
-		local aim_d = math.min(1320, math.max(950, orb_max - 150))
+		-- Curveball: throw toward fountain (~1250u) + sharp 168° U-curve vector (950u) -> maximum ~4.6-5.2s flight for 3s TP + Fountain Refill + Ethereal Jaunt!
+		local aim_d = math.min(1250, math.max(900, orb_max - 200))
 		cast_pos = Vector(mp.x + dx * aim_d, mp.y + dy * aim_d, H.ground_z(mp.x + dx * aim_d, mp.y + dy * aim_d, mp.z))
-		local px, py = -dy, dx
-		vec_end = Vector(cast_pos.x + px * 900, cast_pos.y + py * 900, cast_pos.z)
+		local ang = 2.93
+		local ca, sa = math.cos(ang), math.sin(ang)
+		local rx, ry = dx * ca - dy * sa, dx * sa + dy * ca
+		vec_end = Vector(cast_pos.x + rx * 950, cast_pos.y + ry * 950, cast_pos.z)
 	else
 		-- Standard Illusory Orb (550 speed / 1950 range = 3.55s): full max range straight toward fountain!
 		local aim_d = math.max(950, orb_max - 40)
@@ -10367,8 +10376,8 @@ function script.OnLinearProjectileCreate(data)
 		local raw_life = dist / speed
 		if is_combo_orb then
 			raw_life = math.min(raw_life, 3.0)
-		elseif is_fj and is_curved and raw_life < 2.2 then
-			raw_life = 3.65
+		elseif is_fj and is_curved and raw_life < 3.6 then
+			raw_life = 4.4
 		end
 		state.orb = {
 			handle = data.handle,
