@@ -1,3 +1,11 @@
+[v3.3.4]
+ru:
+- Добавлен «поводок» вокруг Dream Coil: пока на цели висит Coil (при HP выше порога), Пак больше НЕ убегает далеко — держит боевую дистанцию ~480–520u в кайтинге, полёте Wind Waker, фланговом Blink и закрученной орбе, а Jaunt не улетает дальше 660u от цели
+- Переработана логика Phase Shift в комбо: больше НЕ уходит бездумно в Phase Shift сразу после броска Illusory Orb — жмёт Phase Shift только под реальную угрозу (враг бьёт/кастует/вплотную/2+ врага), под связку Аганим Dream Coil или на лоу HP, и сам выходит раньше, если угроза прошла
+en:
+- Added Dream Coil combat leash: while Dream Coil is active (and HP is healthy), Puck stays in ~480-520u attack/spell range during kiting, Wind Waker gliding, flank Blink, and curved Orb, and never Jaunts >660u away from the coiled target
+- Reworked Phase Shift logic in combo: no longer blindly enters Phase Shift right after casting Illusory Orb — triggers only on real threat (enemy attacking/casting/melee/2+ enemies), Aghanim's Scepter Dream Coil bridge, or low HP, and exits early once danger clears
+
 [v3.3.3]
 ru:
 - «Аганим Coil: связка Wind Waker / Eul» теперь работает и в Автоиспользовании: после Авто Dream Coil (или ручного Аганим Coil + Авто Phase Shift) скрипт сам прожимает Phase Shift -> Wind Waker (с отлётом на фланг!) / Eul, пока Аганим Coil расстреливает врагов

@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.3.3",
+		pkp_upd_status_lbl = "v3.3.4",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -590,7 +590,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.3.3",
+		pkp_upd_status_lbl = "v3.3.4",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -869,7 +869,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.3.3",
+	VERSION = "v3.3.4",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -883,17 +883,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"«Аганим Coil: связка Wind Waker / Eul» теперь работает и в Автоиспользовании: после Авто Dream Coil (или ручного Аганим Coil + Авто Phase Shift) скрипт сам прожимает Phase Shift -> Wind Waker (с отлётом на фланг!) / Eul, пока Аганим Coil расстреливает врагов",
-			"Защита Авто-сбива: во время активного Аганим Dream Coil не тратит Wind Waker / Eul на врага, сохраняя его для связки на себя",
-			"Обновлён README.md под все последние функции (единый про-прокаст, закручивание Curveball, кайтинг, визуалы, автообновление)",
+			"Добавлен «поводок» вокруг Dream Coil: пока на цели висит Coil (при HP выше порога), Пак больше НЕ убегает далеко — держит боевую дистанцию ~480–520u в кайтинге, полёте Wind Waker, фланговом Blink и закрученной орбе, а Jaunt не улетает дальше 660u от цели",
+			"Переработана логика Phase Shift в комбо: больше НЕ уходит бездумно в Phase Shift сразу после броска Illusory Orb — жмёт Phase Shift только под реальную угрозу (враг бьёт/кастует/вплотную/2+ врага), под связку Аганим Dream Coil или на лоу HP, и сам выходит раньше, если угроза прошла",
 		},
 		en = {
-			"Scepter Coil Wind Waker / Eul Bridge now works in Auto Usage too: after Auto Dream Coil (or manual Scepter Coil + Auto Phase Shift), automatically chains Phase Shift -> self Wind Waker (gliding to a flank!) / Eul while Scepter Coil rapid-fires",
-			"Auto Interrupt guard: reserves Wind Waker / Eul during active Scepter Dream Coil so it is never wasted on enemies",
-			"Updated README.md for all latest features (unified Pro Combo, Curveball orb-curving, kiting, visuals, live updater)",
+			"Added Dream Coil combat leash: while Dream Coil is active (and HP is healthy), Puck stays in ~480-520u attack/spell range during kiting, Wind Waker gliding, flank Blink, and curved Orb, and never Jaunts >660u away from the coiled target",
+			"Reworked Phase Shift logic in combo: no longer blindly enters Phase Shift right after casting Illusory Orb — triggers only on real threat (enemy attacking/casting/melee/2+ enemies), Aghanim's Scepter Dream Coil bridge, or low HP, and exits early once danger clears",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.3.4",
+			ru = {
+				"Добавлен «поводок» вокруг Dream Coil: пока на цели висит Coil (при HP выше порога), Пак больше НЕ убегает далеко — держит боевую дистанцию ~480–520u в кайтинге, полёте Wind Waker, фланговом Blink и закрученной орбе, а Jaunt не улетает дальше 660u от цели",
+				"Переработана логика Phase Shift в комбо: больше НЕ уходит бездумно в Phase Shift сразу после броска Illusory Orb — жмёт Phase Shift только под реальную угрозу (враг бьёт/кастует/вплотную/2+ врага), под связку Аганим Dream Coil или на лоу HP, и сам выходит раньше, если угроза прошла",
+			},
+			en = {
+				"Added Dream Coil combat leash: while Dream Coil is active (and HP is healthy), Puck stays in ~480-520u attack/spell range during kiting, Wind Waker gliding, flank Blink, and curved Orb, and never Jaunts >660u away from the coiled target",
+				"Reworked Phase Shift logic in combo: no longer blindly enters Phase Shift right after casting Illusory Orb — triggers only on real threat (enemy attacking/casting/melee/2+ enemies), Aghanim's Scepter Dream Coil bridge, or low HP, and exits early once danger clears",
+			},
+		},
 		{
 			ver = "v3.3.3",
 			ru = {
@@ -5281,10 +5290,16 @@ function H.move_step(me, target, tr, now, force_kite)
 	local atk_r, eff_keep, kite_on, keep_on = H.get_combo_keep_dist(me)
 	if force_kite then kite_on = true end
 
-	-- 1. True Hit -> Step Away -> Hit -> Step Away Kiting (100% independent of Keep Distance %, 65..95u hysteresis!)
+	-- 1. True Hit -> Step Away -> Hit -> Step Away Kiting (stays strictly in attack range while Dream Coil holds target!)
 	if tp and kite_on then
 		local d = H.dist2d(mp, tp)
-		if d <= atk_r + 65 then
+		local target_coiled = (tr and tr.is_coiled == true)
+			or ((state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) <= 5.6 and state.coil_cast_pos and H.dist2d(state.coil_cast_pos, tp) <= 640)
+		local coil_leash = target_coiled and (H.hp_pct(me) > (ui.elusive_exit_hp:Get() or 50))
+		local kite_max_d = coil_leash and math.max(380, atk_r - 105) or (atk_r + 65)
+		local chase_min_d = coil_leash and math.max(430, atk_r - 15) or (atk_r + 95)
+
+		if d <= kite_max_d then
 			if now - state.last_move_at < 0.09 then return end
 			local ax, ay = H.norm2d(mp.x - tp.x, mp.y - tp.y)
 			if math.abs(ax) < 0.01 and math.abs(ay) < 0.01 then ax, ay = 1, 0 end
@@ -5299,7 +5314,14 @@ function H.move_step(me, target, tr, now, force_kite)
 					end
 				end
 			end
-			local step_d = H.clamp(250 + math.max(0, atk_r - d) * 0.35, 250, 370)
+			local step_d
+			if coil_leash then
+				-- Step back only to comfortable ~atk_r - 45 combat ring so Puck NEVER runs far away from coiled target!
+				local target_ring = math.max(410, atk_r - 45)
+				step_d = H.clamp((target_ring - d) + 35, 90, 210)
+			else
+				step_d = H.clamp(250 + math.max(0, atk_r - d) * 0.35, 250, 370)
+			end
 			local away = H.clamp_traversable(mp, Vector(mp.x + nx * step_d, mp.y + ny * step_d, mp.z))
 			if H.dist2d(mp, away) < 70 then
 				local c45, s45 = 0.70710678, 0.70710678
@@ -5312,10 +5334,10 @@ function H.move_step(me, target, tr, now, force_kite)
 			state.last_move_pos = H.copy_vec(away)
 			return
 		end
-		-- Enemy ran far outside attack range while kiting: chase back to outer attack edge!
-		if ms == 0 and d > atk_r + 95 and now - state.last_move_at >= 0.12 then
+		-- Enemy ran outside attack range (or beyond Coil combat ring): step cleanly back into attack edge!
+		if ms == 0 and d > chase_min_d and now - state.last_move_at >= 0.12 then
 			local nx, ny = H.norm2d(mp.x - tp.x, mp.y - tp.y)
-			local edge_r = math.max(120, atk_r - 55)
+			local edge_r = math.max(120, atk_r - 65)
 			local dst = (math.abs(nx) >= 0.01 or math.abs(ny) >= 0.01)
 				and H.clamp_traversable(mp, Vector(tp.x + nx * edge_r, tp.y + ny * edge_r, tp.z))
 				or tp
@@ -5567,8 +5589,8 @@ function H.combo_safe_flank_pos(me, mp, tp, esc_pos, desired_dist)
 	return H.find_traversable_near(mp, target_pt, 1200)
 end
 
--- Unified Pro Curved Orb: deals max damage through target (and 2nd hero if on safe flank!) AND curves onto a safe flank (~4.4s life so Jaunt ALWAYS lands!)
-function H.compute_pro_curve_orb(me, mp, target, tr, pred, esc_pos, orb_ent, orb_max, emergency)
+-- Unified Pro Curved Orb: deals max damage through target AND curves tightly around Coil (or onto a safe flank!)
+function H.compute_pro_curve_orb(me, mp, target, tr, pred, esc_pos, orb_ent, orb_max, emergency, coil_active)
 	local is_vec = orb_ent ~= nil and H.has_behavior(orb_ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 	local side = (pred and H.combo_pick_safe_flank_sign(me, mp, pred, esc_pos)) or 1
 
@@ -5592,19 +5614,20 @@ function H.compute_pro_curve_orb(me, mp, target, tr, pred, esc_pos, orb_ent, orb
 	if is_vec then
 		-- Clip target cleanly (95u flank offset, well inside 225 orb radius -> 100% impact damage + DoT!)
 		local clip_pt = Vector(pred.x + px * 95, pred.y + py * 95, pred.z)
-		local cast_d = math.min(math.min(1180, orb_max - 180), math.max(240, H.dist2d(mp, clip_pt) + 120))
+		local cast_d = math.min(math.min(1180, orb_max - 180), math.max(240, H.dist2d(mp, clip_pt) + (coil_active and 85 or 120)))
 		local cast_pos = H.extend2d(mp, clip_pt, cast_d)
-		-- Curve 130° back-flank: maximizes Curveball arc damage & DoT AND delivers Orb to a safe kite flank for ~4.4s!
-		local ang = 2.28 * side
+		-- While Dream Coil holds target, bend tighter around the fight (~138° / 540u) so Jaunt stays right inside combat range!
+		local ang = (coil_active and 2.40 or 2.28) * side
+		local vec_len = coil_active and 540 or 720
 		local ca, sa = math.cos(ang), math.sin(ang)
 		local rx, ry = fx * ca - fy * sa, fx * sa + fy * ca
-		local vec_end = Vector(cast_pos.x + rx * 720, cast_pos.y + ry * 720, cast_pos.z)
+		local vec_end = Vector(cast_pos.x + rx * vec_len, cast_pos.y + ry * vec_len, cast_pos.z)
 		return cast_pos, vec_end
 	end
 
-	-- Non-Curveball straight Orb: fire directly through target when safe, or 105° flank if target is in our face
+	-- Non-Curveball straight Orb: fire directly through target when safe/coiled, or 105° flank if target is in our face
 	local d_pred = H.dist2d(mp, pred)
-	if d_pred <= 480 then
+	if d_pred <= 480 and not coil_active then
 		local ang = 1.85 * side
 		local ca, sa = math.cos(ang), math.sin(ang)
 		local rx, ry = fx * ca - fy * sa, fx * sa + fy * ca
@@ -5630,24 +5653,34 @@ function H.combo_build_ctx(me, target, now, break_phase)
 	local my_hp = H.hp_pct(me)
 
 	local nearby_enemies = 0
+	local nearby_close = 0
 	local danger_close = false
+	local enemy_attacking_near = false
 	local closest_enemy_d = math.huge
-	local scepter_coil_active = (has_scepter and tr ~= nil and tr.is_coiled == true)
-	for _, htr in pairs(state.enemies) do
+	local coil_active = (tr ~= nil and tr.is_coiled == true)
+	local scepter_coil_active = (has_scepter and coil_active)
+	for h, htr in pairs(state.enemies) do
 		if htr.alive and not htr.dormant and htr.pos and mp then
 			local ed = H.dist2d(mp, htr.pos)
 			if ed < closest_enemy_d then closest_enemy_d = ed end
 			if ed <= 950 then nearby_enemies = nearby_enemies + 1 end
+			if ed <= 620 then nearby_close = nearby_close + 1 end
 			if ed <= 750 then danger_close = true end
-			if has_scepter and htr.is_coiled and ed <= 1600 then
-				scepter_coil_active = true
+			if ed <= 680 and not htr.stunned and not htr.is_hex and (NPC.IsAttacking(h) or (htr.is_casting == true)) then
+				enemy_attacking_near = true
+			end
+			if htr.is_coiled and ed <= 1600 then
+				coil_active = true
+				if has_scepter then scepter_coil_active = true end
 			end
 		end
 	end
-	if has_scepter and (not scepter_coil_active) and (state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) <= 5.6
+	if (not coil_active) and (state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) <= 5.6
 		and state.coil_cast_pos and tp and H.dist2d(state.coil_cast_pos, tp) <= 640 then
-		scepter_coil_active = true
+		coil_active = true
+		if has_scepter then scepter_coil_active = true end
 	end
+	local incoming_threat = (next(state.targeted_projs) ~= nil) or (next(state.phase_casts) ~= nil)
 
 	local ok_rift, rift = H.can_cast_action(me, "rift", break_phase)
 	local r_dist, r_rad = H.get_rift_stats(me, rift or H.get_action_entity(me, "rift"))
@@ -5692,9 +5725,13 @@ function H.combo_build_ctx(me, target, now, break_phase)
 		has_scepter = has_scepter,
 		has_shard = has_shard,
 		coil_pierce = coil_pierce,
+		coil_active = coil_active,
 		scepter_coil_active = scepter_coil_active,
 		nearby_enemies = nearby_enemies,
+		nearby_close = nearby_close,
 		danger_close = danger_close,
+		enemy_attacking_near = enemy_attacking_near,
+		incoming_threat = incoming_threat,
 		closest_enemy_d = closest_enemy_d,
 		use_coil = ui.combo_abilities:Get(K.SPELLS.coil.menu),
 		use_rift = ui.combo_abilities:Get(K.SPELLS.rift.menu),
@@ -5752,7 +5789,9 @@ function H.combo_cast_reposition_blink(ctx, allow_in_phase, emergency)
 			blink_pt = H.find_traversable_near(ctx.mp, H.extend2d(ctx.mp, ctx.esc_pos, b_range, ctx.fwd), b_range + 10)
 		end
 	else
-		local flank_pt = H.combo_safe_flank_pos(ctx.me, ctx.mp, ctx.tp, ctx.esc_pos, 780)
+		-- During active Dream Coil, stay in close combat range (~500u) instead of running far away!
+		local want_flank_d = ctx.coil_active and 500 or 780
+		local flank_pt = H.combo_safe_flank_pos(ctx.me, ctx.mp, ctx.tp, ctx.esc_pos, want_flank_d)
 		if flank_pt then
 			local d_f = H.dist2d(ctx.mp, flank_pt)
 			blink_pt = (d_f <= b_range) and flank_pt or H.find_traversable_near(ctx.mp, H.extend2d(ctx.mp, flank_pt, b_range, ctx.fwd), b_range + 10)
@@ -5826,12 +5865,13 @@ function H.combo_handle_phase(me, target, now)
 			end
 		end
 
-		-- Priority A: 0-tick Ethereal Jaunt onto flying curved Orb (do NOT interrupt Scepter Coil -> Wind Waker bridge!)
+		-- Priority A: 0-tick Ethereal Jaunt onto flying curved Orb (during Dream Coil, NEVER Jaunt far >660u away from enemy!)
 		if allow_reposition and (not want_scepter_ww or emergency) and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt and state.orb then
-			local orb_safe = (not ctx.tp) or (ctx.orb_to_enemy >= 450) or emergency
+			local orb_in_coil_leash = (not ctx.coil_active) or emergency or (not ctx.tp) or (ctx.orb_to_enemy <= 660)
+			local orb_safe = orb_in_coil_leash and ((not ctx.tp) or (ctx.orb_to_enemy >= (ctx.coil_active and 360 or 450)) or emergency)
 			local jaunt_now = (ctx.orb_rem <= 0.45 and orb_safe)
 				or (phase_rem <= 0.30 and orb_safe and ctx.orb_dist >= 220)
-				or ((not ctx.scepter_coil_active) and (not emergency) and ctx.orb_to_enemy >= 620 and ctx.orb_to_enemy <= 1150 and now >= (state.combo_phase_started_at + 0.45))
+				or ((not ctx.scepter_coil_active) and (not emergency) and orb_safe and ctx.orb_to_enemy >= (ctx.coil_active and 460 or 620) and ctx.orb_to_enemy <= (ctx.coil_active and 660 or 1150) and now >= (state.combo_phase_started_at + 0.40))
 			if jaunt_now then
 				local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
 				if sent then
@@ -5849,7 +5889,7 @@ function H.combo_handle_phase(me, target, now)
 		-- Priority B: 0-Turn Reposition Blink out of Phase Shift (do NOT steal Scepter Coil -> Wind Waker bridge!)
 		if allow_reposition and (not want_scepter_ww or emergency) and ctx.ok_blink and ctx.blink then
 			local has_live_orb = state.orb ~= nil and ctx.use_jaunt and ctx.ok_jaunt
-			local want_blink = ((not has_live_orb) and (emergency or ctx.closest_enemy_d <= 600) and (phase_rem <= 0.32 or (not ctx.scepter_coil_active and now >= state.combo_phase_started_at + 0.28)))
+			local want_blink = ((not has_live_orb) and (emergency or ctx.closest_enemy_d <= 560) and (phase_rem <= 0.32 or (not ctx.scepter_coil_active and now >= state.combo_phase_started_at + 0.32)))
 				or (phase_rem <= 0.28 and not has_live_orb and (emergency or ctx.danger_close))
 			if want_blink and H.combo_cast_reposition_blink(ctx, true, emergency) then
 				return true, false
@@ -5857,9 +5897,10 @@ function H.combo_handle_phase(me, target, now)
 		end
 
 		-- Priority C: Fallen Sky reposition out of Phase Shift
-		if allow_reposition and (not want_scepter_ww or emergency) and phase_rem <= 0.30 and (emergency or ctx.closest_enemy_d <= 580)
+		if allow_reposition and (not want_scepter_ww or emergency) and phase_rem <= 0.30 and (emergency or ctx.closest_enemy_d <= 540)
 			and not ctx.ok_blink and not (ctx.ok_jaunt and state.orb) then
-			local fs_dir = emergency and ctx.esc_pos or H.combo_safe_flank_pos(me, ctx.mp, ctx.tp, ctx.esc_pos, 780)
+			local fs_d = ctx.coil_active and 500 or 780
+			local fs_dir = emergency and ctx.esc_pos or H.combo_safe_flank_pos(me, ctx.mp, ctx.tp, ctx.esc_pos, fs_d)
 			if H.try_escape_fallen_sky(me, ctx.mp, fs_dir or ctx.esc_pos, ctx.fwd, true, now) then
 				state.combo_phase_mode = nil
 				state.combo_phase_stalled_round = false
@@ -5882,6 +5923,16 @@ function H.combo_handle_phase(me, target, now)
 				H.dbg("Combo: Emergency Phase Shift -> Self " .. tostring(cid))
 				return true, false
 			end
+		end
+
+		-- Smart Early Release: if NO Scepter Coil, NO Emergency, and threat cleared after 0.38s (Shard already procced!), resume attacking!
+		local still_threatened = ctx.incoming_threat or ctx.enemy_attacking_near or (ctx.closest_enemy_d <= 520 and ctx.hard_rem <= 0.25)
+		if (not ctx.scepter_coil_active) and (not emergency) and (not still_threatened)
+			and now >= (state.combo_phase_started_at + 0.38) then
+			state.combo_phase_release_until = now + 0.35
+			state.combo_phase_mode = nil
+			state.combo_phase_stalled_round = false
+			return false, true
 		end
 
 		if now < state.combo_phase_until then
@@ -6141,7 +6192,7 @@ function H.combo_cast_pro_orb(ctx, emergency)
 	if orb_max <= 0 then orb_max = 1950 end
 
 	local pred = (ctx.target and ctx.tp) and (H.predict_intercept(ctx.me, ctx.target, orb_speed, 0.10 + H.ping(), ctx.now) or ctx.tp) or nil
-	local cast_pt, vec_end = H.compute_pro_curve_orb(ctx.me, ctx.mp, ctx.target, ctx.tr, pred, ctx.esc_pos, ctx.orb, orb_max, emergency)
+	local cast_pt, vec_end = H.compute_pro_curve_orb(ctx.me, ctx.mp, ctx.target, ctx.tr, pred, ctx.esc_pos, ctx.orb, orb_max, emergency, ctx.coil_active)
 	local sent, sent_ent, used_pos = H.cast_order(ctx.me, "orb", nil, cast_pt, true, vec_end)
 	if sent then
 		state.escape_orb_thrown_at = ctx.now
@@ -6249,13 +6300,16 @@ function H.run_combo_pro(ctx)
 		return
 	end
 
-	-- 2. ACTIVE CURVED ORB REPOSITION & CHASE JAUNT
+	-- 2. ACTIVE CURVED ORB REPOSITION & CHASE JAUNT (respects Dream Coil leash — never Jaunts >660u away from coiled enemy!)
 	if state.orb and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt then
 		if use_auto_repop then
-			local orb_safe = ctx.orb_to_enemy >= 450
+			local orb_in_leash = (not ctx.coil_active) or (ctx.orb_to_enemy <= 660)
+			local min_orb_d = ctx.coil_active and 360 or 450
+			local max_flank_d = ctx.coil_active and 660 or 1150
+			local orb_safe = orb_in_leash and (ctx.orb_to_enemy >= min_orb_d)
 			local orb_expiring = ctx.orb_rem <= 0.50 and orb_safe
-			local enemy_on_me = ctx.dist <= 440 and (ctx.hard_rem <= 0.20) and (ctx.orb_to_enemy > ctx.dist + 140)
-			local nice_flank = (not ctx.ok_phase or not use_phase_stall) and ctx.dist <= 540 and ctx.orb_to_enemy >= 620 and ctx.orb_to_enemy <= 1150
+			local enemy_on_me = ctx.dist <= 420 and (ctx.hard_rem <= 0.20) and orb_in_leash and (ctx.orb_to_enemy > ctx.dist + 120)
+			local nice_flank = (not ctx.ok_phase or not use_phase_stall) and ctx.dist <= 480 and (ctx.hard_rem <= 0.20) and orb_safe and ctx.orb_to_enemy <= max_flank_d
 			if orb_expiring or enemy_on_me or nice_flank then
 				local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
 				if sent then
@@ -6282,23 +6336,21 @@ function H.run_combo_pro(ctx)
 		end
 	end
 
-	-- 3. CLOSE-RANGE ANNOYING PRO DODGE (enemy got inside <= 460u & isn't stunned/hexed!)
-	local enemy_in_face = (ctx.dist <= 460 or ctx.closest_enemy_d <= 420) and (ctx.hard_rem <= 0.20) and not ctx.tr.invuln
+	-- 3. CLOSE-RANGE REACTIVE PRO DODGE (enemy right in melee <= 430u & not CC'd -> Rift Back-Hop or instant Phase Shift, NEVER slow Orb before Phase!)
+	local enemy_in_face = (ctx.dist <= 430 or ctx.closest_enemy_d <= 390) and (ctx.hard_rem <= 0.20) and not ctx.tr.invuln
 	if enemy_in_face then
 		if ui.safe_rift_hop:Get() and ctx.use_rift and ctx.ok_rift and not (state.safe_used and state.safe_used.rift) then
 			if H.combo_cast_rift(ctx) then return end
 		end
-		if (not state.orb) and ctx.use_orb and ctx.ok_orb then
-			if H.combo_cast_pro_orb(ctx, false) then return end
-		end
-		if use_phase_stall and ctx.use_phase and ctx.ok_phase and not H.is_phased(ctx.me) then
+		if use_phase_stall and ctx.use_phase and ctx.ok_phase and not H.is_phased(ctx.me)
+			and (ctx.enemy_attacking_near or ctx.incoming_threat or ctx.closest_enemy_d <= 380 or ctx.nearby_close >= 2) then
 			local sent, sent_ent = H.cast_order(ctx.me, "phase", nil, nil, true)
 			if sent then
 				state.combo_phase_mode = "safe_stall"
 				state.combo_phase_entered = false
 				state.combo_phase_stalled_round = true
 				H.begin_pending_cast(ctx.me, "phase", sent_ent, nil, nil, ctx.now, false)
-				H.dbg("Combo: Close-Range Phase Shift Dodge!")
+				H.dbg("Combo: Reactive Melee Phase Shift Dodge!")
 				return
 			end
 		end
@@ -6387,17 +6439,21 @@ function H.run_combo_pro(ctx)
 	local safe_for_hammer = (ctx.closest_enemy_d > 480) and (ctx.hard_rem >= 1.2 or ctx.tr.is_coiled)
 	if H.combo_cast_item_pass(ctx, false, safe_for_hammer) then return end
 
-	-- 7H. Post-Burst Phase Shift Stall (dodges retaliation + Shard + Scepter Coil -> Wind Waker / Jaunt / Blink!)
+	-- 7H. Smart Reactive Phase Shift (NO automatic Phase Shift after Orb! Only triggers on REAL threat or Scepter Coil barrage!)
+	local real_threat = ctx.incoming_threat
+		or ctx.enemy_attacking_near
+		or (ctx.closest_enemy_d <= 440 and ctx.hard_rem <= 0.25)
+		or (ctx.nearby_close >= 2 and (state.safe_casts or 0) > 0 and ctx.hard_rem <= 0.35)
 	if use_phase_stall and ctx.use_phase and ctx.ok_phase and not H.is_phased(ctx.me)
 		and (not H.combo_dagon_waiting(ctx))
-		and (ctx.scepter_coil_active or (state.orb ~= nil) or ((state.safe_casts or 0) > 0 and (ctx.dist <= 650 or ctx.danger_close))) then
+		and (ctx.scepter_coil_active or real_threat) then
 		local sent, sent_ent = H.cast_order(ctx.me, "phase", nil, nil, true)
 		if sent then
 			state.combo_phase_mode = "safe_stall"
 			state.combo_phase_entered = false
 			state.combo_phase_stalled_round = true
 			H.begin_pending_cast(ctx.me, "phase", sent_ent, nil, nil, ctx.now, false)
-			H.dbg("Combo: Phase Shift Stall -> Scepter Wind Waker / Jaunt!")
+			H.dbg(ctx.scepter_coil_active and "Combo: Scepter Coil Phase Shift!" or "Combo: Reactive Threat Phase Shift!")
 			return
 		end
 	end
@@ -6492,7 +6548,9 @@ function H.run_combo(me, target, now)
 			if H.hp_pct(me) <= (ui.elusive_exit_hp:Get() or 50) or not tp then
 				glide_pos = H.get_escape_target_pos(me)
 			else
-				glide_pos = H.combo_safe_flank_pos(me, mp, tp, H.get_escape_target_pos(me), 760)
+				local coiled_tgt = (tr and tr.is_coiled == true)
+					or ((state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) <= 5.6 and state.coil_cast_pos and H.dist2d(state.coil_cast_pos, tp) <= 640)
+				glide_pos = H.combo_safe_flank_pos(me, mp, tp, H.get_escape_target_pos(me), coiled_tgt and 500 or 760)
 			end
 			NPC.MoveTo(me, glide_pos, false, false, false, false, K.ORDER_ID, false)
 			state.last_move_at = now
@@ -6710,7 +6768,7 @@ function H.run_auto_scepter_windwaker(me, now)
 				local esc_pos = H.get_escape_target_pos(me)
 				local glide_pos = (H.hp_pct(me) <= (ui.elusive_exit_hp:Get() or 50) or not coil_enemy_pos)
 					and esc_pos
-					or H.combo_safe_flank_pos(me, mp, coil_enemy_pos, esc_pos, 760)
+					or H.combo_safe_flank_pos(me, mp, coil_enemy_pos, esc_pos, 500)
 				NPC.MoveTo(me, glide_pos, false, false, false, false, K.ORDER_ID, false)
 				state.last_move_at = now
 			end
