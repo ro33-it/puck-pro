@@ -1,3 +1,13 @@
+[v3.2.9]
+ru:
+- Полностью переработана концепция «Фулл сейф»: больше НЕ убегает на фонтан — держит врага на расстоянии, непрерывно наносит урон и противно кайтит/уворачивается (убрана настройка «не бежать обратно»)
+- Добавлено закручивание Illusory Orb (Curveball): в «Фулл сейф» орба бьёт врага и закручивается дугой на безопасный фланг (живёт до ~4.6с, всегда успевает прожать Ethereal Jaunt после Phase Shift); в «Фулл урон» орба закручивается вокруг цели / во второго врага для макс. урона
+- Строгое и независимое соблюдение всех настроек «Фулл сейф»: отскок Waning Rift, Phase Shift перед уходом, авто-уход Jaunt/Blink, экстренный уход при HP <= X% и связка Wind Waker / Eul
+en:
+- Completely rebuilt Full Safe into true pro kite & harass: stops running to fountain — keeps enemies at range, deals continuous damage, dodges, and repositions around the fight (removed Hold Distance After Exit)
+- Added real Curveball Illusory Orb vector-curving: Full Safe curves Orb through the target onto a safe flank (longer flight so Ethereal Jaunt always lands after Phase Shift); Full Damage curves Orb around the target or into a 2nd enemy for max damage
+- Strict, independent adherence to every Full Safe setting: Waning Rift Back-Hop, Phase Shift Before Exit, Auto Reposition (Jaunt/Blink), Emergency Save HP%, and Wind Waker / Eul Bridge
+
 [v3.2.8]
 ru:
 - Исправлены все 9 настроек режимов комбо (Урон и Сейф): Ethereal перед скиллами, приоритет Dream Coil с Аганимом, придерживание Ethereal под Scepter Coil, Phase Shift перед уходом, авто-уход, экстренный уход по HP%, связка Wind Waker/Eul, отскок Waning Rift и запрет бежать обратно
