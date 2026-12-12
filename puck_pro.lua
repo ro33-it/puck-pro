@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.3.1",
+		pkp_upd_status_lbl = "v3.3.2",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -366,8 +366,8 @@ local localization = qLocalization.new({
 		pkp_elusive_auto_exit_tip = "Automatically Ethereal Jaunt onto your curved Orb or reposition-Blink to keep safe combat distance.",
 		pkp_elusive_exit_hp = "Emergency Save HP%",
 		pkp_elusive_exit_hp_tip = "Trigger immediate emergency save (Orb / Phase / Jaunt / Blink / Wind Waker) whenever HP drops below this threshold.",
-		pkp_elusive_use_windwaker = "Wind Waker / Eul Bridge",
-		pkp_elusive_use_windwaker_tip = "Self-cast Wind Waker (gliding to a safe flank while Scepter Coil fires) or Eul at end of Phase Shift or when enemy closes in.",
+		pkp_elusive_use_windwaker = "Scepter Coil: Wind Waker / Eul",
+		pkp_elusive_use_windwaker_tip = "Self-cast Wind Waker (gliding to a safe flank) or Eul strictly while Aghanim's Scepter Dream Coil is active (at end of Phase Shift or after burst while Coil rapid-fires).",
 		pkp_full_dmg_eblade_first = "Ethereal Before Spells",
 		pkp_full_dmg_eblade_first_tip = "Cast Ethereal Blade right after Hex/Silence so Dream Coil, Waning Rift, Illusory Orb, and Dagon all get maximum magic amp.",
 		pkp_scepter_coil_first = "Aghanim's Scepter Coil-First Priority",
@@ -590,7 +590,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.3.1",
+		pkp_upd_status_lbl = "v3.3.2",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -654,8 +654,8 @@ local localization = qLocalization.new({
 		pkp_elusive_auto_exit_tip = "Автоматически делать Ethereal Jaunt на закрученную орбу или репозишн-Blink на безопасную боевую дистанцию.",
 		pkp_elusive_exit_hp = "Экстренный уход при HP%",
 		pkp_elusive_exit_hp_tip = "Немедленно запускать экстренный сейв (Орба / Phase / Jaunt / Blink / Wind Waker), если HP Puck опустилось ниже порога.",
-		pkp_elusive_use_windwaker = "Связка Wind Waker / Eul",
-		pkp_elusive_use_windwaker_tip = "Поднимать себя в Wind Waker (с отлётом на фланг, пока бьёт Аганим Coil) или Eul в конце Phase Shift или при сближении врага.",
+		pkp_elusive_use_windwaker = "Аганим Coil: связка Wind Waker / Eul",
+		pkp_elusive_use_windwaker_tip = "Поднимать себя в Wind Waker (с отлётом на фланг) или Eul строго во время активного Аганим Dream Coil (в конце Phase Shift или после прокаста, пока ульта расстреливает врагов).",
 		pkp_full_dmg_eblade_first = "Ethereal перед скиллами",
 		pkp_full_dmg_eblade_first_tip = "Давать Ethereal Blade сразу после Hex/Silence, чтобы Dream Coil, Waning Rift, закрученная Орба и Dagon нанесли максимум урона.",
 		pkp_scepter_coil_first = "Приоритет Dream Coil с Аганимом",
@@ -869,7 +869,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.3.1",
+	VERSION = "v3.3.2",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -883,13 +883,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Исправлена логика «Связка Wind Waker / Eul»: больше НЕ кидает ветра на врага и НЕ жмёт их просто посреди прокаста — строго поднимает СЕБЯ в конце Phase Shift (с отлётом на фланг под Аганим Coil) или при реальном сближении врага вплотную (<=350u)",
+			"Исправлена «Аганим Coil: связка Wind Waker / Eul»: теперь ветра на себя даются СТРОГО во время активного Аганим Dream Coil (приоритет #1 в конце Phase Shift или сразу после прокаста, с отлётом на фланг на Wind Waker, пока ульта расстреливает врагов) и НИКОГДА не тратятся просто так без Аганим Coil",
+			"Усилен детект Аганима (Scepter + Aghanim's Blessing) и активного Dream Coil (модификатор + таймер каста)",
 		},
 		en = {
-			"Fixed Wind Waker / Eul Bridge: no longer casts cyclone on enemies or triggers randomly mid-combo — strictly self-casts at the end of Phase Shift (gliding to a flank during Scepter Coil) or when an enemy closes into melee (<=350u)",
+			"Fixed Scepter Coil Wind Waker / Eul Bridge: self-casts cyclone STRICTLY during active Aghanim's Scepter Dream Coil (Priority #1 at end of Phase Shift or right after burst, gliding to a flank while Scepter Coil rapid-fires) and NEVER wastes Wind Waker / Eul outside Scepter Coil",
+			"Hardened Aghanim's Scepter detection (Scepter + Blessing) and live Dream Coil tracking (modifier + cast timer fallback)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.3.2",
+			ru = {
+				"Исправлена «Аганим Coil: связка Wind Waker / Eul»: теперь ветра на себя даются СТРОГО во время активного Аганим Dream Coil (приоритет #1 в конце Phase Shift или сразу после прокаста, с отлётом на фланг на Wind Waker, пока ульта расстреливает врагов) и НИКОГДА не тратятся просто так без Аганим Coil",
+				"Усилен детект Аганима (Scepter + Aghanim's Blessing) и активного Dream Coil (модификатор + таймер каста)",
+			},
+			en = {
+				"Fixed Scepter Coil Wind Waker / Eul Bridge: self-casts cyclone STRICTLY during active Aghanim's Scepter Dream Coil (Priority #1 at end of Phase Shift or right after burst, gliding to a flank while Scepter Coil rapid-fires) and NEVER wastes Wind Waker / Eul outside Scepter Coil",
+				"Hardened Aghanim's Scepter detection (Scepter + Blessing) and live Dream Coil tracking (modifier + cast timer fallback)",
+			},
+		},
 		{
 			ver = "v3.3.1",
 			ru = {
@@ -3242,7 +3255,7 @@ function H.update_enemies(me, now)
 						if mname == "modifier_black_king_bar_immune" and die_t > bkb_end then
 							bkb_end = die_t
 						end
-						if mname == "modifier_puck_coiled" or mname == "modifier_puck_dream_coil" then
+						if mname == "modifier_puck_coiled" or mname == "modifier_puck_dream_coil" or mname:find("puck_coil", 1, true) then
 							is_coiled = true
 						end
 						local raw_es = Modifier.GetState(m)
@@ -5592,7 +5605,9 @@ function H.combo_build_ctx(me, target, now, break_phase)
 	local tp = (target and tr) and H.target_pos(target, tr) or nil
 	local dist = (mp and tp) and H.dist2d(mp, tp) or math.huge
 
-	local has_scepter = NPC.HasScepter(me)
+	local has_scepter = (NPC.HasScepter and NPC.HasScepter(me))
+		or NPC.HasModifier(me, "modifier_item_ultimate_scepter")
+		or NPC.HasModifier(me, "modifier_item_ultimate_scepter_consumed")
 	local has_shard = NPC.HasShard(me)
 	local coil_pierce = H.has_coil_bkb_pierce(me)
 	local my_hp = H.hp_pct(me)
@@ -5611,6 +5626,10 @@ function H.combo_build_ctx(me, target, now, break_phase)
 				scepter_coil_active = true
 			end
 		end
+	end
+	if has_scepter and (not scepter_coil_active) and (state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) <= 5.6
+		and state.coil_cast_pos and tp and H.dist2d(state.coil_cast_pos, tp) <= 640 then
+		scepter_coil_active = true
 	end
 
 	local ok_rift, rift = H.can_cast_action(me, "rift", break_phase)
@@ -5773,9 +5792,25 @@ function H.combo_handle_phase(me, target, now)
 		local emergency = ctx.my_hp <= ctx.exit_hp
 		local allow_reposition = ui.elusive_auto_exit:Get() or emergency
 		local use_ww = ui.elusive_use_windwaker:Get()
+		local ww_or_eul_ready = use_ww and (H.can_cast_action(me, "wind_waker", true) or H.can_cast_action(me, "eul", true))
+		local want_scepter_ww = ctx.scepter_coil_active and ww_or_eul_ready
 
-		-- Priority A: 0-tick Ethereal Jaunt onto flying curved Orb (ONLY if Auto-Reposition ON or Emergency HP!)
-		if allow_reposition and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt and state.orb then
+		-- Priority #1 (SCEPTER COIL + WIND WAKER / EUL): at end of Phase Shift while Scepter Dream Coil is firing,
+		-- IMMEDIATELY lift SELF into Wind Waker (gliding to a flank!) or Eul for 5.75s total invulnerable Coil barrage!
+		if want_scepter_ww and phase_rem <= 0.34 then
+			local ok_c, cid = H.cast_self_cyclone(me, ctx.mp, now, false)
+			if ok_c then
+				state.combo_phase_mode = nil
+				state.combo_phase_stalled_round = false
+				state.safe_casts = 0
+				state.safe_used = {}
+				H.dbg("Combo: Scepter Coil Phase Shift -> Self " .. tostring(cid) .. "!")
+				return true, false
+			end
+		end
+
+		-- Priority A: 0-tick Ethereal Jaunt onto flying curved Orb (do NOT interrupt Scepter Coil -> Wind Waker bridge!)
+		if allow_reposition and (not want_scepter_ww or emergency) and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt and state.orb then
 			local orb_safe = (not ctx.tp) or (ctx.orb_to_enemy >= 450) or emergency
 			local jaunt_now = (ctx.orb_rem <= 0.45 and orb_safe)
 				or (phase_rem <= 0.30 and orb_safe and ctx.orb_dist >= 220)
@@ -5794,8 +5829,8 @@ function H.combo_handle_phase(me, target, now)
 			end
 		end
 
-		-- Priority B: 0-Turn Reposition Blink out of Phase Shift
-		if allow_reposition and ctx.ok_blink and ctx.blink then
+		-- Priority B: 0-Turn Reposition Blink out of Phase Shift (do NOT steal Scepter Coil -> Wind Waker bridge!)
+		if allow_reposition and (not want_scepter_ww or emergency) and ctx.ok_blink and ctx.blink then
 			local has_live_orb = state.orb ~= nil and ctx.use_jaunt and ctx.ok_jaunt
 			local want_blink = ((not has_live_orb) and (emergency or ctx.closest_enemy_d <= 600) and (phase_rem <= 0.32 or (not ctx.scepter_coil_active and now >= state.combo_phase_started_at + 0.28)))
 				or (phase_rem <= 0.28 and not has_live_orb and (emergency or ctx.danger_close))
@@ -5805,7 +5840,7 @@ function H.combo_handle_phase(me, target, now)
 		end
 
 		-- Priority C: Fallen Sky reposition out of Phase Shift
-		if allow_reposition and phase_rem <= 0.30 and (emergency or ctx.closest_enemy_d <= 580)
+		if allow_reposition and (not want_scepter_ww or emergency) and phase_rem <= 0.30 and (emergency or ctx.closest_enemy_d <= 580)
 			and not ctx.ok_blink and not (ctx.ok_jaunt and state.orb) then
 			local fs_dir = emergency and ctx.esc_pos or H.combo_safe_flank_pos(me, ctx.mp, ctx.tp, ctx.esc_pos, 780)
 			if H.try_escape_fallen_sky(me, ctx.mp, fs_dir or ctx.esc_pos, ctx.fwd, true, now) then
@@ -5817,23 +5852,18 @@ function H.combo_handle_phase(me, target, now)
 			end
 		end
 
-		-- Priority D: Self Wind Waker / Eul Bridge STRICTLY at end of Phase Shift (glides to flank while Scepter Coil fires!)
-		if use_ww and phase_rem <= 0.34 then
-			local has_ww_ready = H.can_cast_action(me, "wind_waker", true)
-			local scepter_ww_bridge = ctx.scepter_coil_active and has_ww_ready and not (allow_reposition and ctx.ok_jaunt and state.orb)
-			local normal_ww_bridge = (emergency or ctx.closest_enemy_d <= 700)
-				and not (allow_reposition and ctx.ok_jaunt and state.orb)
-				and not (allow_reposition and ctx.ok_blink)
-			if scepter_ww_bridge or normal_ww_bridge then
-				local ok_c, cid = H.cast_self_cyclone(me, ctx.mp, now, false)
-				if ok_c then
-					state.combo_phase_mode = nil
-					state.combo_phase_stalled_round = false
-					state.safe_casts = 0
-					state.safe_used = {}
-					H.dbg("Combo: Phase Shift -> Self " .. tostring(cid) .. " Bridge!")
-					return true, false
-				end
+		-- Priority D: Emergency-only Wind Waker / Eul at end of Phase Shift if HP <= exit_hp and all other exits are on CD
+		if use_ww and emergency and phase_rem <= 0.30
+			and not (allow_reposition and ctx.ok_jaunt and state.orb)
+			and not (allow_reposition and ctx.ok_blink) then
+			local ok_c, cid = H.cast_self_cyclone(me, ctx.mp, now, false)
+			if ok_c then
+				state.combo_phase_mode = nil
+				state.combo_phase_stalled_round = false
+				state.safe_casts = 0
+				state.safe_used = {}
+				H.dbg("Combo: Emergency Phase Shift -> Self " .. tostring(cid))
+				return true, false
 			end
 		end
 
@@ -6258,16 +6288,6 @@ function H.run_combo_pro(ctx)
 		if use_auto_repop and ctx.ok_blink then
 			if H.combo_cast_reposition_blink(ctx, false, false) then return end
 		end
-		-- Wind Waker / Eul Self-Bridge ONLY when enemy truly closes into melee (<= 350u) and Phase/Blink/Jaunt are unavailable!
-		if use_ww and ctx.closest_enemy_d <= 350 and (not ctx.ok_phase or not use_phase_stall)
-			and not (use_auto_repop and ctx.ok_jaunt and state.orb)
-			and not (use_auto_repop and ctx.ok_blink) then
-			local ok_c, cid = H.cast_self_cyclone(ctx.me, ctx.mp, ctx.now, false)
-			if ok_c then
-				H.dbg("Combo: Close-Range Self " .. tostring(cid) .. " Bridge!")
-				return
-			end
-		end
 	end
 
 	-- 4. SAFE OUTER-EDGE BLINK ENGAGE (lands on safe spell/kite edge — NEVER face-hugs!)
@@ -6350,17 +6370,27 @@ function H.run_combo_pro(ctx)
 	local safe_for_hammer = (ctx.closest_enemy_d > 480) and (ctx.hard_rem >= 1.2 or ctx.tr.is_coiled)
 	if H.combo_cast_item_pass(ctx, false, safe_for_hammer) then return end
 
-	-- 7H. Post-Burst Phase Shift Stall (dodges retaliation + Shard + Scepter Coil -> 0-tick Jaunt / Blink / Wind Waker!)
+	-- 7H. Post-Burst Phase Shift Stall (dodges retaliation + Shard + Scepter Coil -> Wind Waker / Jaunt / Blink!)
 	if use_phase_stall and ctx.use_phase and ctx.ok_phase and not H.is_phased(ctx.me)
 		and (not H.combo_dagon_waiting(ctx))
-		and ((state.orb ~= nil) or ((state.safe_casts or 0) > 0 and (ctx.dist <= 650 or ctx.danger_close))) then
+		and (ctx.scepter_coil_active or (state.orb ~= nil) or ((state.safe_casts or 0) > 0 and (ctx.dist <= 650 or ctx.danger_close))) then
 		local sent, sent_ent = H.cast_order(ctx.me, "phase", nil, nil, true)
 		if sent then
 			state.combo_phase_mode = "safe_stall"
 			state.combo_phase_entered = false
 			state.combo_phase_stalled_round = true
 			H.begin_pending_cast(ctx.me, "phase", sent_ent, nil, nil, ctx.now, false)
-			H.dbg("Combo: Phase Shift Stall -> Jaunt / Wind Waker!")
+			H.dbg("Combo: Phase Shift Stall -> Scepter Wind Waker / Jaunt!")
+			return
+		end
+	end
+
+	-- 7H-2. Scepter Dream Coil -> Self Wind Waker / Eul (fires immediately after burst while Scepter Coil rapid-fires if Phase Shift is on CD or OFF!)
+	if use_ww and ctx.scepter_coil_active and (not ctx.ok_phase or not use_phase_stall)
+		and (not H.combo_dagon_waiting(ctx)) and not H.is_phased(ctx.me) then
+		local ok_c, cid = H.cast_self_cyclone(ctx.me, ctx.mp, ctx.now, false)
+		if ok_c then
+			H.dbg("Combo: Scepter Coil -> Self " .. tostring(cid) .. " (gliding while Coil shoots!)")
 			return
 		end
 	end

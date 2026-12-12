@@ -1,3 +1,11 @@
+[v3.3.2]
+ru:
+- Исправлена «Аганим Coil: связка Wind Waker / Eul»: теперь ветра на себя даются СТРОГО во время активного Аганим Dream Coil (приоритет #1 в конце Phase Shift или сразу после прокаста, с отлётом на фланг на Wind Waker, пока ульта расстреливает врагов) и НИКОГДА не тратятся просто так без Аганим Coil
+- Усилен детект Аганима (Scepter + Aghanim's Blessing) и активного Dream Coil (модификатор + таймер каста)
+en:
+- Fixed Scepter Coil Wind Waker / Eul Bridge: self-casts cyclone STRICTLY during active Aghanim's Scepter Dream Coil (Priority #1 at end of Phase Shift or right after burst, gliding to a flank while Scepter Coil rapid-fires) and NEVER wastes Wind Waker / Eul outside Scepter Coil
+- Hardened Aghanim's Scepter detection (Scepter + Blessing) and live Dream Coil tracking (modifier + cast timer fallback)
+
 [v3.3.1]
 ru:
 - Исправлена логика «Связка Wind Waker / Eul»: больше НЕ кидает ветра на врага и НЕ жмёт их просто посреди прокаста — строго поднимает СЕБЯ в конце Phase Shift (с отлётом на фланг под Аганим Coil) или при реальном сближении врага вплотную (<=350u)
