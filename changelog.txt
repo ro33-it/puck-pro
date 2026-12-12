@@ -1,0 +1,23 @@
+[v3.2.0]
+ru:
+- Добавлено встроенное автообновление через GitHub (ro33-it/puck-pro) с карточкой изменений и защитой от дубликатов
+- Расширенный эскейп: Phase Shift -> Illusory Orb -> Ethereal Jaunt + 18 предметов эскейпа (включая Fallen Sky)
+- Исправлены защитные предметы (Blade Mail, Pipe, Crimson, Bloodstone и др.) и их мгновенная активация сразу после Phase Shift
+- Переработана вкладка Additional Settings в стиле Invoker Pro (выбор цели, Хит-энд-ран, контроль юнитов, индикаторы предметов)
+- Убран Waning Rift из авто-сбития, добавлены Abyssal / Atos / Gleipnir; улучшена скорость и порядок прокаста
+en:
+- Added built-in GitHub auto-updater (ro33-it/puck-pro) with in-game What's New card and duplicate guard
+- Reworked Escape flow (Phase Shift -> Illusory Orb -> Ethereal Jaunt) + 18 configurable escape items including Fallen Sky
+- Fixed defensive self-items (Blade Mail, Pipe, Crimson, Bloodstone, etc.) and zero-tick pop right after Phase Shift ends
+- Redesigned Additional Settings to match Invoker Pro (Target Selection, Hit and Run, Unit Controller, Item Indicators)
+- Removed Waning Rift from Auto Interrupt, added Abyssal / Atos / Gleipnir, and optimized burst item chaining
+
+[v3.1.0]
+ru:
+- 3 режима комбо (Сейвовый Jaunt-прокаст, Полный урон, Неуловимый Teamfight) и приоритетный движок предметов
+- Авто Phase Shift доджер (снаряды, скиллшоты, замахи 85+ опасных скиллов, бэкап через Eul/Wind Waker)
+- Авто Dream Coil, авто-сбив TP/ченнелингов, авто-киллстил и кликабельные Вкл/Выкл кнопки на слотах инвентаря
+en:
+- 3 combo modes (Safe Jaunt Burst, All-In Burst, Elusive Teamfight) and drag-ordered item priority engine
+- Auto Phase Shift dodger (projectiles, linear skillshots, 85+ dangerous AoE casts, Eul/Wind Waker backup)
+- Auto Dream Coil, Auto Interrupt, Auto Killsteal, and clickable HUD inventory On/Off badges
