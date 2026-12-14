@@ -1,3 +1,9 @@
+[v3.5.6]
+ru:
+- Переработана логика Phase Shift в комбо: убраны все проактивные касты Phase Shift во время комбо (под Scepter Coil, при сближении в мили, на низком HP без угрозы, под Орбу и Shard-тап) — теперь во время комбо Phase Shift используется СТРОГО для доджа реальных угроз (снаряды скиллов, скиллшоты, опасные AoE-касты, смертельные тычки) и сразу выходит обратно в прокаст после уворота
+en:
+- Reworked Phase Shift logic in Combo: removed all proactive Phase Shift casts during combo (Scepter Coil stall, melee proximity, generic low HP without threat, Orb bridge, and Shard tap) — Phase Shift during combo now triggers STRICTLY to dodge real incoming threats (spell projectiles, skillshots, dangerous AoE casts, lethal attacks) and immediately resumes the combo after dodging
+
 [v3.5.5]
 ru:
 - Исправлены 4 проблемы: (1) Refresher больше не прожимается в одну цель, если не был использован Dream Coil; (2) авто-додж Puckish, быстрый выход из Phase Shift и Mana Draught больше не сбивают авто-денай и ластхит; (3) ручная Illusory Orb (Q) теперь надёжно помечается как ручная (в т.ч. в OnLinearProjectileCreate и update_orb_tracker) и скрипт больше не телепортируется на неё через Ethereal Jaunt; (4) улучшен тайминг Waning Rift — ждёт прилёта Ethereal Blade, не перекрывает активный Hex/стан/сайленс и не прыгает раньше мгновенного контроля

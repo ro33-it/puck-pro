@@ -1,4 +1,4 @@
--- Puck Pro v3.5.5 for Umbrella API v2.0
+-- Puck Pro v3.5.6 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.5.5",
+		pkp_upd_status_lbl = "v3.5.6",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -595,7 +595,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.5.5",
+		pkp_upd_status_lbl = "v3.5.6",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -879,7 +879,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.5.5",
+	VERSION = "v3.5.6",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -893,13 +893,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Исправлены 4 проблемы: (1) Refresher больше не прожимается в одну цель, если не был использован Dream Coil; (2) авто-додж Puckish, быстрый выход из Phase Shift и Mana Draught больше не сбивают авто-денай и ластхит; (3) ручная Illusory Orb (Q) теперь надёжно помечается как ручная (в т.ч. в OnLinearProjectileCreate и update_orb_tracker) и скрипт больше не телепортируется на неё через Ethereal Jaunt; (4) улучшен тайминг Waning Rift — ждёт прилёта Ethereal Blade, не перекрывает активный Hex/стан/сайленс и не прыгает раньше мгновенного контроля",
+			"Переработана логика Phase Shift в комбо: убраны все проактивные касты Phase Shift во время комбо (под Scepter Coil, при сближении в мили, на низком HP без угрозы, под Орбу и Shard-тап) — теперь во время комбо Phase Shift используется СТРОГО для доджа реальных угроз (снаряды скиллов, скиллшоты, опасные AoE-касты, смертельные тычки) и сразу выходит обратно в прокаст после уворота",
 		},
 		en = {
-			"4 fixes: (1) Refresher no longer triggers on a single target unless Dream Coil was cast; (2) Puckish dodge, Phase Shift quick-release, and Mana Draught no longer interrupt auto-deny/lasthit attacks; (3) manually cast Illusory Orb (Q) is now reliably tracked as manual (including OnLinearProjectileCreate & update_orb_tracker) and never auto-Jaunted; (4) improved Waning Rift timing — waits for Ethereal Blade impact, avoids overlapping active Hex/stun/silence, and yields to instant CC",
+			"Reworked Phase Shift logic in Combo: removed all proactive Phase Shift casts during combo (Scepter Coil stall, melee proximity, generic low HP without threat, Orb bridge, and Shard tap) — Phase Shift during combo now triggers STRICTLY to dodge real incoming threats (spell projectiles, skillshots, dangerous AoE casts, lethal attacks) and immediately resumes the combo after dodging",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.6",
+			ru = {
+				"Переработана логика Phase Shift в комбо: убраны все проактивные касты Phase Shift во время комбо (под Scepter Coil, при сближении в мили, на низком HP без угрозы, под Орбу и Shard-тап) — теперь во время комбо Phase Shift используется СТРОГО для доджа реальных угроз (снаряды скиллов, скиллшоты, опасные AoE-касты, смертельные тычки) и сразу выходит обратно в прокаст после уворота",
+			},
+			en = {
+				"Reworked Phase Shift logic in Combo: removed all proactive Phase Shift casts during combo (Scepter Coil stall, melee proximity, generic low HP without threat, Orb bridge, and Shard tap) — Phase Shift during combo now triggers STRICTLY to dodge real incoming threats (spell projectiles, skillshots, dangerous AoE casts, lethal attacks) and immediately resumes the combo after dodging",
+			},
+		},
 		{
 			ver = "v3.5.5",
 			ru = {
@@ -6374,15 +6383,13 @@ function H.combo_handle_phase(me, target, now)
 
 	local phase_rem = H.phase_remaining(me)
 
-	-- Adopt safe_stall automatically if Auto-Dodge triggered Phase Shift while holding Combo!
-	if state.combo_phase_mode ~= "safe_stall" and state.combo_phase_mode ~= "shard_tap" then
-		local auto_exit = ui.elusive_auto_exit:Get()
-		local use_ww = ui.elusive_use_windwaker:Get()
-		local low_hp = H.hp_pct(me) <= (ui.elusive_exit_hp:Get() or 50)
-		if auto_exit or use_ww or low_hp then
-			state.combo_phase_mode = "safe_stall"
-			state.combo_phase_entered = false
-		end
+	-- Dodge-only Phase Shift during Combo: hold strictly until dodged threat passes, then resume combo immediately!
+	if (state.dodge_phase_until or 0) > now then
+		return true, false
+	end
+	if (state.dodge_release_until or 0) > now then
+		state.combo_phase_mode = nil
+		return false, true
 	end
 
 	if state.combo_phase_mode and not state.combo_phase_entered then
@@ -6857,17 +6864,7 @@ function H.run_combo_pro(ctx)
 		if (not state.orb) and ctx.use_orb and ctx.ok_orb then
 			if H.combo_cast_pro_orb(ctx, true) then return end
 		end
-		if use_phase_stall and ctx.use_phase and ctx.ok_phase and not H.is_phased(ctx.me) then
-			local sent, sent_ent = H.cast_order(ctx.me, "phase", nil, nil, true)
-			if sent then
-				state.combo_phase_mode = "safe_stall"
-				state.combo_phase_entered = false
-				state.combo_phase_stalled_round = true
-				H.begin_pending_cast(ctx.me, "phase", sent_ent, nil, nil, ctx.now, false)
-				H.dbg("Combo: Emergency HP Phase Shift!")
-				return
-			end
-		end
+		-- Phase Shift is reserved strictly for dodging (handled by H.run_auto_dodge)
 		if H.combo_cast_reposition_blink(ctx, false, true) then return end
 		if H.try_escape_fallen_sky(ctx.me, ctx.mp, ctx.esc_pos, ctx.fwd, false, ctx.now) then return end
 		if use_ww then
@@ -6892,8 +6889,7 @@ function H.run_combo_pro(ctx)
 			local orb_safe = (ctx.orb_to_enemy >= 540)
 			local orb_expiring = ctx.orb_rem <= 0.45 and (orb_safe or ctx.orb_to_enemy >= 420)
 			local enemy_on_me = (ctx.dist <= 480 or ctx.closest_enemy_d <= 460) and (ctx.hard_rem <= 0.25) and (ctx.orb_to_enemy >= 520) and (ctx.orb_to_enemy > ctx.dist + 140)
-			local no_phase_avail = (not ctx.ok_phase) or (not ctx.use_phase) or (not use_phase_stall)
-			local post_dump_flank = no_phase_avail and orb_safe and ctx.orb_to_enemy >= 600 and ctx.orb_to_enemy <= 1400 and orb_age >= 0.85
+			local post_dump_flank = orb_safe and ctx.orb_to_enemy >= 600 and ctx.orb_to_enemy <= 1400 and orb_age >= 0.85
 			if orb_expiring or enemy_on_me or post_dump_flank then
 				local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
 				if sent then
@@ -6934,18 +6930,7 @@ function H.run_combo_pro(ctx)
 			and not (state.safe_used and state.safe_used.rift) then
 			if H.combo_cast_rift(ctx) then return end
 		end
-		if use_phase_stall and ctx.use_phase and ctx.ok_phase and not H.is_phased(ctx.me)
-			and (ctx.enemy_attacking_near or ctx.incoming_threat or ctx.closest_enemy_d <= 380 or ctx.nearby_close >= 2) then
-			local sent, sent_ent = H.cast_order(ctx.me, "phase", nil, nil, true)
-			if sent then
-				state.combo_phase_mode = "safe_stall"
-				state.combo_phase_entered = false
-				state.combo_phase_stalled_round = true
-				H.begin_pending_cast(ctx.me, "phase", sent_ent, nil, nil, ctx.now, false)
-				H.dbg("Combo: Reactive Melee Phase Shift Dodge!")
-				return
-			end
-		end
+		-- Phase Shift is reserved strictly for dodging (handled by H.run_auto_dodge)
 		if use_auto_repop and ctx.ok_blink then
 			if H.combo_cast_reposition_blink(ctx, false, false) then return end
 		end
@@ -7031,66 +7016,26 @@ function H.run_combo_pro(ctx)
 	local safe_for_hammer = (ctx.closest_enemy_d > 480) and (ctx.hard_rem >= 1.2 or ctx.tr.is_coiled)
 	if H.combo_cast_item_pass(ctx, false, safe_for_hammer) then return end
 
-	-- 7H. Pro Phase Shift -> 0-tick Ethereal Jaunt -> Self Wind Waker / Eul Bridge!
-	local spent_opener = (not ctx.ok_rift) or (state.orb ~= nil) or ((state.safe_casts or 0) > 0)
+	-- 7H. Phase Shift is reserved strictly for dodging during Combo (handled by H.run_auto_dodge).
+	-- 7H-2. Direct Self Wind Waker / Eul during Scepter Coil when no Orb is flying
 	local ww_ready = use_ww and (H.can_cast_action(ctx.me, "wind_waker", true) or H.can_cast_action(ctx.me, "eul", true))
-	local orb_phase_bridge = (state.orb ~= nil) and (use_auto_repop or ww_ready) and ctx.use_jaunt and ctx.ok_jaunt and ctx.closest_enemy_d <= 780
-	local real_threat = ctx.incoming_threat
-		or ctx.enemy_attacking_near
-		or orb_phase_bridge
-		or ((not ctx.target_locked) and spent_opener and (not (sit and sit.simple_kill)) and ctx.closest_enemy_d <= 620)
-		or (ctx.closest_enemy_d <= 440 and ctx.hard_rem <= 0.25)
-		or (ctx.nearby_enemies >= 2 and spent_opener and ctx.closest_enemy_d <= 760)
-	if use_phase_stall and ctx.use_phase and ctx.ok_phase and not H.is_phased(ctx.me)
-		and (not H.combo_dagon_waiting(ctx))
-		and (ctx.scepter_coil_active or real_threat) then
-		local sent, sent_ent = H.cast_order(ctx.me, "phase", nil, nil, true)
-		if sent then
-			state.combo_phase_mode = "safe_stall"
-			state.combo_phase_entered = false
-			state.combo_phase_stalled_round = true
-			H.begin_pending_cast(ctx.me, "phase", sent_ent, nil, nil, ctx.now, false)
-			H.dbg(ctx.scepter_coil_active and "Combo: Scepter Coil Phase Shift!" or "Combo: Pro Phase Shift -> Jaunt Bridge!")
-			return
-		end
-	end
-
-	-- 7H-2. Direct Self Wind Waker / Eul fallback ONLY when NO Orb is flying & Phase Shift is unavailable during Scepter Coil!
-	local want_direct_self_ww = (not state.orb) and ww_ready and ctx.scepter_coil_active and (not ctx.ok_phase or not ctx.use_phase or not use_phase_stall)
+	local want_direct_self_ww = (not state.orb) and ww_ready and ctx.scepter_coil_active
 	if want_direct_self_ww and (not H.combo_dagon_waiting(ctx)) and not H.is_phased(ctx.me) then
 		local ok_c, cid = H.cast_self_cyclone(ctx.me, ctx.mp, ctx.now, false)
 		if ok_c then
 			state.ww_after_jaunt_until = 0
 			state.safe_casts = 0
 			state.safe_used = {}
-			H.dbg("Combo: Scepter Coil -> Self " .. tostring(cid) .. " (no Orb/Phase)")
+			H.dbg("Combo: Scepter Coil -> Self " .. tostring(cid) .. " (no Orb)")
 			return
 		end
 	end
 
-	-- 7H-3. Post-Burst Flank Blink fallback (when CC ended, Phase Shift & Orb are unavailable, and un-CC'd enemies are close -> Blink out to safe flank!)
-	if use_auto_repop and (not ctx.ok_rift) and (not state.orb) and ctx.ok_blink and (not ctx.ok_phase or not use_phase_stall)
+	-- 7H-3. Post-Burst Flank Blink fallback (when CC ended, Orb is unavailable, and un-CC'd enemies are close -> Blink out to safe flank!)
+	if use_auto_repop and (not ctx.ok_rift) and (not state.orb) and ctx.ok_blink
 		and (not H.combo_dagon_waiting(ctx)) and not H.is_phased(ctx.me)
 		and (((not ctx.target_locked) and ctx.closest_enemy_d <= 540) or (ctx.nearby_enemies >= 2 and ctx.closest_enemy_d <= 650)) then
 		if H.combo_cast_reposition_blink(ctx, false, false) then return end
-	end
-
-	-- 7I. Aghanim's Shard 0.12s Micro-Tap (when Phase Shift Stall is OFF, still get free Shard AoE attack!)
-	if (not use_phase_stall) and (not state.combo_phase_stalled_round) and ctx.ok_phase and ctx.phase and not H.is_phased(ctx.me)
-		and not ctx.tr.invuln and not ctx.tr.out_of_game and (not H.combo_dagon_waiting(ctx))
-		and ui.shard_phase_combo:Get() and ctx.has_shard and not ctx.is_eth then
-		local atk_r = (NPC.GetAttackRange(ctx.me) or 550) + (NPC.GetAttackRangeBonus(ctx.me) or 0) + 180
-		if ctx.dist <= atk_r then
-			local sent, sent_ent = H.cast_order(ctx.me, "phase", nil, nil, true)
-			if sent then
-				state.combo_phase_mode = "shard_tap"
-				state.combo_phase_entered = false
-				state.combo_phase_stalled_round = true
-				H.begin_pending_cast(ctx.me, "phase", sent_ent, nil, nil, ctx.now, false)
-				H.dbg("Combo: Shard 0.12s Phase Tap!")
-				return
-			end
-		end
 	end
 
 	-- 7J. Refresher Orb / Refresher Shard -> Instant Safe Full Round 2!
