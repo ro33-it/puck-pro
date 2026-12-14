@@ -1,4 +1,4 @@
--- Puck Pro v3.5.4 for Umbrella API v2.0
+-- Puck Pro v3.5.5 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.5.4",
+		pkp_upd_status_lbl = "v3.5.5",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -595,7 +595,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.5.4",
+		pkp_upd_status_lbl = "v3.5.5",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -879,7 +879,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.5.4",
+	VERSION = "v3.5.5",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -893,13 +893,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Починено срабатывание защитных предметов (Glimmer Cape, Ghost Scepter и др.): убран слишком жёсткий порог HP<=45% — теперь включённый Glimmer Cape стабильно прожимается в комбо (в бою <=850u / при угрозе / сразу после Phase Shift) и вне комбо при атаке/угрозе, а Ghost Scepter срабатывает при атаке врага вблизи или просадке HP",
+			"Исправлены 4 проблемы: (1) Refresher больше не прожимается в одну цель, если не был использован Dream Coil; (2) авто-додж Puckish, быстрый выход из Phase Shift и Mana Draught больше не сбивают авто-денай и ластхит; (3) ручная Illusory Orb (Q) теперь надёжно помечается как ручная (в т.ч. в OnLinearProjectileCreate и update_orb_tracker) и скрипт больше не телепортируется на неё через Ethereal Jaunt; (4) улучшен тайминг Waning Rift — ждёт прилёта Ethereal Blade, не перекрывает активный Hex/стан/сайленс и не прыгает раньше мгновенного контроля",
 		},
 		en = {
-			"Fixed defensive items triggering (Glimmer Cape, Ghost Scepter, etc.): removed overly strict HP<=45% gate — enabled Glimmer Cape now reliably triggers in combo (<=850u / threat / instant post-Phase Shift) and outside combo under attack/threat, and Ghost Scepter triggers when attacked nearby or on low HP",
+			"4 fixes: (1) Refresher no longer triggers on a single target unless Dream Coil was cast; (2) Puckish dodge, Phase Shift quick-release, and Mana Draught no longer interrupt auto-deny/lasthit attacks; (3) manually cast Illusory Orb (Q) is now reliably tracked as manual (including OnLinearProjectileCreate & update_orb_tracker) and never auto-Jaunted; (4) improved Waning Rift timing — waits for Ethereal Blade impact, avoids overlapping active Hex/stun/silence, and yields to instant CC",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.5",
+			ru = {
+				"Исправлены 4 проблемы: (1) Refresher больше не прожимается в одну цель, если не был использован Dream Coil; (2) авто-додж Puckish, быстрый выход из Phase Shift и Mana Draught больше не сбивают авто-денай и ластхит; (3) ручная Illusory Orb (Q) теперь надёжно помечается как ручная (в т.ч. в OnLinearProjectileCreate и update_orb_tracker) и скрипт больше не телепортируется на неё через Ethereal Jaunt; (4) улучшен тайминг Waning Rift — ждёт прилёта Ethereal Blade, не перекрывает активный Hex/стан/сайленс и не прыгает раньше мгновенного контроля",
+			},
+			en = {
+				"4 fixes: (1) Refresher no longer triggers on a single target unless Dream Coil was cast; (2) Puckish dodge, Phase Shift quick-release, and Mana Draught no longer interrupt auto-deny/lasthit attacks; (3) manually cast Illusory Orb (Q) is now reliably tracked as manual (including OnLinearProjectileCreate & update_orb_tracker) and never auto-Jaunted; (4) improved Waning Rift timing — waits for Ethereal Blade impact, avoids overlapping active Hex/stun/silence, and yields to instant CC",
+			},
+		},
 		{
 			ver = "v3.5.4",
 			ru = {
@@ -3280,13 +3289,21 @@ function H.should_cast_refresher(me, target, tr, dist, now, allow_in_phase)
 	end
 	if NPC.GetMana(me) < (ref_cost + 200) then return false, nil end
 
-	-- Do not refresh before casting Dream Coil #1 if Coil is enabled for single-target combo and ready!
-	if ui.combo_abilities:Get(K.SPELLS.coil.menu) and (ui.coil_min_combo:Get() or 1) <= 1 then
-		local coil_ab = H.get_action_entity(me, "coil")
-		if coil_ab and Ability.GetLevel(coil_ab) > 0 and Ability.GetCooldown(coil_ab) <= 0.10
-			and (not tr.immune or H.has_coil_bkb_pierce(me)) then
-			return false, nil
+	-- Single-target guard: NEVER use Refresher on a lone target if Dream Coil was not cast (not on CD)
+	local c_ab = H.get_action_entity(me, "coil")
+	local coil_on_cd = c_ab ~= nil and Ability.GetLevel(c_ab) > 0 and Ability.GetCooldown(c_ab) > 5.0
+	local nearby_targets = 1
+	local tp = H.target_pos(target, tr)
+	if tp then
+		for h, htr in pairs(state.enemies) do
+			if h ~= target and htr.alive and not htr.dormant and htr.pos and H.is_real_enemy_hero(h)
+				and H.dist2d(tp, htr.pos) <= 550 then
+				nearby_targets = nearby_targets + 1
+			end
 		end
+	end
+	if nearby_targets <= 1 and not coil_on_cd then
+		return false, nil
 	end
 
 	local on_cd = 0
@@ -3299,12 +3316,11 @@ function H.should_cast_refresher(me, target, tr, dist, now, allow_in_phase)
 	end
 	if on_cd < (ui.refresher_min_cd:Get() or 2) then return false, nil end
 
-	local c_ab = H.get_action_entity(me, "coil")
 	local h_it = H.get_action_entity(me, "hex")
 	local d_it = H.get_action_entity(me, "dagon")
 	local bt_it = H.get_action_entity(me, "bloodthorn")
 	local bkb_it = H.get_action_entity(me, "bkb")
-	local anchor_cd = (c_ab and Ability.GetCooldown(c_ab) > 5.0)
+	local anchor_cd = coil_on_cd
 		or (h_it and Ability.GetCooldown(h_it) > 3.0)
 		or (d_it and Ability.GetCooldown(d_it) > 3.0)
 		or (bt_it and Ability.GetCooldown(bt_it) > 3.0)
@@ -4228,7 +4244,7 @@ function H.try_neutral_saves(me, in_combo, now, allow_in_phase, post_phase_trigg
 				elseif id == "polliwog_charm" then
 					fire = (nearby > 0 and hp_pct <= save_hp + 20) or hp_pct <= math.min(55, save_hp)
 				elseif id == "mana_draught" then
-					fire = (not in_combo) and mana_pct <= 55
+					fire = (not in_combo) and (not NPC.IsAttacking(me)) and mana_pct <= 55
 				elseif id == "flicker" then
 					fire = (NPC.IsSilenced(me) or (nearby > 0 and closest_d <= 450 and hp_pct <= save_hp))
 						and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ROOTED)
@@ -4824,6 +4840,8 @@ function H.update_orb_tracker(me, now)
 			local is_fj = state.fountain_jaunt ~= nil
 			local is_esc = ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.85)
 			local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
+			local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 0.65
+			local is_manual_orb = (manual_fired or not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb)
 			local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
 			local life_est = is_curved and (is_fj and 4.95 or 3.0) or (orb_max / orb_speed)
 			if is_combo_orb then life_est = math.min(life_est, 3.0) end
@@ -4841,7 +4859,7 @@ function H.update_orb_tracker(me, now)
 				is_escape = is_esc,
 				is_combo = is_combo_orb,
 				is_fountain_jaunt = is_fj,
-				is_manual = manual_fired and (not is_esc) and (not is_fj),
+				is_manual = is_manual_orb,
 			}
 			state.manual_orb_cast_at = 0
 		end
@@ -4913,7 +4931,10 @@ function H.update_orb_tracker(me, now)
 				local dist = math.max(1000, lp.max_dist or 1950)
 				local traveled = lp.start_position and lp.position and H.dist2d(lp.start_position, lp.position) or 0
 				local is_fj = state.fountain_jaunt ~= nil
+				local is_esc = (now - state.escape_orb_thrown_at) <= 0.85
 				local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 1.2)
+				local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 1.2
+				local is_manual_orb = (not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb)
 				local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 1.2)
 				local rl = is_curved and (is_fj and 4.95 or 3.0) or (dist / spd)
 				if is_combo_orb then rl = math.min(rl, 3.0) end
@@ -4928,9 +4949,10 @@ function H.update_orb_tracker(me, now)
 					speed = spd,
 					cast_time = now - (traveled / spd),
 					max_life = rl,
-					is_escape = (now - state.escape_orb_thrown_at) <= 0.85,
+					is_escape = is_esc,
 					is_combo = is_combo_orb,
 					is_fountain_jaunt = is_fj,
+					is_manual = is_manual_orb,
 				}
 				break
 			end
@@ -6382,7 +6404,7 @@ function H.combo_handle_phase(me, target, now)
 		local ww_or_eul_ready = use_ww and (H.can_cast_action(me, "wind_waker", true) or H.can_cast_action(me, "eul", true))
 
 		-- Priority A: 0-tick Ethereal Jaunt onto flying curved Orb at safe combat flank (~600u+ from enemy) -> queues INSTANT Self Wind Waker / Eul!
-		if (allow_reposition or ww_or_eul_ready) and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt and state.orb then
+		if (allow_reposition or ww_or_eul_ready) and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt and state.orb and not state.orb.is_manual then
 			local orb_age = now - (state.orb.cast_time or now)
 			local orb_far_enough = (not ctx.tp) or (ctx.orb_to_enemy >= 520) or emergency
 			local jaunt_now = (orb_age >= 0.70 and ctx.orb_dist >= 380) and (
@@ -6664,6 +6686,18 @@ function H.combo_cast_rift(ctx)
 	if ctx.tr.invuln and not (ctx.air_rem > 0 and ctx.air_rem <= (0.14 + H.ping())) then return false end
 	if ctx.dist > (ctx.r_dist + ctx.r_rad - 35) then return false end
 
+	-- Wait for Ethereal Blade projectile impact so Rift gets full +30% magic amp
+	if H.is_eblade_in_flight(ctx.target, ctx.now) then return false end
+
+	-- Avoid overlapping active Hex/stun or silence (except lethal execute or frame-0 cyclone landing)
+	local can_kill = ctx.sit and (ctx.sit.can_kill_now or ctx.sit.simple_kill)
+	local cyclone_land = ctx.tr.invuln and ctx.air_rem > 0 and ctx.air_rem <= (0.14 + H.ping())
+	if (not can_kill) and (not cyclone_land) then
+		if ctx.hard_rem > 0.35 or (ctx.tr.silenced and not ctx.tr.is_coiled) then
+			return false
+		end
+	end
+
 	local pred = ctx.tr.invuln and ctx.tp or (H.predict_enemy_pos(ctx.target, 0.10 + H.ping(), ctx.now) or ctx.tp)
 	local aim = H.cluster_aim(ctx.me, ctx.target, pred, ctx.r_rad - 25, 0.45)
 	local cast_pt = nil
@@ -6851,7 +6885,7 @@ function H.run_combo_pro(ctx)
 	end
 
 	-- 2. ACTIVE CURVED ORB REPOSITION & CHASE JAUNT (lets Orb reach safe ~600u+ flank before Jaunt; queues Wind Waker / Eul right after Jaunt!)
-	if state.orb and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt then
+	if state.orb and (not state.orb.is_manual) and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt then
 		local orb_age = ctx.now - (state.orb.cast_time or ctx.now)
 		local ww_ready = use_ww and (H.can_cast_action(ctx.me, "wind_waker", true) or H.can_cast_action(ctx.me, "eul", true))
 		if (use_auto_repop or ww_ready) and orb_age >= 0.70 and ctx.orb_dist >= 380 then
@@ -6895,7 +6929,9 @@ function H.run_combo_pro(ctx)
 	-- 3. CLOSE-RANGE REACTIVE PRO DODGE (enemy right in melee <= 430u & not CC'd -> Rift Back-Hop or instant Phase Shift, NEVER slow Orb before Phase!)
 	local enemy_in_face = (ctx.dist <= 430 or ctx.closest_enemy_d <= 390) and (ctx.hard_rem <= 0.20) and not ctx.tr.invuln
 	if enemy_in_face then
-		if ui.safe_rift_hop:Get() and ctx.use_rift and ctx.ok_rift and not (state.safe_used and state.safe_used.rift) then
+		if ui.safe_rift_hop:Get() and ctx.use_rift and ctx.ok_rift
+			and (not H.combo_has_instant_cc(ctx))
+			and not (state.safe_used and state.safe_used.rift) then
 			if H.combo_cast_rift(ctx) then return end
 		end
 		if use_phase_stall and ctx.use_phase and ctx.ok_phase and not H.is_phased(ctx.me)
@@ -7621,7 +7657,7 @@ function H.run_auto_dodge(me, in_active_action, now)
 				state.dodge_phase_until = 0
 				if in_active_action then
 					state.dodge_release_until = now + 0.20
-				else
+				elseif not NPC.IsAttacking(me) then
 					NPC.MoveTo(me, Input.GetWorldCursorPos(), false, false, false, true, K.ORDER_ID, false)
 				end
 			end
@@ -7675,7 +7711,7 @@ function H.run_auto_dodge(me, in_active_action, now)
 				local src = pr.source
 				local src_dmg = (src and Entity.IsNPC(src)) and (NPC.GetTrueMaximumDamage(src) or 80) or 100
 				local lethal = ui.dodge_lethal:Get() and (Entity.GetHealth(me) <= (src_dmg * 1.35))
-				local puckish_farm = (not in_active_action) and ui.dodge_puckish:Get()
+				local puckish_farm = (not in_active_action) and (not NPC.IsAttacking(me)) and ui.dodge_puckish:Get()
 					and (my_hp <= puckish_thr or my_mp <= puckish_thr)
 					and (src and Entity.IsNPC(src) and (NPC.IsHero(src) or NPC.IsTower(src)))
 				if lethal then
@@ -7967,7 +8003,7 @@ function H.run_orb_helper(me, now)
 		end
 	end
 
-	if ui.orb_auto_jaunt_low:Get() and H.hp_pct(me) <= (ui.orb_panic_hp:Get() or 35) and state.orb.pos then
+	if ui.orb_auto_jaunt_low:Get() and (not state.orb.is_manual) and H.hp_pct(me) <= (ui.orb_panic_hp:Get() or 35) and state.orb.pos then
 		local danger_here = false
 		local orb_safe = true
 		for _, tr in pairs(state.enemies) do
@@ -10182,11 +10218,11 @@ function script.OnPrepareUnitOrders(data)
 			and data.ability and Entity.IsAbility(data.ability) and data.position then
 			local aname = Ability.GetName(data.ability)
 			if aname == K.SPELLS.orb.ability then
+				state.manual_orb_cast_at = now
 				local mp = Entity.GetAbsOrigin(me)
 				if mp then
 					local dx, dy, len = H.norm2d(data.position.x - mp.x, data.position.y - mp.y)
 					if len > 1 then
-						state.manual_orb_cast_at = now
 						state.manual_orb_dir = Vector(dx, dy, 0)
 					end
 				end
@@ -10292,6 +10328,10 @@ function script.OnLinearProjectileCreate(data)
 		elseif is_fj and is_curved then
 			raw_life = math.max(raw_life, 4.95)
 		end
+		local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 0.65
+		local is_manual_orb = (prev and prev.is_manual == true)
+			or ((now - (state.manual_orb_cast_at or 0)) <= 0.85)
+			or ((not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb))
 		state.orb = {
 			handle = data.handle,
 			origin = data.origin,
@@ -10306,6 +10346,7 @@ function script.OnLinearProjectileCreate(data)
 			is_escape = is_esc,
 			is_combo = is_combo_orb,
 			is_fountain_jaunt = is_fj,
+			is_manual = is_manual_orb,
 		}
 		return
 	end
