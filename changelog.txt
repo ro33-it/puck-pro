@@ -1,3 +1,19 @@
+[v3.6.2]
+ru:
+- 14 исправлений после повторного глубокого аудита: (1) защита от nil в эскейпе «К курсору» (H.get_escape_target_pos); (2) исправлены баги истинности 0 в Lua для дальности Illusory Orb (H.cast_order), фоллбэка урона Dream Coil в Auto KS и длительности Phase Shift в визуалах; (3) переработан H.can_magic_kill_now — учёт маны, NO_KS_MODS, Linken/Lotus и устранено двойное 1.30x от Ethereal Blade
+- (4) заменены прямые сравнения == me / ~= me на H.same_entity во всех коллбэках и HUD; (5) добавлена nil-защита data в OnKeyEvent и сохранение Shift-очереди / проверка КД для Blink и Dream Coil в OnPrepareUnitOrders; (6) учтён пинг в ожидании Ethereal Jaunt, сохранён coil_cast_pos в H.cast_order, добавлена проверка <=650u в Auto Coil Break и nil-защита GetRotation / GetAbsOrigin по всему скрипту; (7) обновлены описания меню и вычищен весь мёртвый код
+en:
+- 14 fixes from senior-level deep audit: (1) nil guard in H.get_escape_target_pos for cursor escape mode; (2) fixed Lua 0-truthiness bugs for Illusory Orb max_distance clamp, Auto KS Dream Coil damage fallback, and Phase Shift visual ring duration; (3) fixed H.can_magic_kill_now — tracks total mana budget, NO_KS_MODS, Linken/Lotus, and prevents double 1.30x Ethereal amp
+- (4) replaced raw == me / ~= me userdata comparisons with H.same_entity across callbacks and HUD; (5) added data nil guard in OnKeyEvent and preserved Shift-queued Blink/Coil orders in OnPrepareUnitOrders; (6) ping-aware Jaunt pending timeout, centralized coil_cast_pos in H.cast_order, <=650u anchor check in Auto Coil Break, and nil-safe H.get_forward / GetAbsOrigin guards; (7) updated tooltips and removed dead state/ctx/table code
+
+[v3.6.1]
+ru:
+- 6 исправлений после глубокого аудита: (1) Безопасный Ethereal Jaunt в Wave Clear — теперь проверяет конечную точку орбы на отсутствие врагов (<=450u), чтобы не прыгнуть во врага; (2) Флаг is_wave_clear теперь проставляется во всех точках трекера орбы; (3) В OnModifierDestroy добавлен учёт клавиши Dream Coil Combo (ui.coil_key) для мгновенного прожима защитных предметов после Phase Shift
+- (4) Добавлена защита от nil для Input.GetWorldCursorPos() в NPC.MoveTo (Auto Dodge и Dream Coil Combo); (5) Удалён неиспользуемый свитч «Атака Phase Shift с Шардом» из меню; (6) Удалена мёртвая функция H.hold_no_stray_attack
+en:
+- 6 fixes from deep audit: (1) Safe Ethereal Jaunt in Wave Clear — now verifies Orb endpoint has no nearby enemies (<=450u) before Jaunting; (2) Propagated is_wave_clear flag across all Orb tracker creation sites; (3) OnModifierDestroy now includes Dream Coil Combo key (ui.coil_key) for zero-tick post-Phase Shift defensive items
+- (4) Added nil guards for Input.GetWorldCursorPos() before NPC.MoveTo (Auto Dodge & Dream Coil Combo); (5) Removed unused Shard Phase Shift Attack menu switch; (6) Removed unused dead function H.hold_no_stray_attack
+
 [v3.6.0]
 ru:
 - Добавлено 7 новых функций: (1) Авто-разрыв Dream Coil через Force Staff / Hurricane Pike / Psychic Headband / Harpoon; (2) Клавиша безопасного сплит-пуша (Wave Clear: Orb -> Rift -> Phase Shift -> Jaunt); (3) Защита от подставы под обычный Eul при наличии вражеских станов рядом; (4) Авто Magic Wand / Magic Stick / Holy Locket / Faerie Fire при низком HP и перед смертельным уроном

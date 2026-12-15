@@ -1,4 +1,4 @@
--- Puck Pro v3.6.0 for Umbrella API v2.0
+-- Puck Pro v3.6.2 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.6.0",
+		pkp_upd_status_lbl = "v3.6.2",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -360,12 +360,12 @@ local localization = qLocalization.new({
 		pkp_bind_coil = "Puck Pro: Dream Coil Combo",
 
 		pkp_gear_elusive = "Pro Combo Settings (Damage & Safe)",
-		pkp_elusive_phase_stall = "Phase Shift Before Exit",
-		pkp_elusive_phase_stall_tip = "Enter Phase Shift during combo to dodge retaliation, proc Shard + Scepter Coil, and let curved Orb reach a safe flank.",
+		pkp_elusive_phase_stall = "Scepter Coil: Phase Shift Before Cyclone",
+		pkp_elusive_phase_stall_tip = "In Auto Usage, chain Phase Shift before self-casting Wind Waker / Eul while Aghanim's Scepter Dream Coil is active.",
 		pkp_elusive_auto_exit = "Auto Reposition (Jaunt / Blink)",
 		pkp_elusive_auto_exit_tip = "Automatically Ethereal Jaunt onto your curved Orb or reposition-Blink to keep safe combat distance.",
 		pkp_elusive_exit_hp = "Emergency Save HP%",
-		pkp_elusive_exit_hp_tip = "Trigger immediate emergency save (Orb / Phase / Jaunt / Blink / Wind Waker) whenever HP drops below this threshold.",
+		pkp_elusive_exit_hp_tip = "Trigger immediate emergency save (Orb / Jaunt / Blink / Fallen Sky / Wind Waker) whenever HP drops below this threshold.",
 		pkp_elusive_use_windwaker = "Wind Waker / Eul After Ethereal Jaunt",
 		pkp_elusive_use_windwaker_tip = "Automatically self-cast Wind Waker (gliding to a safe flank) or Eul right after Ethereal Jaunt in the main combo (and during Scepter Coil if no Orb is flying).",
 		pkp_full_dmg_eblade_first = "Ethereal Before Spells",
@@ -384,8 +384,6 @@ local localization = qLocalization.new({
 		pkp_coil_min_combo_tip = "Minimum enemy heroes to cast Dream Coil during Combo.",
 		pkp_aoe_cluster = "Multi-Target AoE Aim",
 		pkp_aoe_cluster_tip = "Slightly shift Dream Coil and Waning Rift centers toward nearby enemies while keeping locked target hit.",
-		pkp_shard_phase_combo = "Shard Phase Shift Attack",
-		pkp_shard_phase_combo_tip = "Briefly tap Phase Shift in combo with Aghanim's Shard for instant AoE bonus attacks.",
 		pkp_jaunt_chase = "Auto Jaunt to Chase",
 		pkp_jaunt_chase_tip = "Automatically Ethereal Jaunt onto an offensive Orb when it reaches the target.",
 		pkp_fog_combo_time = "Continue AoE in Fog",
@@ -610,7 +608,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.6.0",
+		pkp_upd_status_lbl = "v3.6.2",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -668,12 +666,12 @@ local localization = qLocalization.new({
 		pkp_bind_coil = "Puck Pro: Прокаст через Dream Coil",
 
 		pkp_gear_elusive = "Настройки про-комбо (Урон + Сейф)",
-		pkp_elusive_phase_stall = "Phase Shift перед уходом",
-		pkp_elusive_phase_stall_tip = "Уходить в Phase Shift в комбо: додж скиллов, Шард-тычка, стрельба Аганим Coil и полёт закрученной орбы на фланг.",
+		pkp_elusive_phase_stall = "Аганим Coil: Phase Shift перед Ветрами",
+		pkp_elusive_phase_stall_tip = "В Автоиспользовании прожимать Phase Shift перед Wind Waker / Eul на себя во время активного Аганим Dream Coil.",
 		pkp_elusive_auto_exit = "Авто-уход (Jaunt / Blink)",
 		pkp_elusive_auto_exit_tip = "Автоматически делать Ethereal Jaunt на закрученную орбу или репозишн-Blink на безопасную боевую дистанцию.",
 		pkp_elusive_exit_hp = "Экстренный уход при HP%",
-		pkp_elusive_exit_hp_tip = "Немедленно запускать экстренный сейв (Орба / Phase / Jaunt / Blink / Wind Waker), если HP Puck опустилось ниже порога.",
+		pkp_elusive_exit_hp_tip = "Немедленно запускать экстренный сейв (Орба / Jaunt / Blink / Fallen Sky / Wind Waker), если HP Puck опустилось ниже порога.",
 		pkp_elusive_use_windwaker = "Ветра после Ethereal Jaunt (Wind Waker / Eul)",
 		pkp_elusive_use_windwaker_tip = "В основном комбо автоматически поднимать себя в Wind Waker (с отлётом на фланг) или Eul сразу после Ethereal Jaunt (а также под Аганим Coil, если орба не летит).",
 		pkp_full_dmg_eblade_first = "Ethereal перед скиллами",
@@ -692,8 +690,6 @@ local localization = qLocalization.new({
 		pkp_coil_min_combo_tip = "Минимальное число врагов для применения Dream Coil в комбо.",
 		pkp_aoe_cluster = "Мульти-цель AoE",
 		pkp_aoe_cluster_tip = "Слегка смещать Dream Coil и Waning Rift к соседним врагам, не теряя основную цель.",
-		pkp_shard_phase_combo = "Атака Phase Shift с Шардом",
-		pkp_shard_phase_combo_tip = "Кратко прожимать Phase Shift с Aghanim's Shard в комбо для мгновенных доп. атак.",
 		pkp_jaunt_chase = "Авто-Jaunt для догона",
 		pkp_jaunt_chase_tip = "Автоматически прыгать на атакующую орбу, когда она долетает до цели.",
 		pkp_fog_combo_time = "Продолжать AoE в туман войны",
@@ -909,7 +905,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.6.0",
+	VERSION = "v3.6.2",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -923,15 +919,37 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Добавлено 7 новых функций: (1) Авто-разрыв Dream Coil через Force Staff / Hurricane Pike / Psychic Headband / Harpoon; (2) Клавиша безопасного сплит-пуша (Wave Clear: Orb -> Rift -> Phase Shift -> Jaunt); (3) Защита от подставы под обычный Eul при наличии вражеских станов рядом; (4) Авто Magic Wand / Magic Stick / Holy Locket / Faerie Fire при низком HP и перед смертельным уроном",
-			"(5) Индикатор «УБИВАЮ» над врагами при летальном маг-прокасте; (6) Таймер 3-секундного КД сбитого Blink Dagger под Паком; (7) Умный Puckish на линии — не тратит Phase Shift на тычку, если у врага рядом готов опасный нюк/стан",
+			"14 исправлений после повторного глубокого аудита: (1) защита от nil в эскейпе «К курсору» (H.get_escape_target_pos); (2) исправлены баги истинности 0 в Lua для дальности Illusory Orb (H.cast_order), фоллбэка урона Dream Coil в Auto KS и длительности Phase Shift в визуалах; (3) переработан H.can_magic_kill_now — учёт маны, NO_KS_MODS, Linken/Lotus и устранено двойное 1.30x от Ethereal Blade",
+			"(4) заменены прямые сравнения == me / ~= me на H.same_entity во всех коллбэках и HUD; (5) добавлена nil-защита data в OnKeyEvent и сохранение Shift-очереди / проверка КД для Blink и Dream Coil в OnPrepareUnitOrders; (6) учтён пинг в ожидании Ethereal Jaunt, сохранён coil_cast_pos в H.cast_order, добавлена проверка <=650u в Auto Coil Break и nil-защита GetRotation / GetAbsOrigin по всему скрипту; (7) обновлены описания меню и вычищен весь мёртвый код",
 		},
 		en = {
-			"Added 7 new features: (1) Auto Dream Coil Break via Force Staff / Hurricane Pike / Psychic Headband / Harpoon; (2) Safe Split-Push / Wave Clear hotkey (Orb -> Rift -> Phase Shift -> Jaunt); (3) Anti-Setup Eul Guard avoiding stationary self-Eul when nearby enemies have ready setup stuns; (4) Auto Magic Wand / Stick / Holy Locket / Faerie Fire on low HP or before lethal damage",
-			"(5) World KILLABLE badge above enemies when ready magic burst is lethal; (6) 3-second Blink Dagger damage-cooldown timer below Puck; (7) Smart Laning Puckish — skips right-click Phase Shift when a nearby enemy has a dangerous nuke/stun off cooldown",
+			"14 fixes from senior-level deep audit: (1) nil guard in H.get_escape_target_pos for cursor escape mode; (2) fixed Lua 0-truthiness bugs for Illusory Orb max_distance clamp, Auto KS Dream Coil damage fallback, and Phase Shift visual ring duration; (3) fixed H.can_magic_kill_now — tracks total mana budget, NO_KS_MODS, Linken/Lotus, and prevents double 1.30x Ethereal amp",
+			"(4) replaced raw == me / ~= me userdata comparisons with H.same_entity across callbacks and HUD; (5) added data nil guard in OnKeyEvent and preserved Shift-queued Blink/Coil orders in OnPrepareUnitOrders; (6) ping-aware Jaunt pending timeout, centralized coil_cast_pos in H.cast_order, <=650u anchor check in Auto Coil Break, and nil-safe H.get_forward / GetAbsOrigin guards; (7) updated tooltips and removed dead state/ctx/table code",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.6.2",
+			ru = {
+				"14 исправлений после повторного глубокого аудита: (1) защита от nil в эскейпе «К курсору» (H.get_escape_target_pos); (2) исправлены баги истинности 0 в Lua для дальности Illusory Orb (H.cast_order), фоллбэка урона Dream Coil в Auto KS и длительности Phase Shift в визуалах; (3) переработан H.can_magic_kill_now — учёт маны, NO_KS_MODS, Linken/Lotus и устранено двойное 1.30x от Ethereal Blade",
+				"(4) заменены прямые сравнения == me / ~= me на H.same_entity во всех коллбэках и HUD; (5) добавлена nil-защита data в OnKeyEvent и сохранение Shift-очереди / проверка КД для Blink и Dream Coil в OnPrepareUnitOrders; (6) учтён пинг в ожидании Ethereal Jaunt, сохранён coil_cast_pos в H.cast_order, добавлена проверка <=650u в Auto Coil Break и nil-защита GetRotation / GetAbsOrigin по всему скрипту; (7) обновлены описания меню и вычищен весь мёртвый код",
+			},
+			en = {
+				"14 fixes from senior-level deep audit: (1) nil guard in H.get_escape_target_pos for cursor escape mode; (2) fixed Lua 0-truthiness bugs for Illusory Orb max_distance clamp, Auto KS Dream Coil damage fallback, and Phase Shift visual ring duration; (3) fixed H.can_magic_kill_now — tracks total mana budget, NO_KS_MODS, Linken/Lotus, and prevents double 1.30x Ethereal amp",
+				"(4) replaced raw == me / ~= me userdata comparisons with H.same_entity across callbacks and HUD; (5) added data nil guard in OnKeyEvent and preserved Shift-queued Blink/Coil orders in OnPrepareUnitOrders; (6) ping-aware Jaunt pending timeout, centralized coil_cast_pos in H.cast_order, <=650u anchor check in Auto Coil Break, and nil-safe H.get_forward / GetAbsOrigin guards; (7) updated tooltips and removed dead state/ctx/table code",
+			},
+		},
+		{
+			ver = "v3.6.1",
+			ru = {
+				"6 исправлений после глубокого аудита: (1) Безопасный Ethereal Jaunt в Wave Clear — теперь проверяет конечную точку орбы на отсутствие врагов (<=450u), чтобы не прыгнуть во врага; (2) Флаг is_wave_clear теперь проставляется во всех точках трекера орбы; (3) В OnModifierDestroy добавлен учёт клавиши Dream Coil Combo (ui.coil_key) для мгновенного прожима защитных предметов после Phase Shift",
+				"(4) Добавлена защита от nil для Input.GetWorldCursorPos() в NPC.MoveTo (Auto Dodge и Dream Coil Combo); (5) Удалён неиспользуемый свитч «Атака Phase Shift с Шардом» из меню; (6) Удалена мёртвая функция H.hold_no_stray_attack",
+			},
+			en = {
+				"6 fixes from deep audit: (1) Safe Ethereal Jaunt in Wave Clear — now verifies Orb endpoint has no nearby enemies (<=450u) before Jaunting; (2) Propagated is_wave_clear flag across all Orb tracker creation sites; (3) OnModifierDestroy now includes Dream Coil Combo key (ui.coil_key) for zero-tick post-Phase Shift defensive items",
+				"(4) Added nil guards for Input.GetWorldCursorPos() before NPC.MoveTo (Auto Dodge & Dream Coil Combo); (5) Removed unused Shard Phase Shift Attack menu switch; (6) Removed unused dead function H.hold_no_stray_attack",
+			},
+		},
 		{
 			ver = "v3.6.0",
 			ru = {
@@ -1443,7 +1461,6 @@ local K = {
 		flicker = { menu = "Flicker", names = { "item_flicker" }, target = "none", range = 0, delay = 0.02, neutral = true, icon = "panorama/images/items/flicker_png.vtex_c" },
 		silver_edge = { menu = "Silver Edge", names = { "item_silver_edge" }, target = "none", range = 0, delay = 0.02, icon = "panorama/images/items/silver_edge_png.vtex_c" },
 		shadow_blade = { menu = "Shadow Blade", names = { "item_invis_sword" }, target = "none", range = 0, delay = 0.02, icon = "panorama/images/items/invis_sword_png.vtex_c" },
-		phase_boots = { menu = "Phase Boots", names = { "item_phase_boots" }, target = "none", range = 0, delay = 0.02, icon = "panorama/images/items/phase_boots_png.vtex_c" },
 	},
 
 	OFF_ORDER = {
@@ -1509,66 +1526,6 @@ local K = {
 		item_travel_boots_2 = true,
 		tinker_keen_teleport = true,
 		furion_teleportation = true,
-	},
-
-	NON_DODGE_ENEMY_CASTS = {
-		item_tpscroll = true,
-		item_travel_boots = true,
-		item_travel_boots_2 = true,
-		tinker_keen_teleport = true,
-		furion_teleportation = true,
-		tinker_rearm = true,
-		kotl_chakra_magic = true,
-		keeper_of_the_light_chakra_magic = true,
-		alchemist_chemical_rage = true,
-		phantom_assassin_blur = true,
-		invoker_quas = true,
-		invoker_wex = true,
-		invoker_exort = true,
-		invoker_invoke = true,
-		invoker_forge_spirit = true,
-		invoker_ghost_walk = true,
-		invoker_alacrity = true,
-		clinkz_wind_walk = true,
-		bounty_hunter_wind_walk = true,
-		lycan_summon_wolves = true,
-		lycan_shapeshift = true,
-		lone_druid_spirit_bear = true,
-		naga_siren_mirror_image = true,
-		terrorblade_conjure_image = true,
-		terrorblade_metamorphosis = true,
-		chaos_knight_phantasm = true,
-		sven_gods_strength = true,
-		sven_warcry = true,
-		troll_warlord_battle_trance = true,
-		ursa_overpower = true,
-		ursa_enrage = true,
-		juggernaut_healing_ward = true,
-		enigma_demonic_conversion = true,
-		furion_force_of_nature = true,
-		shadow_shaman_mass_serpent_ward = true,
-		undying_tombstone = true,
-		warlock_shadow_word = true,
-		dazzle_shallow_grave = true,
-		omniknight_guardian_angel = true,
-		omniknight_martyr = true,
-		oracle_false_promise = true,
-		wisp_tether = true,
-		wisp_relocate = true,
-		chen_hand_of_god = true,
-		treant_living_armor = true,
-		antimage_blink = true,
-		queenofpain_blink = true,
-		faceless_void_time_walk = true,
-		puck_phase_shift = true,
-		puck_ethereal_jaunt = true,
-		dark_willow_shadow_realm = true,
-		slark_shadow_dance = true,
-		weaver_shukuchi = true,
-		weaver_time_lapse = true,
-		mirana_invis = true,
-		monkey_king_tree_dance = true,
-		meepo_poof = true,
 	},
 
 	-- Expanded 85+ high-impact AoE, skillshot, and targeted spells with facing flag (dir = true -> check angle toward Puck)
@@ -1733,7 +1690,6 @@ local K = {
 		mana_draught = true,
 		flicker = true,
 		shadow_blade = true,
-		phase_boots = true,
 	},
 
 	DAGON_DAMAGE = { 400, 500, 600, 700, 800 },
@@ -1976,9 +1932,6 @@ do
 
 	ui.aoe_cluster = g_combo:Switch("pkp_aoe_cluster", true, "\u{f0c0}")
 	ui.aoe_cluster:ToolTip("pkp_aoe_cluster_tip")
-
-	ui.shard_phase_combo = g_combo:Switch("pkp_shard_phase_combo", true, K.SPELLS.phase.icon)
-	ui.shard_phase_combo:ToolTip("pkp_shard_phase_combo_tip")
 
 	ui.jaunt_chase = g_combo:Switch("pkp_jaunt_chase", true, K.SPELLS.jaunt.icon)
 	ui.jaunt_chase:ToolTip("pkp_jaunt_chase_tip")
@@ -2352,7 +2305,6 @@ do
 		ui.combo_abilities:Disabled(not on)
 		ui.coil_min_combo:Disabled(not on)
 		ui.aoe_cluster:Disabled(not on)
-		ui.shard_phase_combo:Disabled(not on)
 		ui.jaunt_chase:Disabled(not on)
 		ui.shield_smart:Disabled(not on)
 		ui.umbrella_synergy:Disabled(not on)
@@ -2494,30 +2446,18 @@ local state = {
 	was_in_combo = false,
 	last_game_time = nil,
 	combo_last_target = nil,
-	combo_did_cast = false,
 	combo_engaged = false,
 	ww_after_jaunt_until = 0,
-	combo_phase_mode = nil, -- nil | "shard_tap" | "safe_stall"
-	combo_phase_entered = false,
-	combo_phase_started_at = 0,
-	combo_phase_until = 0,
-	combo_phase_release_until = 0,
-	combo_phase_stalled_round = false,
 	eblade_flight = nil, -- { target, impact_at }
-	safe_phase = "ready", -- "ready" | "burst" | "exiting" | "cooldown"
-	safe_phase_at = 0,
 	safe_casts = 0,
 	safe_used = {},
 	item_cast_cd = {},
-	pending_blink_clamp = nil,
 	cached_extra_units = {},
 	cached_extra_at = 0,
 	manual_orb_cast_at = 0,
 	manual_orb_dir = nil,
-	last_err = nil,
 	pending_cast = nil, -- { id, ent, cd, started_at, until_at, target, pos, start_pos, is_chan, saw_channel }
 	pending_linken = nil, -- { ent, cd, target, is_proj, started_at, until_at }
-	last_order_at = 0,
 	last_self_item_at = 0,
 	last_neutral_save_at = 0,
 	last_manual_t = 0,
@@ -2527,8 +2467,6 @@ local state = {
 	last_attack_at = 0,
 	last_atk_launch_at = 0,
 	last_atk_target = nil,
-	was_attacking = false,
-	last_hold_at = 0,
 	last_unit_order_at = 0,
 	last_blink_mode = 2,
 	block_orders_until = 0,
@@ -2542,10 +2480,10 @@ local state = {
 	coil_cast_at = 0,
 	coil_cast_pos = nil,
 	coil_combo_cast_at = 0,
-	auto_coil_cast_at = 0,
 	auto_scepter_phase_at = 0,
 	combo_orb_thrown_at = 0,
 	escape_orb_thrown_at = 0,
+	wave_clear_orb_thrown_at = 0,
 	escape_blinked_at = 0,
 	escape_invis_at = 0,
 	fountain_jaunt = nil,
@@ -2880,13 +2818,21 @@ function H.self_cyclone_remaining(me)
 	return best
 end
 
+function H.get_forward(unit)
+	if not unit or not Entity.GetRotation then return nil end
+	local rot = Entity.GetRotation(unit)
+	if not rot then return nil end
+	return rot:GetForward():Normalized()
+end
+
 function H.is_facing_pos(unit, target_pos, min_dot)
 	if not unit or not target_pos then return true end
 	local up = Entity.GetAbsOrigin(unit)
 	if not up then return true end
 	local tx, ty, tl = H.norm2d(target_pos.x - up.x, target_pos.y - up.y)
 	if tl < 25 then return true end
-	local fwd = Entity.GetRotation(unit):GetForward():Normalized()
+	local fwd = H.get_forward(unit)
+	if not fwd then return true end
 	return (fwd.x * tx + fwd.y * ty) >= (min_dot or 0.72)
 end
 
@@ -3254,13 +3200,6 @@ function H.magic_damage_to(me, target, raw_dmg, is_eblade)
 	return dmg
 end
 
-function H.is_target_ethereal(target, tr)
-	if not target or not tr or tr.dormant then return false end
-	return NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE)
-		or NPC.HasModifier(target, "modifier_item_ethereal_blade_ethereal")
-		or NPC.HasModifier(target, "modifier_ghost_state")
-end
-
 function H.is_eblade_in_flight(target, now)
 	local ef = state.eblade_flight
 	if not ef then return false end
@@ -3277,58 +3216,69 @@ end
 
 function H.can_magic_kill_now(me, target, tr)
 	if not target or not tr or tr.dormant or tr.immune or tr.invuln or tr.out_of_game then return false end
+	if H.has_any_mod(target, K.NO_KS_MODS) then return false end
 	local hp = Entity.GetHealth(target)
 	if hp <= 0 then return false end
 	local mp = Entity.GetAbsOrigin(me)
 	local tp = H.target_pos(target, tr)
 	local dist = (mp and tp) and H.dist2d(mp, tp) or 9999
+	local mana_left = NPC.GetMana(me) or 0
 
 	local raw_sum = 0
 	local has_eb = false
-	if H.is_hud_item_enabled("ethereal", "off") then
+	if H.is_hud_item_enabled("ethereal", "off") and not tr.linken and not tr.lotus then
 		local ok_eb, eb_ent = H.can_cast_action(me, "ethereal", true)
-		if ok_eb and eb_ent and dist <= H.spell_cast_range(me, eb_ent, K.ITEMS.ethereal, "ethereal") then
+		local cost_eb = (eb_ent and Ability.GetManaCost(eb_ent)) or 0
+		if ok_eb and eb_ent and mana_left >= cost_eb and dist <= H.spell_cast_range(me, eb_ent, K.ITEMS.ethereal, "ethereal") then
 			raw_sum = raw_sum + H.ethereal_raw_damage(target)
+			mana_left = mana_left - cost_eb
 			has_eb = true
 		end
 	end
 	local amp_mult = has_eb and 1.30 or 1.0
-	if H.is_hud_item_enabled("dagon", "off") then
+	if H.is_hud_item_enabled("dagon", "off") and not tr.linken and not tr.lotus then
 		local ok_dg, dg_ent = H.can_cast_action(me, "dagon", true)
-		if ok_dg and dg_ent and dist <= H.spell_cast_range(me, dg_ent, K.ITEMS.dagon, "dagon") then
+		local cost_dg = (dg_ent and Ability.GetManaCost(dg_ent)) or 0
+		if ok_dg and dg_ent and mana_left >= cost_dg and dist <= H.spell_cast_range(me, dg_ent, K.ITEMS.dagon, "dagon") then
 			local iname = Ability.GetName(dg_ent) or ""
 			local lvl = tonumber(iname:match("_(%d)$")) or 1
 			raw_sum = raw_sum + (K.DAGON_DAMAGE[lvl] or 400) * amp_mult
+			mana_left = mana_left - cost_dg
 		end
 	end
 	if ui.combo_abilities:Get(K.SPELLS.rift.menu) then
 		local ok_r, r_ent = H.can_cast_action(me, "rift", true)
-		if ok_r and r_ent then
+		local cost_r = (r_ent and Ability.GetManaCost(r_ent)) or 0
+		if ok_r and r_ent and mana_left >= cost_r then
 			local r_dist, r_rad = H.get_rift_stats(me, r_ent)
 			if dist <= r_dist + r_rad then
 				raw_sum = raw_sum + (Ability.GetLevelSpecialValueFor(r_ent, "damage") or 0) * amp_mult
+				mana_left = mana_left - cost_r
 			end
 		end
 	end
 	if ui.combo_abilities:Get(K.SPELLS.orb.menu) and not state.orb then
 		local ok_o, o_ent = H.can_cast_action(me, "orb", true)
-		if ok_o and o_ent and dist <= 1350 then
+		local cost_o = (o_ent and Ability.GetManaCost(o_ent)) or 0
+		if ok_o and o_ent and mana_left >= cost_o and dist <= 1350 then
 			raw_sum = raw_sum + (Ability.GetLevelSpecialValueFor(o_ent, "damage") or 0) * amp_mult
+			mana_left = mana_left - cost_o
 		end
 	end
 	if H.is_hud_item_enabled("shiva", "off") then
 		local ok_sh, sh_ent = H.can_cast_action(me, "shiva", true)
-		if ok_sh and sh_ent and dist <= 820 then
-			local sh_raw = Ability.GetLevelSpecialValueFor(sh_ent, "blast_damage") or 260
+		local cost_sh = (sh_ent and Ability.GetManaCost(sh_ent)) or 0
+		if ok_sh and sh_ent and mana_left >= cost_sh and dist <= 820 then
+			local sh_raw = Ability.GetLevelSpecialValueFor(sh_ent, "blast_damage") or 0
 			if sh_raw <= 0 then sh_raw = 260 end
 			raw_sum = raw_sum + sh_raw * amp_mult
 		end
 	end
-	return H.magic_damage_to(me, target, raw_sum) >= (hp * 1.05)
+	return H.magic_damage_to(me, target, raw_sum, has_eb) >= (hp * 1.05)
 end
 
 function H.compute_smart_escape_orb_pos(me, mp, esc_pos, target, tp)
-	local fwd = Entity.GetRotation and Entity.GetRotation(me):GetForward():Normalized() or nil
+	local fwd = H.get_forward(me)
 	local ex, ey, elen = H.norm2d(esc_pos.x - mp.x, esc_pos.y - mp.y)
 	if elen < 5 then
 		if fwd then
@@ -3723,8 +3673,9 @@ function H.predict_enemy_pos(target, dt, now)
 	local vx, vy = tr and (tr.vx or 0) or 0, tr and (tr.vy or 0) or 0
 	local spd = math.sqrt(vx * vx + vy * vy)
 	if spd < 25 then
-		if not (tr and tr.dormant) and Entity.IsNPC(target) and NPC.IsRunning(target) then
-			local fwd = Entity.GetRotation(target):GetForward():Normalized()
+		local fwd = (not (tr and tr.dormant) and Entity.IsNPC(target) and NPC.IsRunning(target))
+			and H.get_forward(target) or nil
+		if fwd then
 			local ms = NPC.GetMoveSpeed(target) or 300
 			vx, vy = fwd.x * ms, fwd.y * ms
 		else
@@ -3820,7 +3771,7 @@ function H.cast_order(me, id, target, pos, fast, vec_end)
 	if not ent or not def then return false end
 
 	local now = H.now()
-	local fwd = Entity.GetRotation and Entity.GetRotation(me):GetForward():Normalized() or nil
+	local fwd = H.get_forward(me)
 
 	if def.target == "self" then
 		Ability.CastTarget(ent, me, false, false, ef, K.ORDER_ID)
@@ -3868,7 +3819,9 @@ function H.cast_order(me, id, target, pos, fast, vec_end)
 				cast_pos = H.extend2d(mp, cast_pos, max_d, fwd)
 			end
 		elseif id == "orb" then
-			local max_d = math.min(1350, (Ability.GetLevelSpecialValueFor(ent, "max_distance") or 1950) - 40)
+			local raw_max = Ability.GetLevelSpecialValueFor(ent, "max_distance") or 0
+			if raw_max <= 0 then raw_max = 1950 end
+			local max_d = math.min(1350, raw_max - 40)
 			if mp and H.dist2d(mp, cast_pos) > max_d then
 				cast_pos = H.extend2d(mp, cast_pos, max_d, fwd)
 			end
@@ -3901,6 +3854,7 @@ function H.cast_order(me, id, target, pos, fast, vec_end)
 		if id == "orb" then
 			state.last_orb_cast_at = now
 		elseif id == "coil" then
+			state.coil_cast_pos = H.copy_vec(cast_pos)
 			state.coil_cast_at = now
 		elseif id == "blood_grenade" and target then
 			state.grenade_target_cd[target] = now + 1.4
@@ -3912,10 +3866,8 @@ end
 
 function H.begin_pending_cast(me, id, ent, target, pos, now, engaged)
 	if engaged == true then
-		state.combo_did_cast = true
 		state.combo_engaged = true
 	end
-	state.last_order_at = now
 
 	-- Instant NO_TARGET / IMMEDIATE items (Shiva, Veil, Crella's Crozier, BKB, Refresher, etc.) need ZERO pending stall!
 	if K.INSTANT_SELF_ITEMS[id] then
@@ -3933,7 +3885,7 @@ function H.begin_pending_cast(me, id, ent, target, pos, now, engaged)
 	local is_item_non_chan = (K.ITEMS[id] ~= nil) and (not is_chan) and (id ~= "blink")
 	local wait_cap
 	if id == "jaunt" then
-		wait_cap = 0.05
+		wait_cap = math.min(0.18, 0.05 + H.ping())
 	elseif is_chan then
 		wait_cap = 0.65
 	elseif is_item_non_chan then
@@ -4060,12 +4012,13 @@ function H.tick_pending_cast(me, now)
 				if mp and pc.pos then
 					local nx, ny, nl = H.norm2d(pc.pos.x - mp.x, pc.pos.y - mp.y)
 					if nl > 1 then dx, dy = nx, ny end
-				elseif Entity.GetRotation then
-					local fwd = Entity.GetRotation(me):GetForward():Normalized()
-					dx, dy = fwd.x, fwd.y
+				else
+					local fwd = H.get_forward(me)
+					if fwd then dx, dy = fwd.x, fwd.y end
 				end
 				local is_fj = state.fountain_jaunt ~= nil
-				local is_esc = ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.85)
+				local is_wave_o = (now - (state.wave_clear_orb_thrown_at or 0)) <= 0.85
+				local is_esc = (not is_wave_o) and (ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.85))
 				local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
 				local is_vec_o = valid_ent and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 				local is_curved = is_vec_o and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
@@ -4083,6 +4036,7 @@ function H.tick_pending_cast(me, now)
 					cast_time = now,
 					max_life = raw_life,
 					is_escape = is_esc,
+					is_wave_clear = is_wave_o,
 					is_combo = is_combo_orb,
 					is_fountain_jaunt = is_fj,
 				}
@@ -4128,7 +4082,8 @@ function H.tick_pending_cast(me, now)
 				speed = orb_speed,
 				cast_time = now,
 				max_life = raw_life,
-				is_escape = ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.75),
+				is_escape = ((now - (state.wave_clear_orb_thrown_at or 0)) > 0.85) and (ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.75)),
+				is_wave_clear = (now - (state.wave_clear_orb_thrown_at or 0)) <= 0.85,
 				is_combo = is_combo_orb,
 				is_fountain_jaunt = is_fj,
 			}
@@ -4214,6 +4169,7 @@ function H.try_self_items(me, now, allow_in_phase, in_combo, post_phase_trigger)
 	if H.is_hero_channelling(me) or H.is_self_cycloned(me) then return false end
 	if (not in_combo) and H.is_stealth_protected(me, now) then return false end
 	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return false end
 	local hp_pct = H.hp_pct(me)
 	local nearby = 0
 	local closest_d = math.huge
@@ -4322,6 +4278,7 @@ function H.try_neutral_saves(me, in_combo, now, allow_in_phase, post_phase_trigg
 	if (not in_combo) and H.is_stealth_protected(me, now) then return false end
 
 	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return false end
 	local hp_pct = H.hp_pct(me)
 	local mana_pct = H.mp_pct(me)
 	local save_hp = ui.neutral_save_hp:Get()
@@ -4411,7 +4368,6 @@ function H.analyze_combat_situation(me, target, tr, tp, dist, now)
 		needs_antiheal = false,
 		needs_truestrike = false,
 		is_carry_threat = false,
-		enemies_near_target = 1,
 		is_clustered = false,
 		simple_kill = false,
 		can_kill_now = false,
@@ -4432,7 +4388,6 @@ function H.analyze_combat_situation(me, target, tr, tp, dist, now)
 				cnt = cnt + 1
 			end
 		end
-		sit.enemies_near_target = cnt
 		sit.is_clustered = (cnt >= 2)
 	end
 
@@ -4851,7 +4806,6 @@ function H.cast_smart_item(me, id, target, tr, now, fast, allow_in_phase)
 	if sent then
 		if K.INSTANT_SELF_ITEMS[id] then
 			state.combo_engaged = true
-			state.combo_did_cast = true
 		else
 			H.begin_pending_cast(me, id, sent_ent, target, used_pos, now, true)
 		end
@@ -4964,15 +4918,16 @@ function H.update_orb_tracker(me, now)
 			local dx, dy = 1, 0
 			if state.manual_orb_dir then
 				dx, dy = state.manual_orb_dir.x, state.manual_orb_dir.y
-			elseif Entity.GetRotation then
-				local fwd = Entity.GetRotation(me):GetForward():Normalized()
-				dx, dy = fwd.x, fwd.y
+			else
+				local fwd = H.get_forward(me)
+				if fwd then dx, dy = fwd.x, fwd.y end
 			end
 			local is_fj = state.fountain_jaunt ~= nil
-			local is_esc = ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.85)
+			local is_wave_o = (now - (state.wave_clear_orb_thrown_at or 0)) <= 0.85
+			local is_esc = (not is_wave_o) and (ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.85))
 			local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
 			local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 0.65
-			local is_manual_orb = (manual_fired or not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb)
+			local is_manual_orb = (manual_fired or not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o)
 			local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
 			local life_est = is_curved and (is_fj and 4.95 or 3.0) or (orb_max / orb_speed)
 			if is_combo_orb then life_est = math.min(life_est, 3.0) end
@@ -4988,6 +4943,7 @@ function H.update_orb_tracker(me, now)
 				cast_time = manual_fired and state.manual_orb_cast_at or now,
 				max_life = life_est,
 				is_escape = is_esc,
+				is_wave_clear = is_wave_o,
 				is_combo = is_combo_orb,
 				is_fountain_jaunt = is_fj,
 				is_manual = is_manual_orb,
@@ -5062,10 +5018,11 @@ function H.update_orb_tracker(me, now)
 				local dist = math.max(1000, lp.max_dist or 1950)
 				local traveled = lp.start_position and lp.position and H.dist2d(lp.start_position, lp.position) or 0
 				local is_fj = state.fountain_jaunt ~= nil
-				local is_esc = (now - state.escape_orb_thrown_at) <= 0.85
+				local is_wave_o = (now - (state.wave_clear_orb_thrown_at or 0)) <= 1.2
+				local is_esc = (not is_wave_o) and ((now - state.escape_orb_thrown_at) <= 0.85)
 				local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 1.2)
 				local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 1.2
-				local is_manual_orb = (not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb)
+				local is_manual_orb = (not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o)
 				local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 1.2)
 				local rl = is_curved and (is_fj and 4.95 or 3.0) or (dist / spd)
 				if is_combo_orb then rl = math.min(rl, 3.0) end
@@ -5081,6 +5038,7 @@ function H.update_orb_tracker(me, now)
 					cast_time = now - (traveled / spd),
 					max_life = rl,
 					is_escape = is_esc,
+					is_wave_clear = is_wave_o,
 					is_combo = is_combo_orb,
 					is_fountain_jaunt = is_fj,
 					is_manual = is_manual_orb,
@@ -5167,8 +5125,8 @@ function H.get_escape_target_pos(me)
 	local mp = Entity.GetAbsOrigin(me)
 	local mode = ui.escape_dir:Get()
 	if mode == 1 then
-		return Input.GetWorldCursorPos()
-	elseif mode == 2 then
+		return Input.GetWorldCursorPos() or H.get_fountain_pos(me)
+	elseif mode == 2 and mp then
 		local sx, sy, cnt = 0, 0, 0
 		for _, tr in pairs(state.enemies) do
 			if tr.alive and not tr.dormant and tr.pos and H.dist2d(mp, tr.pos) <= 1400 then
@@ -5420,7 +5378,8 @@ function H.run_escape(me, now)
 	if H.tick_pending_cast(me, now) then return true end
 
 	local mp = Entity.GetAbsOrigin(me)
-	local fwd = Entity.GetRotation and Entity.GetRotation(me):GetForward():Normalized() or nil
+	if not mp then return false end
+	local fwd = H.get_forward(me)
 	local esc_pos = H.get_escape_target_pos(me)
 	local phased = H.is_phased(me)
 	local phase_rem = phased and H.phase_remaining(me) or 0
@@ -5965,18 +5924,6 @@ function H.get_combo_keep_dist(me)
 	return atk_r, eff_keep, kite_on, keep_on
 end
 
-function H.hold_no_stray_attack(me, now)
-	if H.is_hero_channelling(me) or state.pending_cast then return end
-	if H.queue_len() >= 2 then return end
-	if not NPC.IsAttacking(me) then return end
-	if now - (state.last_hold_at or 0) < 0.14 then return end
-	local pl = Players.GetLocal()
-	if pl then
-		Player.HoldPosition(pl, me, false, false, false, K.ORDER_ID)
-		state.last_hold_at = now
-	end
-end
-
 function H.move_step(me, target, tr, now, force_kite)
 	if H.queue_len() >= 2 then return end
 	local mp = Entity.GetAbsOrigin(me)
@@ -6226,10 +6173,10 @@ function H.control_units(me, target, now)
 	local my_team = Entity.GetTeamNum(me)
 	local ordered = false
 	for _, u in ipairs(NPCs.GetAll() or {}) do
-		if u and u ~= me and Entity.IsAlive(u) and not Entity.IsDormant(u)
+		if u and not H.same_entity(u, me) and Entity.IsAlive(u) and not Entity.IsDormant(u)
 			and Entity.GetTeamNum(u) == my_team and not NPC.IsStructure(u) and not NPC.IsCourier(u) then
 			local owner = Entity.GetOwner(u) or (Entity.RecursiveGetOwner and Entity.RecursiveGetOwner(u))
-			if owner == me or owner == pl then
+			if H.same_entity(owner, me) or H.same_entity(owner, pl) then
 				local is_illu = NPC.IsIllusion(u)
 				local is_summon = (not is_illu) and (not Entity.IsHero(u))
 				if (is_illu and allow_illus) or (is_summon and allow_summons) then
@@ -6348,7 +6295,7 @@ end
 
 function H.combo_build_ctx(me, target, now, break_phase)
 	local mp = Entity.GetAbsOrigin(me)
-	local fwd = Entity.GetRotation and Entity.GetRotation(me):GetForward():Normalized() or nil
+	local fwd = H.get_forward(me)
 	local esc_pos = H.get_escape_target_pos(me)
 	local tr = target and state.enemies[target] or nil
 	local tp = (target and tr) and H.target_pos(target, tr) or nil
@@ -6358,12 +6305,10 @@ function H.combo_build_ctx(me, target, now, break_phase)
 		or NPC.HasModifier(me, "modifier_item_ultimate_scepter")
 		or NPC.HasModifier(me, "modifier_item_ultimate_scepter_consumed")
 		or (NPC.GetItem(me, "item_ultimate_scepter", true) ~= nil)
-	local has_shard = NPC.HasShard(me)
 	local coil_pierce = H.has_coil_bkb_pierce(me)
 	local my_hp = H.hp_pct(me)
 
 	local nearby_enemies = 0
-	local nearby_close = 0
 	local danger_close = false
 	local enemy_attacking_near = false
 	local closest_enemy_d = math.huge
@@ -6374,7 +6319,6 @@ function H.combo_build_ctx(me, target, now, break_phase)
 			local ed = H.dist2d(mp, htr.pos)
 			if ed < closest_enemy_d then closest_enemy_d = ed end
 			if ed <= 950 then nearby_enemies = nearby_enemies + 1 end
-			if ed <= 620 then nearby_close = nearby_close + 1 end
 			if ed <= 750 then danger_close = true end
 			if ed <= 680 and not htr.stunned and not htr.is_hex and (NPC.IsAttacking(h) or (htr.is_casting == true)) then
 				enemy_attacking_near = true
@@ -6406,17 +6350,13 @@ function H.combo_build_ctx(me, target, now, break_phase)
 	local c_range, c_rad = H.get_coil_stats(me, coil or H.get_action_entity(me, "coil"))
 	local ok_orb, orb = H.can_cast_action(me, "orb", break_phase)
 	local ok_jaunt, jaunt = H.can_cast_action(me, "jaunt", true)
-	local ok_phase, phase = H.can_cast_action(me, "phase", false)
 	local ok_blink, blink = false, nil
 	if ui.items_enable:Get() then
 		ok_blink, blink = H.can_cast_action(me, "blink", true)
 	end
-	local blink_ent = select(1, H.get_action_entity(me, "blink"))
-	local blink_cd = blink_ent and Ability.GetCooldown(blink_ent) or 99
 
 	local orb_rem = H.orb_remaining_time(now)
 	local orb_dist = (state.orb and state.orb.pos and mp) and H.dist2d(mp, state.orb.pos) or 0
-	local orb_max_d = (state.orb and state.orb.max_dist) or 1950
 	local orb_to_enemy = (state.orb and state.orb.pos and tp) and H.dist2d(state.orb.pos, tp) or orb_dist
 
 	local hard_rem = (tr and math.max(0, (tr.hard_disable_end or 0) - now)) or 0
@@ -6441,13 +6381,10 @@ function H.combo_build_ctx(me, target, now, break_phase)
 		my_hp = my_hp,
 		exit_hp = ui.elusive_exit_hp:Get() or 50,
 		has_scepter = has_scepter,
-		has_shard = has_shard,
 		coil_pierce = coil_pierce,
 		coil_active = coil_active,
-		coil_rem = coil_rem,
 		scepter_coil_active = scepter_coil_active,
 		nearby_enemies = nearby_enemies,
-		nearby_close = nearby_close,
 		danger_close = danger_close,
 		enemy_attacking_near = enemy_attacking_near,
 		incoming_threat = incoming_threat,
@@ -6456,7 +6393,6 @@ function H.combo_build_ctx(me, target, now, break_phase)
 		use_rift = ui.combo_abilities:Get(K.SPELLS.rift.menu),
 		use_orb = ui.combo_abilities:Get(K.SPELLS.orb.menu),
 		use_jaunt = ui.combo_abilities:Get(K.SPELLS.jaunt.menu),
-		use_phase = ui.combo_abilities:Get(K.SPELLS.phase.menu),
 		ok_rift = ok_rift,
 		rift = rift,
 		r_dist = r_dist,
@@ -6469,19 +6405,14 @@ function H.combo_build_ctx(me, target, now, break_phase)
 		orb = orb,
 		ok_jaunt = ok_jaunt,
 		jaunt = jaunt,
-		ok_phase = ok_phase,
-		phase = phase,
 		ok_blink = ok_blink,
 		blink = blink,
-		blink_cd = blink_cd,
 		orb_rem = orb_rem,
 		orb_dist = orb_dist,
-		orb_max_d = orb_max_d,
 		orb_to_enemy = orb_to_enemy,
 		hard_rem = hard_rem,
 		air_rem = air_rem,
 		target_locked = (tr ~= nil) and (tr.silenced or hard_rem > 0.25 or tr.is_hex),
-		is_eth = (target and tr) and H.is_target_ethereal(target, tr) or false,
 		sit = sit,
 	}
 end
@@ -6521,8 +6452,6 @@ function H.combo_cast_reposition_blink(ctx, allow_in_phase, emergency)
 	local sent, sent_ent, used_pos = H.cast_order(ctx.me, "blink", nil, blink_pt, true)
 	if sent then
 		state.escape_blinked_at = ctx.now
-		state.combo_phase_mode = nil
-		state.combo_phase_stalled_round = false
 		state.safe_casts = 0
 		state.safe_used = {}
 		H.begin_pending_cast(ctx.me, "blink", sent_ent, nil, used_pos, ctx.now, false)
@@ -6912,7 +6841,6 @@ function H.run_combo_pro(ctx)
 			if orb_expiring or enemy_on_me or post_dump_flank then
 				local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
 				if sent then
-					state.combo_phase_stalled_round = false
 					-- Only queue post-Jaunt self-cyclone under Scepter Coil (>=1.5s left), 1v2+, or incoming threat (not safe 1v1!)
 					local has_ww_item = H.can_cast_action(ctx.me, "wind_waker", true)
 					local need_ww_after = ww_ready and (ctx.scepter_coil_active or ctx.nearby_enemies >= 2 or ctx.incoming_threat)
@@ -7047,8 +6975,6 @@ function H.run_combo_pro(ctx)
 			local sent, sent_ent = H.cast_order(ctx.me, "refresher", nil, nil, true)
 			if sent then
 				state.combo_engaged = false
-				state.combo_did_cast = false
-				state.combo_phase_stalled_round = false
 				state.safe_casts = 0
 				state.safe_used = {}
 				H.begin_pending_cast(ctx.me, "refresher", sent_ent, nil, nil, ctx.now, false)
@@ -7095,15 +7021,11 @@ end
 -- Main Combo Entrypoint
 -- ============================================================================
 function H.run_combo(me, target, now)
-	-- 1. Target-switch cleanup (keep active safe_stall intact so Phase Shift -> Jaunt -> Wind Waker finishes cleanly!)
+	-- 1. Target-switch cleanup
 	if target ~= state.combo_last_target then
-		state.combo_did_cast = false
 		state.combo_engaged = false
-		if state.combo_phase_mode ~= "safe_stall" then
-			state.combo_phase_stalled_round = false
-			state.safe_casts = 0
-			state.safe_used = {}
-		end
+		state.safe_casts = 0
+		state.safe_used = {}
 		state.pending_cast = nil
 		state.pending_linken = nil
 		state.combo_last_target = target
@@ -7318,13 +7240,9 @@ function H.run_auto_coil(me, now)
 	if (not latched) and H.hp_pct(me) < (ui.auto_coil_hp:Get() or 20) then return false end
 	if not H.can_issue_auto_order() then return false end
 	local min_e = latched and math.max(1, (ui.auto_coil_min:Get() or 3) - 1) or (ui.auto_coil_min:Get() or 3)
-	local prev_coil_t = state.coil_cast_at or 0
 	local fired = H.execute_best_coil(me, min_e, ui.auto_coil_blink:Get(), ui.auto_coil_rift:Get(), now)
 	if fired then
 		H.mark_auto_order_tick()
-		if (state.coil_cast_at or 0) > prev_coil_t then
-			state.auto_coil_cast_at = now
-		end
 	end
 	return fired
 end
@@ -7516,6 +7434,7 @@ function H.run_auto_dodge(me, in_active_action, now)
 	state.last_dodge_tick = now
 
 	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return false end
 	local hull = (NPC.GetHullRadius(me) or 24) + 28
 	local lead = ((ui.dodge_lead_ms:Get() or 110) / 1000.0) + H.ping()
 
@@ -7631,7 +7550,8 @@ function H.run_auto_dodge(me, in_active_action, now)
 				if in_active_action then
 					state.dodge_release_until = now + 0.20
 				elseif not NPC.IsAttacking(me) then
-					NPC.MoveTo(me, Input.GetWorldCursorPos(), false, false, false, true, K.ORDER_ID, false)
+					local cp = Input.GetWorldCursorPos()
+					if cp then NPC.MoveTo(me, cp, false, false, false, true, K.ORDER_ID, false) end
 				end
 			end
 		end
@@ -7749,13 +7669,16 @@ function H.run_auto_dodge(me, in_active_action, now)
 	if ui.dodge_anim:Get() then
 		for key, pc in pairs(state.phase_casts) do
 			if pc.unit and Entity.IsAlive(pc.unit) and not Entity.IsDormant(pc.unit) then
-				local d = H.dist2d(mp, Entity.GetAbsOrigin(pc.unit))
-				local eta = pc.hit_time - now
-				local angle_ok = (not pc.dir) or H.is_facing_pos(pc.unit, mp, 0.72)
-				if angle_ok and d <= pc.radius and eta <= lead and eta >= -0.05 then
-					if H.trigger_dodge(me, mp, eta, 0.28, "Cast phase (" .. tostring(pc.ab_name) .. ")", true, now) then
-						state.phase_casts[key] = nil
-						return true
+				local up = Entity.GetAbsOrigin(pc.unit)
+				if up then
+					local d = H.dist2d(mp, up)
+					local eta = pc.hit_time - now
+					local angle_ok = (not pc.dir) or H.is_facing_pos(pc.unit, mp, 0.72)
+					if angle_ok and d <= pc.radius and eta <= lead and eta >= -0.05 then
+						if H.trigger_dodge(me, mp, eta, 0.28, "Cast phase (" .. tostring(pc.ab_name) .. ")", true, now) then
+							state.phase_casts[key] = nil
+							return true
+						end
 					end
 				end
 			end
@@ -7764,13 +7687,16 @@ function H.run_auto_dodge(me, in_active_action, now)
 		-- Backup: OnUnitAnimation triggers
 		for idx, at in pairs(state.anim_threats) do
 			if at.unit and Entity.IsAlive(at.unit) and not Entity.IsDormant(at.unit) then
-				local d = H.dist2d(mp, Entity.GetAbsOrigin(at.unit))
-				local eta = at.hit_time - now
-				local angle_ok = (not at.dir) or H.is_facing_pos(at.unit, mp, 0.72)
-				if angle_ok and d <= at.radius and eta <= lead and eta >= -0.04 then
-					if H.trigger_dodge(me, mp, eta, 0.26, "Enemy AoE anim (" .. tostring(at.ab_name) .. ")", true, now) then
-						state.anim_threats[idx] = nil
-						return true
+				local up = Entity.GetAbsOrigin(at.unit)
+				if up then
+					local d = H.dist2d(mp, up)
+					local eta = at.hit_time - now
+					local angle_ok = (not at.dir) or H.is_facing_pos(at.unit, mp, 0.72)
+					if angle_ok and d <= at.radius and eta <= lead and eta >= -0.04 then
+						if H.trigger_dodge(me, mp, eta, 0.26, "Enemy AoE anim (" .. tostring(at.ab_name) .. ")", true, now) then
+							state.anim_threats[idx] = nil
+							return true
+						end
 					end
 				end
 			end
@@ -7942,7 +7868,8 @@ function H.run_auto_ks(me, now)
 						if ok and coil then
 							local c_range, c_rad = H.get_coil_stats(me, coil)
 							if dist <= (c_range + c_rad - 20) then
-								local raw = Ability.GetLevelSpecialValueFor(coil, "coil_initial_damage") or Ability.GetLevelSpecialValueFor(coil, "damage") or 0
+								local raw = Ability.GetLevelSpecialValueFor(coil, "coil_initial_damage") or 0
+								if raw <= 0 then raw = Ability.GetLevelSpecialValueFor(coil, "damage") or 0 end
 								if raw > 0 and H.magic_damage_to(me, h, raw) > (hp + regen * 0.2) then
 									local pred = H.predict_enemy_pos(h, 0.12 + H.ping(), now) or tr.pos
 									local sent, sent_ent, used_pos = H.cast_order(me, "coil", nil, H.extend2d(mp, pred, math.min(H.dist2d(mp, pred), c_range - 10)), true)
@@ -8079,6 +8006,7 @@ function H.run_auto_coil_break(me, now)
 	local tools = { "force_staff", "hurricane_pike", "psychic_headband", "harpoon" }
 	for h, tr in pairs(state.enemies) do
 		if tr.alive and not tr.dormant and tr.is_coiled and tr.pos and H.is_real_enemy_hero(h)
+			and H.dist2d(anchor, tr.pos) <= 650
 			and not tr.invuln and not tr.out_of_game and not tr.immune and not tr.linken and not tr.lotus then
 			local d_me = H.dist2d(mp, tr.pos)
 			for i = 1, #tools do
@@ -8091,16 +8019,20 @@ function H.run_auto_coil_break(me, now)
 				else
 					tool_enabled = ui.items_enable:Get() and (H.is_linken_breaker_enabled(id) or H.is_escape_item_enabled(id))
 				end
-				local ok, ent, def = tool_enabled and H.can_cast_action(me, id, false) or false, nil, nil
-				if ok then ok, ent, def = H.can_cast_action(me, id, false) end
+				local ok, ent, def = false, nil, nil
+				if tool_enabled then
+					ok, ent, def = H.can_cast_action(me, id, false)
+				end
 				if ok and ent and def then
 					local r = H.spell_cast_range(me, ent, def, id)
 					if d_me <= (r + 10) then
 						local will_break = false
 						if id == "force_staff" then
-							local efwd = Entity.GetRotation(h):GetForward():Normalized()
-							local end_p = Vector(tr.pos.x + efwd.x * 600, tr.pos.y + efwd.y * 600, tr.pos.z)
-							will_break = H.dist2d(anchor, end_p) > 615
+							local efwd = H.get_forward(h)
+							if efwd then
+								local end_p = Vector(tr.pos.x + efwd.x * 600, tr.pos.y + efwd.y * 600, tr.pos.z)
+								will_break = H.dist2d(anchor, end_p) > 615
+							end
 						elseif id == "hurricane_pike" then
 							-- Hurricane Pike on enemy pushes them 450u directly AWAY from Puck
 							local end_p = H.extend2d(mp, tr.pos, d_me + 450)
@@ -8109,7 +8041,9 @@ function H.run_auto_coil_break(me, now)
 							local end_p = H.extend2d(mp, tr.pos, d_me + 400)
 							will_break = H.dist2d(anchor, end_p) > 615
 						elseif id == "harpoon" then
-							local end_p = H.extend2d(tr.pos, mp, math.max(0, d_me - 160))
+							-- Harpoon pulls target toward Puck (~350u pull, stopping ~150u from Puck)
+							local pull_d = math.min(350, math.max(0, d_me - 150))
+							local end_p = H.extend2d(tr.pos, mp, pull_d)
 							will_break = H.dist2d(anchor, end_p) > 615
 						end
 						if will_break then
@@ -8165,10 +8099,19 @@ function H.run_wave_clear(me, now)
 	local ok_jaunt, jaunt = H.can_cast_action(me, "jaunt", true)
 	local orb_rem = H.orb_remaining_time(now)
 	local orb_dist = (state.orb and state.orb.pos) and H.dist2d(mp, state.orb.pos) or 0
+	local orb_pos_safe = true
+	if state.orb and state.orb.pos then
+		for _, tr in pairs(state.enemies) do
+			if tr.alive and not tr.dormant and tr.pos and H.dist2d(state.orb.pos, tr.pos) <= 450 then
+				orb_pos_safe = false
+				break
+			end
+		end
+	end
 
-	-- Inside Phase Shift: Jaunt out as soon as Orb is far enough or Phase/Orb is ending
+	-- Inside Phase Shift: Jaunt out as soon as Orb is far enough or Phase/Orb is ending (only if Orb endpoint is safe!)
 	if H.is_phased(me) then
-		if state.orb and ok_jaunt and jaunt and (orb_rem <= 0.35 or orb_dist >= 850 or H.phase_remaining(me) <= 0.28) then
+		if state.orb and orb_pos_safe and ok_jaunt and jaunt and (orb_rem <= 0.35 or orb_dist >= 850 or H.phase_remaining(me) <= 0.28) then
 			local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
 			if sent then
 				H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
@@ -8193,7 +8136,7 @@ function H.run_wave_clear(me, now)
 		local orb_pt = H.extend2d(mp, aim_target, 1300)
 		local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, orb_pt, true)
 		if sent then
-			state.escape_orb_thrown_at = now
+			state.wave_clear_orb_thrown_at = now
 			H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
 			H.dbg("Wave Clear: Safe Escape Orb launched!")
 			return true
@@ -8229,7 +8172,7 @@ function H.run_wave_clear(me, now)
 				end
 			end
 		end
-		if ((not ok_rift) and orb_dist >= 650) or orb_rem <= 0.35 then
+		if orb_pos_safe and (((not ok_rift) and orb_dist >= 650) or orb_rem <= 0.35) then
 			local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
 			if sent then
 				H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
@@ -8301,10 +8244,10 @@ function R.is_my_hero_hud_active(me)
 	local pl = Players.GetLocal()
 	if not pl then return false end
 	local sel = Player.GetSelectedUnits(pl)
-	if type(sel) ~= "table" or #sel == 0 or sel[1] ~= me then return false end
+	if type(sel) ~= "table" or #sel == 0 or not H.same_entity(sel[1], me) then return false end
 	if Player.GetTeamPlayer then
 		local tp = Player.GetTeamPlayer(pl, R.team_player_buf)
-		if tp and tp.override_selection_entity and Entity.IsNPC(tp.override_selection_entity) and tp.override_selection_entity ~= me then
+		if tp and tp.override_selection_entity and Entity.IsNPC(tp.override_selection_entity) and not H.same_entity(tp.override_selection_entity, me) then
 			return false
 		end
 	end
@@ -8546,6 +8489,7 @@ end
 
 function R.draw_world_visuals(me, scr, now)
 	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return end
 	local vis_master = ui.vis_enable and ui.vis_enable:Get() == true
 	local pulse = 0.5 + 0.5 * math.sin((os.clock() or 0) * 5.2)
 
@@ -8588,10 +8532,12 @@ function R.draw_world_visuals(me, scr, now)
 						local t = bc.targets[i]
 						if t and Entity.IsAlive(t) and not Entity.IsDormant(t) then
 							local tpos = Entity.GetAbsOrigin(t)
-							local tp, tvis = Render.WorldToScreen(Vector(tpos.x, tpos.y, tpos.z + 12))
-							if tvis and not R.is_in_minimap(tp, scr, now) then
-								Render.Line(c_sp, tp, Color(col.r, col.g, col.b, 65), 3.6)
-								Render.Line(c_sp, tp, Color(col.r, col.g, col.b, 200), 1.5)
+							if tpos then
+								local tp, tvis = Render.WorldToScreen(Vector(tpos.x, tpos.y, tpos.z + 12))
+								if tvis and not R.is_in_minimap(tp, scr, now) then
+									Render.Line(c_sp, tp, Color(col.r, col.g, col.b, 65), 3.6)
+									Render.Line(c_sp, tp, Color(col.r, col.g, col.b, 200), 1.5)
+								end
 							end
 						end
 					end
@@ -8654,7 +8600,7 @@ function R.draw_world_visuals(me, scr, now)
 		-- 3. Phase Shift Facing & 0-Turn Blink Helper
 		if ui.vis_phase:Get() and H.is_phased(me) then
 			local rem = H.phase_remaining(me)
-			local fwd = Entity.GetRotation(me):GetForward():Normalized()
+			local fwd = H.get_forward(me) or Vector(1, 0, 0)
 			local blink = H.get_action_entity(me, "blink")
 			local blink_cd = blink and Ability.GetCooldown(blink) or -1
 			local b_ready = blink and blink_cd <= 0
@@ -8682,7 +8628,8 @@ function R.draw_world_visuals(me, scr, now)
 			end
 			if v1 then
 				local phase_ab = H.get_action_entity(me, "phase")
-				local max_d = (phase_ab and Ability.GetLevelSpecialValueFor(phase_ab, "duration")) or 3.25
+				local max_d = (phase_ab and Ability.GetLevelSpecialValueFor(phase_ab, "duration")) or 0
+				if max_d <= 0 then max_d = 3.25 end
 				local frac = H.clamp(rem / math.max(0.1, max_d), 0, 1)
 				Render.Circle(s1, 34, Color(0, 0, 0, 145), 5.0, 270, 1.0, true, 40)
 				Render.Circle(s1, 34, Color(arc_col.r, arc_col.g, arc_col.b, 70), 6.0, 270, frac, true, 40)
@@ -8807,17 +8754,8 @@ end
 -- State Reset
 -- ============================================================================
 function H.reset_combo_transient()
-	state.combo_did_cast = false
 	state.combo_engaged = false
 	state.ww_after_jaunt_until = 0
-	state.combo_phase_mode = nil
-	state.combo_phase_entered = false
-	state.combo_phase_started_at = 0
-	state.combo_phase_until = 0
-	state.combo_phase_release_until = 0
-	state.combo_phase_stalled_round = false
-	state.safe_phase = "ready"
-	state.safe_phase_at = 0
 	state.safe_casts = 0
 	state.safe_used = {}
 	state.coil_combo_cast_at = 0
@@ -8834,7 +8772,6 @@ function H.reset_state()
 	state.eblade_flight = nil
 	state.pending_cast = nil
 	state.pending_linken = nil
-	state.last_order_at = 0
 	state.last_self_item_at = 0
 	state.last_neutral_save_at = 0
 	state.last_manual_t = 0
@@ -8844,8 +8781,6 @@ function H.reset_state()
 	state.last_attack_at = 0
 	state.last_atk_launch_at = 0
 	state.last_atk_target = nil
-	state.was_attacking = false
-	state.last_hold_at = 0
 	state.last_unit_order_at = 0
 	state.block_orders_until = 0
 	state.grenade_target_cd = {}
@@ -8858,10 +8793,10 @@ function H.reset_state()
 	state.coil_cast_at = 0
 	state.coil_cast_pos = nil
 	state.coil_combo_cast_at = 0
-	state.auto_coil_cast_at = 0
 	state.auto_scepter_phase_at = 0
 	state.combo_orb_thrown_at = 0
 	state.escape_orb_thrown_at = 0
+	state.wave_clear_orb_thrown_at = 0
 	state.escape_blinked_at = 0
 	state.escape_invis_at = 0
 	state.fountain_jaunt = nil
@@ -10378,11 +10313,8 @@ function script.OnUpdate()
 		return
 	end
 
-	if H.run_auto_wand_faerie(me, now, escape_down) then
-		return
-	end
-
 	if escape_down then
+		H.run_auto_wand_faerie(me, now, true)
 		H.run_escape(me, now)
 		return
 	end
@@ -10402,6 +10334,8 @@ function script.OnUpdate()
 		end
 	end
 
+	H.run_auto_wand_faerie(me, now, false)
+
 	if coil_down then
 		-- Step 1: Execute optimal Blink + Dream Coil + Waning Rift (exact original behavior)
 		if H.execute_best_coil(me, 1, true, true, now) then
@@ -10415,8 +10349,11 @@ function script.OnUpdate()
 		if target then
 			H.run_combo(me, target, now)
 		elseif now - state.last_move_at >= 0.14 and H.queue_len() < 2 and not state.pending_cast then
-			NPC.MoveTo(me, Input.GetWorldCursorPos(), false, false, false, false, K.ORDER_ID, false)
-			state.last_move_at = now
+			local cp = Input.GetWorldCursorPos()
+			if cp then
+				NPC.MoveTo(me, cp, false, false, false, false, K.ORDER_ID, false)
+				state.last_move_at = now
+			end
 		end
 		return
 	end
@@ -10459,7 +10396,7 @@ end
 function script.OnKeyEvent(data)
 	if H.upd_on_key(data) == false then return false end
 	if not ui.enable:Get() then return true end
-	if data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
+	if not data or data.key ~= Enum.ButtonCode.KEY_MOUSE1 then return true end
 
 	local mx, my = Input.GetCursorPos()
 
@@ -10507,14 +10444,18 @@ function script.OnPrepareUnitOrders(data)
 					end
 				end
 			elseif aname == K.SPELLS.coil.ability then
-				state.coil_cast_pos = H.copy_vec(data.position)
-				state.coil_cast_at = now
-			elseif ui.orb_max_range:Get() then
+				if not data.queue and (Ability.GetCooldown(data.ability) or 0) <= 0.05 then
+					state.coil_cast_pos = H.copy_vec(data.position)
+					state.coil_cast_at = now
+				end
+			elseif ui.orb_max_range:Get() and not data.queue then
 				for i = 1, #K.ITEMS.blink.names do
 					if aname == K.ITEMS.blink.names[i] then
 						local mp = Entity.GetAbsOrigin(me)
 						local max_r = H.spell_cast_range(me, data.ability, K.ITEMS.blink, "blink")
-						if H.dist2d(mp, data.position) > max_r then
+						if mp and (Ability.GetCooldown(data.ability) or 0) <= 0.05
+							and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ROOTED)
+							and H.dist2d(mp, data.position) > max_r then
 							Ability.CastPosition(data.ability, H.extend2d(mp, data.position, max_r - 20), false, false, true, K.ORDER_ID, false)
 							return false
 						end
@@ -10538,12 +10479,13 @@ function script.OnProjectile(data)
 		end
 		return
 	end
-	if data.target ~= me then return end
+	if not H.same_entity(data.target, me) then return end
 	if data.source and Entity.IsSameTeam(me, data.source) then return end
 
 	local speed = (data.moveSpeed and data.moveSpeed > 0) and data.moveSpeed or 1000
 	local src_pos = (data.source and Entity.IsEntity(data.source)) and Entity.GetAbsOrigin(data.source) or nil
 	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return end
 	local dist = src_pos and H.dist2d(src_pos, mp) or 600
 	local now = H.now()
 	local impact_t = now + (dist / speed)
@@ -10587,15 +10529,17 @@ function script.OnLinearProjectileCreate(data)
 	local recent_orb_cast = (state.pending_cast and state.pending_cast.id == "orb")
 		or ((now - (state.last_orb_cast_at or 0)) <= 0.45)
 		or ((now - (state.escape_orb_thrown_at or 0)) <= 0.80)
+		or ((now - (state.wave_clear_orb_thrown_at or 0)) <= 0.80)
 	local looks_like_orb = fname:find("illusory_orb", 1, true) ~= nil
 		or fname:find("puck_orb", 1, true) ~= nil
-		or (data.source == me and (fname:find("puck", 1, true) ~= nil or (speed >= 450 and speed <= 1250)))
+		or (H.same_entity(data.source, me) and (fname:find("puck", 1, true) ~= nil or (speed >= 450 and speed <= 1250)))
 		or ((not data.source) and near_me and speed >= 500 and speed <= 1200 and (state.orb ~= nil or recent_orb_cast))
 
-	if looks_like_orb and (data.source == me or ((not data.source) and near_me)) then
+	if looks_like_orb and (H.same_entity(data.source, me) or ((not data.source) and near_me)) then
 		local prev = state.orb
 		local is_fj = (state.fountain_jaunt ~= nil) or (prev and prev.is_fountain_jaunt == true)
-		local is_esc = ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.65) or (prev and prev.is_escape == true)
+		local is_wave_o = ((now - (state.wave_clear_orb_thrown_at or 0)) <= 0.85) or (prev and prev.is_wave_clear == true)
+		local is_esc = (not is_wave_o) and (ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.65) or (prev and prev.is_escape == true))
 		local is_combo_orb = (not is_fj) and (not ui.escape_key:IsDown())
 			and (((now - (state.combo_orb_thrown_at or 0)) <= 0.85) or (prev and prev.is_combo == true))
 		local orb_ab = H.get_action_entity(me, "orb")
@@ -10611,7 +10555,7 @@ function script.OnLinearProjectileCreate(data)
 		local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 0.65
 		local is_manual_orb = (prev and prev.is_manual == true)
 			or ((now - (state.manual_orb_cast_at or 0)) <= 0.85)
-			or ((not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb))
+			or ((not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o))
 		state.orb = {
 			handle = data.handle,
 			origin = data.origin,
@@ -10624,6 +10568,7 @@ function script.OnLinearProjectileCreate(data)
 			cast_time = now,
 			max_life = raw_life,
 			is_escape = is_esc,
+			is_wave_clear = is_wave_o,
 			is_combo = is_combo_orb,
 			is_fountain_jaunt = is_fj,
 			is_manual = is_manual_orb,
@@ -10691,21 +10636,16 @@ end
 
 function script.OnModifierDestroy(npc, mod)
 	local me = Heroes.GetLocal()
-	if me and npc == me and mod and Modifier.GetName(mod) == "modifier_puck_phase_shift" then
+	if me and H.same_entity(npc, me) and mod and Modifier.GetName(mod) == "modifier_puck_phase_shift" then
 		local now = H.now()
 		state.dodge_phase_until = 0
 		state.dodge_release_until = 0
-		state.combo_phase_mode = nil
-		state.combo_phase_entered = false
-		state.combo_phase_started_at = 0
-		state.combo_phase_until = 0
-		state.combo_phase_release_until = 0
 		-- Zero-tick post-Phase-Shift defensive burst: reset throttles and pop defensive items immediately!
 		state.last_self_item_at = 0
 		state.last_neutral_save_at = 0
 		state.post_phase_fast_until = now + 0.35
 		if ui.enable:Get() and Entity.IsAlive(me) and not H.is_self_cycloned(me) then
-			local in_combo = (not Input.IsInputCaptured()) and ui.combo_key:IsDown()
+			local in_combo = (not Input.IsInputCaptured()) and (ui.combo_key:IsDown() or ui.coil_key:IsDown())
 			H.try_self_items(me, now, true, in_combo, true)
 			H.try_neutral_saves(me, in_combo, now, true, true)
 		end
