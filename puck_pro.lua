@@ -1,4 +1,4 @@
--- Puck Pro v3.5.8 for Umbrella API v2.0
+-- Puck Pro v3.6.0 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.5.8",
+		pkp_upd_status_lbl = "v3.6.0",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -519,6 +519,21 @@ local localization = qLocalization.new({
 		pkp_vis_phase_tip = "Shows 0-turn instant Blink arrow, progress ring, and Blink cooldown timer while phased.",
 		pkp_vis_tether = "Draw Dream Coil Break Radius (600)",
 		pkp_vis_tether_tip = "Draws the true 600-unit Dream Coil break zone and tension lines to coiled enemies.",
+		pkp_vis_killable = "Killable Indicator (Magic Burst)",
+		pkp_vis_killable_tip = "Shows a compact KILLABLE badge above enemies when your ready magic burst can finish them.",
+		pkp_vis_blink_cd = "Blink Damage Cooldown Timer",
+		pkp_vis_blink_cd_tip = "Displays a compact 3-second countdown below Puck when Blink Dagger is on damage cooldown.",
+		pkp_hud_killable = "KILLABLE",
+		pkp_auto_coil_break = "Force Dream Coil Break (Force / Pike / Harpoon)",
+		pkp_auto_coil_break_tip = "Automatically uses Force Staff, Hurricane Pike, Psychic Headband, or Harpoon to push/pull coiled enemies past the 600u break radius.",
+		pkp_wave_clear_key = "Safe Split-Push / Wave Clear",
+		pkp_wave_clear_key_tip = "Hold to clear a creep wave safely: Illusory Orb toward safety -> Waning Rift -> Phase Shift (if enemies near) -> Ethereal Jaunt out.",
+		pkp_bind_wave_clear = "Puck Pro: Safe Wave Clear",
+		pkp_eul_anti_setup = "Anti-Setup Eul Guard",
+		pkp_eul_anti_setup_tip = "Avoid self-casting stationary Eul's Scepter when nearby enemies have ready setup stuns (Chrono, Call, RP, Hex, etc.); prefers Blink/Jaunt or Wind Waker.",
+		pkp_auto_wand_faerie = "Auto Magic Wand / Faerie Fire",
+		pkp_auto_wand_faerie_tip = "Automatically pops Magic Stick, Magic Wand, Holy Locket, or Faerie Fire on low HP or before lethal damage when Phase Shift is unavailable.",
+		pkp_wand_hp_pct = "Wand / Faerie HP%",
 
 		-- Additional Settings
 		pkp_target_style = "Target Lock Style",
@@ -595,7 +610,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.5.8",
+		pkp_upd_status_lbl = "v3.6.0",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -812,6 +827,21 @@ local localization = qLocalization.new({
 		pkp_vis_phase_tip = "Показывает стрелку 0-turn Blink, кольцо длительности и КД Блинка в фазе.",
 		pkp_vis_tether = "Радиус разрыва Dream Coil (600)",
 		pkp_vis_tether_tip = "Рисует реальную зону разрыва 600 ед. вокруг центра Dream Coil и линии натяжения к врагам.",
+		pkp_vis_killable = "Индикатор «Убиваю с прокаста»",
+		pkp_vis_killable_tip = "Показывает компактную метку на врагах, которых хватает убить текущим маг-прокастом.",
+		pkp_vis_blink_cd = "Таймер КД Blink от урона (3с)",
+		pkp_vis_blink_cd_tip = "Показывает отсчёт 3-секундного КД сбитого Blink Dagger прямо под Паком.",
+		pkp_hud_killable = "УБИВАЮ",
+		pkp_auto_coil_break = "Авто-разрыв Dream Coil (Force / Pike / Harpoon)",
+		pkp_auto_coil_break_tip = "Автоматически выталкивает/притягивает врага под Dream Coil за радиус 600 с помощью Force Staff, Hurricane Pike, Psychic Headband или Harpoon.",
+		pkp_wave_clear_key = "Безопасный сплит-пуш (Wave Clear)",
+		pkp_wave_clear_key_tip = "Удерживайте для безопасного отпуша пачки: Illusory Orb в сторону базы/леса -> Waning Rift -> Phase Shift (если враги рядом) -> Ethereal Jaunt.",
+		pkp_bind_wave_clear = "Puck Pro: Сплит-пуш",
+		pkp_eul_anti_setup = "Защита от подставы под Eul",
+		pkp_eul_anti_setup_tip = "Не поднимает себя в обычный Eul, если рядом у врагов готовы станы под приземление (Chrono, Call, RP, Hex и т.д.) — предпочитает Blink/Jaunt или Wind Waker.",
+		pkp_auto_wand_faerie = "Авто Magic Wand / Faerie Fire",
+		pkp_auto_wand_faerie_tip = "Автоматически прожимает стики, Wand, Holy Locket или Faerie Fire при низком HP или перед смертельным уроном, когда Phase Shift на КД.",
+		pkp_wand_hp_pct = "Порог HP% для стиков / фейрика",
 
 		-- Additional Settings
 		pkp_target_style = "Стиль",
@@ -879,7 +909,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.5.8",
+	VERSION = "v3.6.0",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -893,15 +923,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"4 исправления логики Wind Waker / Eul и Refresher: (1) post_dump_flank и авто-ветра после Ethereal Jaunt больше не срабатывают в безопасном 1v1 и на добивании (только при угрозе, 1v2+ или под Аганим Coil с запасом времени); (2) scepter_coil_active теперь отслеживает реальный остаток времени Dream Coil (tr.coil_end) и не поднимает в ветра на 2.5с, если Койлу осталось меньше 1.5с; (3) Refresher в комбо перенесён выше прямых ветров и Flank Blink, чтобы второй прокаст не задерживался на 2.5с; (4) Eul / Wind Waker по врагу в комбо оставлен строго для сбития вражеских ченнелингов",
-			"Исправлены поля трекера врагов (tr.hp_pct для авто-Jaunt догона и tr.is_casting для реакции на касты врагов) и удалён неиспользуемый код в H.combo_handle_phase",
+			"Добавлено 7 новых функций: (1) Авто-разрыв Dream Coil через Force Staff / Hurricane Pike / Psychic Headband / Harpoon; (2) Клавиша безопасного сплит-пуша (Wave Clear: Orb -> Rift -> Phase Shift -> Jaunt); (3) Защита от подставы под обычный Eul при наличии вражеских станов рядом; (4) Авто Magic Wand / Magic Stick / Holy Locket / Faerie Fire при низком HP и перед смертельным уроном",
+			"(5) Индикатор «УБИВАЮ» над врагами при летальном маг-прокасте; (6) Таймер 3-секундного КД сбитого Blink Dagger под Паком; (7) Умный Puckish на линии — не тратит Phase Shift на тычку, если у врага рядом готов опасный нюк/стан",
 		},
 		en = {
-			"4 Wind Waker / Eul & Refresher logic fixes: (1) post_dump_flank and post-Jaunt self Wind Waker / Eul no longer trigger in safe 1v1 or on lethal finishes (only under real threat, 1v2+, or active Scepter Coil with remaining duration); (2) scepter_coil_active now tracks real remaining Dream Coil duration (tr.coil_end) and never self-cyclones for 2.5s when <1.5s of Coil remains; (3) Refresher in combo now executes before direct self-cyclone & Flank Blink so Round 2 is never delayed by 2.5s; (4) enemy-targeted Eul / Wind Waker in combo is now strictly reserved for interrupting enemy channels",
-			"Fixed enemy tracker fields (tr.hp_pct for Auto-Jaunt Chase and tr.is_casting for enemy cast detection) and removed unused dead code in H.combo_handle_phase",
+			"Added 7 new features: (1) Auto Dream Coil Break via Force Staff / Hurricane Pike / Psychic Headband / Harpoon; (2) Safe Split-Push / Wave Clear hotkey (Orb -> Rift -> Phase Shift -> Jaunt); (3) Anti-Setup Eul Guard avoiding stationary self-Eul when nearby enemies have ready setup stuns; (4) Auto Magic Wand / Stick / Holy Locket / Faerie Fire on low HP or before lethal damage",
+			"(5) World KILLABLE badge above enemies when ready magic burst is lethal; (6) 3-second Blink Dagger damage-cooldown timer below Puck; (7) Smart Laning Puckish — skips right-click Phase Shift when a nearby enemy has a dangerous nuke/stun off cooldown",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.6.0",
+			ru = {
+				"Добавлено 7 новых функций: (1) Авто-разрыв Dream Coil через Force Staff / Hurricane Pike / Psychic Headband / Harpoon; (2) Клавиша безопасного сплит-пуша (Wave Clear: Orb -> Rift -> Phase Shift -> Jaunt); (3) Защита от подставы под обычный Eul при наличии вражеских станов рядом; (4) Авто Magic Wand / Magic Stick / Holy Locket / Faerie Fire при низком HP и перед смертельным уроном",
+				"(5) Индикатор «УБИВАЮ» над врагами при летальном маг-прокасте; (6) Таймер 3-секундного КД сбитого Blink Dagger под Паком; (7) Умный Puckish на линии — не тратит Phase Shift на тычку, если у врага рядом готов опасный нюк/стан",
+			},
+			en = {
+				"Added 7 new features: (1) Auto Dream Coil Break via Force Staff / Hurricane Pike / Psychic Headband / Harpoon; (2) Safe Split-Push / Wave Clear hotkey (Orb -> Rift -> Phase Shift -> Jaunt); (3) Anti-Setup Eul Guard avoiding stationary self-Eul when nearby enemies have ready setup stuns; (4) Auto Magic Wand / Stick / Holy Locket / Faerie Fire on low HP or before lethal damage",
+				"(5) World KILLABLE badge above enemies when ready magic burst is lethal; (6) 3-second Blink Dagger damage-cooldown timer below Puck; (7) Smart Laning Puckish — skips right-click Phase Shift when a nearby enemy has a dangerous nuke/stun off cooldown",
+			},
+		},
 		{
 			ver = "v3.5.8",
 			ru = {
@@ -1643,6 +1684,31 @@ local K = {
 		necrolyte_death_pulse = { r = 580, dir = false },
 	},
 
+	-- High-punish setup stuns/disables that punish stationary self-Eul landing
+	SETUP_STUNS = {
+		axe_berserkers_call = true,
+		faceless_void_chronosphere = true,
+		magnataur_reverse_polarity = true,
+		enigma_black_hole = true,
+		lina_light_strike_array = true,
+		leshrac_split_earth = true,
+		kunkka_torrent = true,
+		jakiro_ice_path = true,
+		pudge_meat_hook = true,
+		mirana_arrow = true,
+		invoker_sun_strike = true,
+		invoker_chaos_meteor = true,
+		lion_impale = true,
+		lion_voodoo = true,
+		shadow_shaman_voodoo = true,
+		legion_commander_duel = true,
+		batrider_flaming_lasso = true,
+		doom_bringer_doom = true,
+		centaur_hoof_stomp = true,
+		slardar_slithereen_crush = true,
+		item_sheepstick = true,
+	},
+
 	-- Instant NO_TARGET items that do not interrupt facing or need pending_cast stall
 	INSTANT_SELF_ITEMS = {
 		shiva = true,
@@ -1887,6 +1953,8 @@ do
 	ui.elusive_exit_hp:ToolTip("pkp_elusive_exit_hp_tip")
 	ui.elusive_use_windwaker = g_elusive:Switch("pkp_elusive_use_windwaker", true, K.ITEMS.wind_waker.icon)
 	ui.elusive_use_windwaker:ToolTip("pkp_elusive_use_windwaker_tip")
+	ui.eul_anti_setup = g_elusive:Switch("pkp_eul_anti_setup", true, K.ITEMS.eul.icon)
+	ui.eul_anti_setup:ToolTip("pkp_eul_anti_setup_tip")
 
 	ui.coil_key = g_combo:Bind("pkp_coil_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.coil.icon)
 	ui.coil_key:ToolTip("pkp_coil_key_tip")
@@ -1936,6 +2004,12 @@ do
 
 	ui.self_items_outside = g_cond:Switch("pkp_self_items_outside", true, "\u{f3ed}")
 	ui.self_items_outside:ToolTip("pkp_self_items_outside_tip")
+
+	ui.auto_wand_faerie = g_cond:Switch("pkp_auto_wand_faerie", true, "panorama/images/items/magic_wand_png.vtex_c")
+	ui.auto_wand_faerie:ToolTip("pkp_auto_wand_faerie_tip")
+
+	ui.wand_hp_pct = g_cond:Slider("pkp_wand_hp_pct", 5, 50, 22, "%d%%")
+	ui.wand_hp_pct:Icon("\u{f004}")
 
 	ui.hex_no_overlap = g_cond:Switch("pkp_hex_no_overlap", true, "\u{f017}")
 	ui.hex_no_overlap:ToolTip("pkp_hex_no_overlap_tip")
@@ -2033,6 +2107,10 @@ do
 	ui.fountain_jaunt_key:ToolTip("pkp_fountain_jaunt_key_tip")
 	ui.fountain_jaunt_key:Properties(L("pkp_bind_fountain_jaunt"))
 
+	ui.wave_clear_key = g_escape:Bind("pkp_wave_clear_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.orb.icon)
+	ui.wave_clear_key:ToolTip("pkp_wave_clear_key_tip")
+	ui.wave_clear_key:Properties(L("pkp_bind_wave_clear"))
+
 	ui.escape_dir = g_escape:Combo("pkp_escape_dir", { "pkp_dir_fountain", "pkp_dir_cursor", "pkp_dir_away" }, 0)
 	ui.escape_dir:Icon("\u{f124}")
 	ui.escape_dir:ToolTip("pkp_escape_dir_tip")
@@ -2090,6 +2168,8 @@ do
 	ui.auto_coil_rift = g_coil:Switch("pkp_auto_coil_rift", true, K.SPELLS.rift.icon)
 	ui.auto_coil_block = g_coil:Switch("pkp_auto_coil_block", true, "\u{f05e}")
 	ui.auto_coil_block:ToolTip("pkp_auto_coil_block_tip")
+	ui.auto_coil_break = g_coil:Switch("pkp_auto_coil_break", true, K.ITEMS.force_staff.icon)
+	ui.auto_coil_break:ToolTip("pkp_auto_coil_break_tip")
 
 	ui.auto_interrupt = g_int:Switch("pkp_auto_interrupt", true, "\u{f0e7}")
 	ui.auto_interrupt:ToolTip("pkp_auto_interrupt_tip")
@@ -2170,6 +2250,12 @@ do
 
 	ui.vis_tether = g_vis:Switch("pkp_vis_tether", true, K.SPELLS.coil.icon)
 	ui.vis_tether:ToolTip("pkp_vis_tether_tip")
+
+	ui.vis_killable = g_vis:Switch("pkp_vis_killable", true, "\u{f54c}")
+	ui.vis_killable:ToolTip("pkp_vis_killable_tip")
+
+	ui.vis_blink_cd = g_vis:Switch("pkp_vis_blink_cd", true, K.ITEMS.blink.icon)
+	ui.vis_blink_cd:ToolTip("pkp_vis_blink_cd_tip")
 
 	-- 4. Additional Settings (exact Invoker Pro layout, adapted for Puck)
 	local p_extra = tab:Create("Additional Settings")
@@ -2261,6 +2347,7 @@ do
 		ui.elusive_auto_exit:Disabled(not on)
 		ui.elusive_exit_hp:Disabled(not on)
 		ui.elusive_use_windwaker:Disabled(not on)
+		ui.eul_anti_setup:Disabled(not on)
 		ui.safe_rift_hop:Disabled(not on)
 		ui.combo_abilities:Disabled(not on)
 		ui.coil_min_combo:Disabled(not on)
@@ -2274,6 +2361,8 @@ do
 		ui.bkb_enemies:Disabled(not items_on)
 		ui.bkb_hp:Disabled(not items_on)
 		ui.self_items_outside:Disabled(not items_on)
+		ui.auto_wand_faerie:Disabled(not on)
+		ui.wand_hp_pct:Disabled(not on or not ui.auto_wand_faerie:Get())
 		ui.hex_no_overlap:Disabled(not items_on)
 		ui.root_in_hex:Disabled(not items_on)
 		ui.mhammer_ctrl:Disabled(not items_on)
@@ -2292,6 +2381,7 @@ do
 
 		ui.escape_key:Disabled(not on)
 		ui.fountain_jaunt_key:Disabled(not on)
+		ui.wave_clear_key:Disabled(not on)
 		ui.escape_dir:Disabled(not on)
 		ui.escape_items:Disabled(not on)
 		ui.escape_phase_blink:Disabled(not on)
@@ -2304,6 +2394,7 @@ do
 		ui.auto_coil_blink:Disabled(not coil_on)
 		ui.auto_coil_rift:Disabled(not coil_on)
 		ui.auto_coil_block:Disabled(not coil_on)
+		ui.auto_coil_break:Disabled(not on)
 
 		ui.auto_interrupt:Disabled(not on)
 		ui.interrupt_tp:Disabled(not int_on)
@@ -2341,6 +2432,8 @@ do
 		ui.vis_orb:Disabled(not vis_on)
 		ui.vis_phase:Disabled(not vis_on)
 		ui.vis_tether:Disabled(not vis_on)
+		ui.vis_killable:Disabled(not vis_on)
+		ui.vis_blink_cd:Disabled(not vis_on)
 
 		ui.target_style:Disabled(not on)
 		ui.target_radius:Disabled(not on)
@@ -2370,6 +2463,7 @@ do
 	ui.refresh_disabled = refresh_disabled
 	ui.enable:SetCallback(refresh_disabled)
 	ui.items_enable:SetCallback(refresh_disabled)
+	ui.auto_wand_faerie:SetCallback(refresh_disabled)
 	ui.neutrals_enable:SetCallback(refresh_disabled)
 	ui.blink_mode:SetCallback(refresh_disabled)
 	ui.elusive_auto_exit:SetCallback(refresh_disabled)
@@ -2466,6 +2560,10 @@ local state = {
 	phase_casts = {},
 	best_coil = nil,
 	best_coil_at = 0,
+	last_wand_at = 0,
+	last_coil_break_at = 0,
+	killable_cache = {},
+	killable_cache_at = 0,
 	auto_coil_pending_until = 0,
 	upd = {
 		st = "idle",
@@ -5095,7 +5193,29 @@ function H.is_escape_item_enabled(id)
 	return ui.escape_items:Get(d.menu) == true
 end
 
-function H.cast_self_cyclone(me, mp, now, check_escape_ui)
+function H.has_enemy_setup_stun(me, mp)
+	if not mp then return false end
+	for h, tr in pairs(state.enemies) do
+		if tr.alive and not tr.dormant and tr.pos and H.is_real_enemy_hero(h)
+			and not tr.stunned and not tr.is_hex and not tr.silenced
+			and H.dist2d(mp, tr.pos) <= 950 then
+			for idx = 0, 5 do
+				local ab = NPC.GetAbilityByIndex(h, idx)
+				if ab and (Ability.GetLevel(ab) or 0) > 0 and (Ability.GetCooldown(ab) or 0) <= 0.6 then
+					local an = Ability.GetName(ab)
+					if an and K.SETUP_STUNS[an] then return true end
+				end
+			end
+			local hex_it = NPC.GetItem(h, "item_sheepstick", true)
+			if hex_it and (Ability.GetCooldown(hex_it) or 0) <= 0.6 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+function H.cast_self_cyclone(me, mp, now, check_escape_ui, force_eul)
 	if (not check_escape_ui) or H.is_escape_item_enabled("wind_waker") then
 		local ok_ww, ww = H.can_cast_action(me, "wind_waker", true)
 		if ok_ww and ww and H.queue_len() < 6 then
@@ -5108,6 +5228,10 @@ function H.cast_self_cyclone(me, mp, now, check_escape_ui)
 	if (not check_escape_ui) or H.is_escape_item_enabled("eul") then
 		local ok_eul, eul = H.can_cast_action(me, "eul", true)
 		if ok_eul and eul and H.queue_len() < 6 then
+			-- Anti-Setup Eul Guard: skip stationary self-Eul if nearby enemies have ready setup stuns (unless critical HP <= 25% or forced dodge)
+			if (not force_eul) and ui.eul_anti_setup and ui.eul_anti_setup:Get() and H.hp_pct(me) > 25 and H.has_enemy_setup_stun(me, mp) then
+				return false, nil
+			end
 			Ability.CastTarget(eul, me, false, false, true, K.ORDER_ID)
 			state.item_cast_cd[eul] = now + 0.16
 			H.begin_pending_cast(me, "eul", eul, me, mp, now, false)
@@ -6914,6 +7038,7 @@ function H.run_combo_pro(ctx)
 	-- 7G. Full Remaining Burst Items & Offensive Neutrals (Dagon synced to Ethereal, Gleipnir/Atos, Vessel, Halberd, Fallen Sky, safe Meteor Hammer)
 	local safe_for_hammer = (ctx.closest_enemy_d > 480) and (ctx.hard_rem >= 1.2 or ctx.tr.is_coiled)
 	if H.combo_cast_item_pass(ctx, false, safe_for_hammer) then return end
+	if H.run_auto_coil_break(ctx.me, ctx.now) then return end
 
 	-- 7H. Refresher Orb / Refresher Shard -> Instant Safe Full Round 2 (BEFORE self-cyclone / Blink so Round 2 is never delayed by 2.5s!)
 	if (not sit.simple_kill) and ctx.my_hp > ctx.exit_hp then
@@ -7377,7 +7502,7 @@ function H.trigger_dodge(me, mp, eta, pad, reason, allow_eul_backup, now)
 		end
 	end
 	if allow_eul_backup and ui.dodge_use_eul:Get() and not H.is_self_cycloned(me) then
-		local ok_c, cid = H.cast_self_cyclone(me, mp, now)
+		local ok_c, cid = H.cast_self_cyclone(me, mp, now, false, true)
 		if ok_c then
 			H.dbg("Auto Dodge [" .. tostring(cid) .. "]: " .. tostring(reason))
 			return true
@@ -7559,7 +7684,26 @@ function H.run_auto_dodge(me, in_active_action, now)
 				local src = pr.source
 				local src_dmg = (src and Entity.IsNPC(src)) and (NPC.GetTrueMaximumDamage(src) or 80) or 100
 				local lethal = ui.dodge_lethal:Get() and (Entity.GetHealth(me) <= (src_dmg * 1.35))
-				local puckish_farm = (not in_active_action) and (not NPC.IsAttacking(me)) and ui.dodge_puckish:Get()
+				local enemy_nuke_ready = false
+				if (not in_active_action) and ui.dodge_puckish:Get() then
+					for eh, etr in pairs(state.enemies) do
+						if etr.alive and not etr.dormant and etr.pos and H.is_real_enemy_hero(eh)
+							and not etr.stunned and not etr.silenced and H.dist2d(mp, etr.pos) <= 950 then
+							for a_i = 0, 5 do
+								local eab = NPC.GetAbilityByIndex(eh, a_i)
+								if eab and (Ability.GetLevel(eab) or 0) > 0 and (Ability.GetCooldown(eab) or 0) <= 0.5 then
+									local ean = Ability.GetName(eab)
+									if ean and K.DANGEROUS_AOE_CASTS[ean] then
+										enemy_nuke_ready = true
+										break
+									end
+								end
+							end
+							if enemy_nuke_ready then break end
+						end
+					end
+				end
+				local puckish_farm = (not in_active_action) and (not NPC.IsAttacking(me)) and (not enemy_nuke_ready) and ui.dodge_puckish:Get()
 					and (my_hp <= puckish_thr or my_mp <= puckish_thr)
 					and (src and Entity.IsNPC(src) and (NPC.IsHero(src) or NPC.IsTower(src)))
 				if lethal then
@@ -7870,6 +8014,240 @@ function H.run_orb_helper(me, now)
 		end
 	end
 	return false
+end
+
+-- Auto Magic Wand / Magic Stick / Holy Locket / Faerie Fire on low HP or before lethal damage
+function H.run_auto_wand_faerie(me, now, in_escape)
+	if not ui.auto_wand_faerie or not ui.auto_wand_faerie:Get() then return false end
+	if (now - (state.last_wand_at or 0)) < 0.25 then return false end
+	if H.is_phased(me) or H.is_self_cycloned(me) or H.is_hero_channelling(me) or H.is_stealth_protected(me, now) then return false end
+	if NPC.IsStunned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then
+		return false
+	end
+	if H.queue_len() >= 5 then return false end
+
+	local mp = Entity.GetAbsOrigin(me)
+	local hp_pct = H.hp_pct(me)
+	local thr = ui.wand_hp_pct:Get() or 22
+	local incoming_danger = (next(state.targeted_projs) ~= nil) or (next(state.phase_casts) ~= nil)
+	local nearby_enemy = false
+	for _, tr in pairs(state.enemies) do
+		if tr.alive and not tr.dormant and tr.pos and mp and H.dist2d(mp, tr.pos) <= 950 then
+			nearby_enemy = true
+			break
+		end
+	end
+	if (not nearby_enemy) and (not incoming_danger) and (not in_escape) then return false end
+
+	local phase_ok = H.can_cast_action(me, "phase", false)
+	local urgent = (hp_pct <= thr) or ((not phase_ok) and incoming_danger and hp_pct <= (thr + 14))
+	if not urgent then return false end
+
+	local mana = NPC.GetMana(me)
+	local wand_names = { "item_magic_wand", "item_magic_stick", "item_holy_locket", "item_faerie_fire" }
+	for i = 1, #wand_names do
+		local it = NPC.GetItem(me, wand_names[i], true)
+		if it and Item.IsItemEnabled(it) and (Ability.GetCooldown(it) or 99) <= 0.05 and Ability.IsCastable(it, mana) then
+			local charges = Item.RequiresCharges(it) and (Item.GetCurrentCharges(it) or 0) or 1
+			if charges > 0 then
+				if wand_names[i] == "item_holy_locket" then
+					Ability.CastTarget(it, me, false, false, true, K.ORDER_ID)
+				else
+					Ability.CastNoTarget(it, false, false, true, K.ORDER_ID)
+				end
+				state.last_wand_at = now
+				H.dbg("Auto Save: " .. wand_names[i] .. string.format(" (HP=%d%%)", hp_pct))
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Force Dream Coil Break (Force Staff / Hurricane Pike / Psychic Headband / Harpoon -> push/pull past 600u!)
+function H.run_auto_coil_break(me, now)
+	if not ui.auto_coil_break or not ui.auto_coil_break:Get() then return false end
+	if (now - (state.last_coil_break_at or 0)) < 0.25 then return false end
+	if H.is_phased(me) or H.is_self_cycloned(me) or H.is_hero_channelling(me) or H.tick_pending_cast(me, now) then return false end
+	if not H.can_issue_auto_order() then return false end
+
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return false end
+	local anchor = (state.coil_cast_pos and (now - (state.coil_cast_at or 0)) <= 7.0) and state.coil_cast_pos or nil
+	if not anchor then return false end
+
+	local tools = { "force_staff", "hurricane_pike", "psychic_headband", "harpoon" }
+	for h, tr in pairs(state.enemies) do
+		if tr.alive and not tr.dormant and tr.is_coiled and tr.pos and H.is_real_enemy_hero(h)
+			and not tr.invuln and not tr.out_of_game and not tr.immune and not tr.linken and not tr.lotus then
+			local d_me = H.dist2d(mp, tr.pos)
+			for i = 1, #tools do
+				local id = tools[i]
+				local tool_enabled = false
+				if id == "harpoon" then
+					tool_enabled = H.is_hud_item_enabled("harpoon", "off")
+				elseif id == "psychic_headband" then
+					tool_enabled = H.is_hud_item_enabled("psychic_headband", "neu_def")
+				else
+					tool_enabled = ui.items_enable:Get() and (H.is_linken_breaker_enabled(id) or H.is_escape_item_enabled(id))
+				end
+				local ok, ent, def = tool_enabled and H.can_cast_action(me, id, false) or false, nil, nil
+				if ok then ok, ent, def = H.can_cast_action(me, id, false) end
+				if ok and ent and def then
+					local r = H.spell_cast_range(me, ent, def, id)
+					if d_me <= (r + 10) then
+						local will_break = false
+						if id == "force_staff" then
+							local efwd = Entity.GetRotation(h):GetForward():Normalized()
+							local end_p = Vector(tr.pos.x + efwd.x * 600, tr.pos.y + efwd.y * 600, tr.pos.z)
+							will_break = H.dist2d(anchor, end_p) > 615
+						elseif id == "hurricane_pike" then
+							-- Hurricane Pike on enemy pushes them 450u directly AWAY from Puck
+							local end_p = H.extend2d(mp, tr.pos, d_me + 450)
+							will_break = H.dist2d(anchor, end_p) > 615
+						elseif id == "psychic_headband" then
+							local end_p = H.extend2d(mp, tr.pos, d_me + 400)
+							will_break = H.dist2d(anchor, end_p) > 615
+						elseif id == "harpoon" then
+							local end_p = H.extend2d(tr.pos, mp, math.max(0, d_me - 160))
+							will_break = H.dist2d(anchor, end_p) > 615
+						end
+						if will_break then
+							local sent, sent_ent = H.cast_order(me, id, h, tr.pos, true)
+							if sent then
+								H.mark_auto_order_tick()
+								state.last_coil_break_at = now
+								H.begin_pending_cast(me, id, sent_ent, h, tr.pos, now, false)
+								H.dbg("Auto Coil Break: " .. id)
+								return true
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return false
+end
+
+-- Safe Split-Push / Wave Clear (Illusory Orb toward safety -> Waning Rift -> Phase Shift if danger -> Ethereal Jaunt out!)
+function H.run_wave_clear(me, now)
+	if H.tick_pending_cast(me, now) then return true end
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return false end
+	local esc_pos = H.get_escape_target_pos(me)
+	local my_team = Entity.GetTeamNum(me)
+
+	-- Check nearby enemy heroes for safety
+	local enemy_near = false
+	for _, tr in pairs(state.enemies) do
+		if tr.alive and not tr.dormant and tr.pos and H.dist2d(mp, tr.pos) <= 950 then
+			enemy_near = true
+			break
+		end
+	end
+
+	-- Find enemy lane creeps within 1100u
+	local cx, cy, cnt = 0, 0, 0
+	for _, u in ipairs(NPCs.GetAll() or {}) do
+		if u and Entity.IsAlive(u) and not Entity.IsDormant(u) and Entity.GetTeamNum(u) ~= my_team
+			and NPC.IsLaneCreep and NPC.IsLaneCreep(u) then
+			local up = Entity.GetAbsOrigin(u)
+			if up and H.dist2d(mp, up) <= 1100 then
+				cx = cx + up.x
+				cy = cy + up.y
+				cnt = cnt + 1
+			end
+		end
+	end
+	local wave_pos = cnt > 0 and Vector(cx / cnt, cy / cnt, H.ground_z(cx / cnt, cy / cnt, mp.z)) or nil
+
+	local ok_jaunt, jaunt = H.can_cast_action(me, "jaunt", true)
+	local orb_rem = H.orb_remaining_time(now)
+	local orb_dist = (state.orb and state.orb.pos) and H.dist2d(mp, state.orb.pos) or 0
+
+	-- Inside Phase Shift: Jaunt out as soon as Orb is far enough or Phase/Orb is ending
+	if H.is_phased(me) then
+		if state.orb and ok_jaunt and jaunt and (orb_rem <= 0.35 or orb_dist >= 850 or H.phase_remaining(me) <= 0.28) then
+			local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
+			if sent then
+				H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
+				H.dbg("Wave Clear: Phase -> Ethereal Jaunt out!")
+				return true
+			end
+		end
+		return true
+	end
+
+	-- Step 1: Throw Illusory Orb through creep wave (or toward safety if enemies are nearby and wave is in the wrong direction)
+	local ok_orb, orb = H.can_cast_action(me, "orb", false)
+	if (not state.orb) and ok_orb and orb and wave_pos then
+		local aim_target = wave_pos
+		if enemy_near then
+			local wx, wy = H.norm2d(wave_pos.x - mp.x, wave_pos.y - mp.y)
+			local ex, ey = H.norm2d(esc_pos.x - mp.x, esc_pos.y - mp.y)
+			if (wx * ex + wy * ey) < 0.25 then
+				aim_target = esc_pos
+			end
+		end
+		local orb_pt = H.extend2d(mp, aim_target, 1300)
+		local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, orb_pt, true)
+		if sent then
+			state.escape_orb_thrown_at = now
+			H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
+			H.dbg("Wave Clear: Safe Escape Orb launched!")
+			return true
+		end
+	end
+
+	-- Step 2: Waning Rift on the creep wave
+	local ok_rift, rift = H.can_cast_action(me, "rift", false)
+	if ok_rift and rift and wave_pos then
+		local r_dist, r_rad = H.get_rift_stats(me, rift)
+		local wd = H.dist2d(mp, wave_pos)
+		if wd <= (r_dist + r_rad - 40) then
+			local r_pt = (wd <= r_dist - 10) and wave_pos or H.extend2d(mp, wave_pos, r_dist - 10)
+			local sent, sent_ent, used_pos = H.cast_order(me, "rift", nil, r_pt, true)
+			if sent then
+				H.begin_pending_cast(me, "rift", sent_ent, nil, used_pos, now, false)
+				H.dbg("Wave Clear: Waning Rift on wave!")
+				return true
+			end
+		end
+	end
+
+	-- Step 3: If Orb is flying and enemies are near -> Phase Shift until Jaunt; otherwise Jaunt out once Rift is on CD
+	if state.orb and ok_jaunt and jaunt then
+		if enemy_near and (not ok_rift) then
+			local ok_p, phase = H.can_cast_action(me, "phase", false)
+			if ok_p and phase and orb_dist < 750 and orb_rem > 0.50 then
+				local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
+				if sent then
+					H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
+					H.dbg("Wave Clear: Phase Shift safety stall!")
+					return true
+				end
+			end
+		end
+		if ((not ok_rift) and orb_dist >= 650) or orb_rem <= 0.35 then
+			local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
+			if sent then
+				H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
+				H.dbg("Wave Clear: Ethereal Jaunt out!")
+				return true
+			end
+		end
+	end
+
+	-- Move toward wave (or cursor if no wave)
+	if now - state.last_move_at >= 0.12 and H.queue_len() < 2 then
+		local dst = wave_pos or Input.GetWorldCursorPos()
+		if dst then
+			NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
+			state.last_move_at = now
+		end
+	end
+	return true
 end
 
 -- ============================================================================
@@ -8356,6 +8734,45 @@ function R.draw_world_visuals(me, scr, now)
 				end
 			end
 		end
+
+		-- 4B. Killable Indicator (throttled 0.12s cache for zero FPS impact!)
+		if ui.vis_killable and ui.vis_killable:Get() then
+			if now >= (state.killable_cache_at or 0) or now < (state.killable_cache_at or 0) - 1.0 then
+				state.killable_cache_at = now + 0.12
+				local kc = {}
+				for h, tr in pairs(state.enemies) do
+					if tr.alive and not tr.dormant and tr.pos and H.is_real_enemy_hero(h)
+						and H.dist2d(mp, tr.pos) <= 1650 and H.can_magic_kill_now(me, h, tr) then
+						kc[h] = true
+					end
+				end
+				state.killable_cache = kc
+			end
+			local kill_col = Color(255, 86, 108, 245)
+			local k_lbl = L("pkp_hud_killable")
+			for h in pairs(state.killable_cache or {}) do
+				local tr = state.enemies[h]
+				if tr and tr.alive and not tr.dormant and tr.pos then
+					local k_sp, k_vis = Render.WorldToScreen(Vector(tr.pos.x, tr.pos.y, tr.pos.z + 195))
+					if k_vis and not R.is_in_minimap(k_sp, scr, now) then
+						R.draw_world_pill(k_sp.x, k_sp.y, k_lbl, kill_col, nil, nil, nil)
+					end
+				end
+			end
+		end
+
+		-- 4C. Blink Dagger 3s Damage Cooldown Timer below Puck (when not phased)
+		if ui.vis_blink_cd and ui.vis_blink_cd:Get() and not H.is_phased(me) then
+			local b_ent = select(1, H.get_action_entity(me, "blink"))
+			local b_cd = b_ent and Ability.GetCooldown(b_ent) or 0
+			if b_cd > 0.05 and b_cd <= 3.05 then
+				local b_sp, b_vis = Render.WorldToScreen(Vector(mp.x, mp.y, mp.z + 12))
+				if b_vis and not R.is_in_minimap(b_sp, scr, now) then
+					local b_col = Color(255, 190, 92, 240)
+					R.draw_world_pill(b_sp.x, b_sp.y + 34, string.format("BLINK %.1fs", b_cd), b_col, nil, nil, nil)
+				end
+			end
+		end
 	end
 
 	-- 5. Target Ring & Target Tracer (controlled by Additional Settings -> Target Selection switches!)
@@ -8459,6 +8876,10 @@ function H.reset_state()
 	state.phase_casts = {}
 	state.best_coil = nil
 	state.best_coil_at = 0
+	state.last_wand_at = 0
+	state.last_coil_break_at = 0
+	state.killable_cache = {}
+	state.killable_cache_at = 0
 	state.auto_coil_pending_until = 0
 	R.inv_badge_cache_at = -1
 end
@@ -9924,8 +10345,9 @@ function script.OnUpdate()
 	local escape_down = (not input_blocked) and ui.escape_key:IsDown()
 	local coil_down = (not input_blocked) and ui.coil_key:IsDown()
 	local fj_down = (not input_blocked) and ui.fountain_jaunt_key:IsDown()
+	local wave_down = (not input_blocked) and ui.wave_clear_key:IsDown()
 	local any_combo_down = combo_down or coil_down
-	local active_key = any_combo_down or escape_down
+	local active_key = any_combo_down or escape_down or wave_down
 
 	-- Combo / Dream Coil Combo press & release edge cleanup
 	if any_combo_down and not state.was_in_combo then
@@ -9956,8 +10378,17 @@ function script.OnUpdate()
 		return
 	end
 
+	if H.run_auto_wand_faerie(me, now, escape_down) then
+		return
+	end
+
 	if escape_down then
 		H.run_escape(me, now)
+		return
+	end
+
+	if wave_down then
+		H.run_wave_clear(me, now)
 		return
 	end
 
@@ -10007,6 +10438,7 @@ function script.OnUpdate()
 	if H.try_self_items(me, now, false, false) then return end
 	if H.try_neutral_saves(me, false, now, false) then return end
 	if H.run_auto_coil(me, now) then return end
+	if H.run_auto_coil_break(me, now) then return end
 	if H.run_auto_scepter_windwaker(me, now) then return end
 	if H.run_auto_interrupt(me, now) then return end
 	if H.run_auto_ks(me, now) then return end

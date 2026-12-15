@@ -1,3 +1,11 @@
+[v3.6.0]
+ru:
+- Добавлено 7 новых функций: (1) Авто-разрыв Dream Coil через Force Staff / Hurricane Pike / Psychic Headband / Harpoon; (2) Клавиша безопасного сплит-пуша (Wave Clear: Orb -> Rift -> Phase Shift -> Jaunt); (3) Защита от подставы под обычный Eul при наличии вражеских станов рядом; (4) Авто Magic Wand / Magic Stick / Holy Locket / Faerie Fire при низком HP и перед смертельным уроном
+- (5) Индикатор «УБИВАЮ» над врагами при летальном маг-прокасте; (6) Таймер 3-секундного КД сбитого Blink Dagger под Паком; (7) Умный Puckish на линии — не тратит Phase Shift на тычку, если у врага рядом готов опасный нюк/стан
+en:
+- Added 7 new features: (1) Auto Dream Coil Break via Force Staff / Hurricane Pike / Psychic Headband / Harpoon; (2) Safe Split-Push / Wave Clear hotkey (Orb -> Rift -> Phase Shift -> Jaunt); (3) Anti-Setup Eul Guard avoiding stationary self-Eul when nearby enemies have ready setup stuns; (4) Auto Magic Wand / Stick / Holy Locket / Faerie Fire on low HP or before lethal damage
+- (5) World KILLABLE badge above enemies when ready magic burst is lethal; (6) 3-second Blink Dagger damage-cooldown timer below Puck; (7) Smart Laning Puckish — skips right-click Phase Shift when a nearby enemy has a dangerous nuke/stun off cooldown
+
 [v3.5.8]
 ru:
 - 4 исправления логики Wind Waker / Eul и Refresher: (1) post_dump_flank и авто-ветра после Ethereal Jaunt больше не срабатывают в безопасном 1v1 и на добивании (только при угрозе, 1v2+ или под Аганим Coil с запасом времени); (2) scepter_coil_active теперь отслеживает реальный остаток времени Dream Coil (tr.coil_end) и не поднимает в ветра на 2.5с, если Койлу осталось меньше 1.5с; (3) Refresher в комбо перенесён выше прямых ветров и Flank Blink, чтобы второй прокаст не задерживался на 2.5с; (4) Eul / Wind Waker по врагу в комбо оставлен строго для сбития вражеских ченнелингов
