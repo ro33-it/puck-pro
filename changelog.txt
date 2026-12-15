@@ -1,3 +1,11 @@
+[v3.6.3]
+ru:
+- Исправлено отключение Хит-энд-рана в комбо: убран принудительный force_kite = true в H.run_combo_pro (3 вызова) и привязан keep_on к свитчу «Хит-энд-ран → Включено» в H.get_combo_keep_dist
+- Улучшено возобновление автоатак при выключенном Хит-энд-ране: сброс state.last_atk_target и state.last_attack_at при старте комбо и после каста скиллов, чтобы Пак мгновенно бил цель в комбо без лишних шагов и кайтинга
+en:
+- Fixed disabling Hit and Run in Combo: removed hardcoded force_kite = true in H.run_combo_pro (3 call sites) and gated keep_on behind ui.hitrun in H.get_combo_keep_dist
+- Improved right-click attack resumption with Hit and Run disabled: resets state.last_atk_target and state.last_attack_at on combo start and after spell casts so Puck immediately attacks the combo target without forced kiting
+
 [v3.6.2]
 ru:
 - 14 исправлений после повторного глубокого аудита: (1) защита от nil в эскейпе «К курсору» (H.get_escape_target_pos); (2) исправлены баги истинности 0 в Lua для дальности Illusory Orb (H.cast_order), фоллбэка урона Dream Coil в Auto KS и длительности Phase Shift в визуалах; (3) переработан H.can_magic_kill_now — учёт маны, NO_KS_MODS, Linken/Lotus и устранено двойное 1.30x от Ethereal Blade

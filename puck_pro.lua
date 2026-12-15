@@ -1,4 +1,4 @@
--- Puck Pro v3.6.2 for Umbrella API v2.0
+-- Puck Pro v3.6.3 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.6.2",
+		pkp_upd_status_lbl = "v3.6.3",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -608,7 +608,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.6.2",
+		pkp_upd_status_lbl = "v3.6.3",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -905,7 +905,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.6.2",
+	VERSION = "v3.6.3",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -919,15 +919,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"14 исправлений после повторного глубокого аудита: (1) защита от nil в эскейпе «К курсору» (H.get_escape_target_pos); (2) исправлены баги истинности 0 в Lua для дальности Illusory Orb (H.cast_order), фоллбэка урона Dream Coil в Auto KS и длительности Phase Shift в визуалах; (3) переработан H.can_magic_kill_now — учёт маны, NO_KS_MODS, Linken/Lotus и устранено двойное 1.30x от Ethereal Blade",
-			"(4) заменены прямые сравнения == me / ~= me на H.same_entity во всех коллбэках и HUD; (5) добавлена nil-защита data в OnKeyEvent и сохранение Shift-очереди / проверка КД для Blink и Dream Coil в OnPrepareUnitOrders; (6) учтён пинг в ожидании Ethereal Jaunt, сохранён coil_cast_pos в H.cast_order, добавлена проверка <=650u в Auto Coil Break и nil-защита GetRotation / GetAbsOrigin по всему скрипту; (7) обновлены описания меню и вычищен весь мёртвый код",
+			"Исправлено отключение Хит-энд-рана в комбо: убран принудительный force_kite = true в H.run_combo_pro (3 вызова) и привязан keep_on к свитчу «Хит-энд-ран → Включено» в H.get_combo_keep_dist",
+			"Улучшено возобновление автоатак при выключенном Хит-энд-ране: сброс state.last_atk_target и state.last_attack_at при старте комбо и после каста скиллов, чтобы Пак мгновенно бил цель в комбо без лишних шагов и кайтинга",
 		},
 		en = {
-			"14 fixes from senior-level deep audit: (1) nil guard in H.get_escape_target_pos for cursor escape mode; (2) fixed Lua 0-truthiness bugs for Illusory Orb max_distance clamp, Auto KS Dream Coil damage fallback, and Phase Shift visual ring duration; (3) fixed H.can_magic_kill_now — tracks total mana budget, NO_KS_MODS, Linken/Lotus, and prevents double 1.30x Ethereal amp",
-			"(4) replaced raw == me / ~= me userdata comparisons with H.same_entity across callbacks and HUD; (5) added data nil guard in OnKeyEvent and preserved Shift-queued Blink/Coil orders in OnPrepareUnitOrders; (6) ping-aware Jaunt pending timeout, centralized coil_cast_pos in H.cast_order, <=650u anchor check in Auto Coil Break, and nil-safe H.get_forward / GetAbsOrigin guards; (7) updated tooltips and removed dead state/ctx/table code",
+			"Fixed disabling Hit and Run in Combo: removed hardcoded force_kite = true in H.run_combo_pro (3 call sites) and gated keep_on behind ui.hitrun in H.get_combo_keep_dist",
+			"Improved right-click attack resumption with Hit and Run disabled: resets state.last_atk_target and state.last_attack_at on combo start and after spell casts so Puck immediately attacks the combo target without forced kiting",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.6.3",
+			ru = {
+				"Исправлено отключение Хит-энд-рана в комбо: убран принудительный force_kite = true в H.run_combo_pro (3 вызова) и привязан keep_on к свитчу «Хит-энд-ран → Включено» в H.get_combo_keep_dist",
+				"Улучшено возобновление автоатак при выключенном Хит-энд-ране: сброс state.last_atk_target и state.last_attack_at при старте комбо и после каста скиллов, чтобы Пак мгновенно бил цель в комбо без лишних шагов и кайтинга",
+			},
+			en = {
+				"Fixed disabling Hit and Run in Combo: removed hardcoded force_kite = true in H.run_combo_pro (3 call sites) and gated keep_on behind ui.hitrun in H.get_combo_keep_dist",
+				"Improved right-click attack resumption with Hit and Run disabled: resets state.last_atk_target and state.last_attack_at on combo start and after spell casts so Puck immediately attacks the combo target without forced kiting",
+			},
+		},
 		{
 			ver = "v3.6.2",
 			ru = {
@@ -3908,6 +3919,8 @@ function H.begin_pending_cast(me, id, ent, target, pos, now, engaged)
 		state.eblade_flight = { target = target, impact_at = now + math.min(0.45, (d / 1400.0) + 0.04) }
 	end
 
+	state.last_attack_at = 0
+	state.last_atk_target = nil
 	state.pending_cast = {
 		id = id,
 		ent = ent,
@@ -5917,10 +5930,11 @@ end
 -- ============================================================================
 function H.get_combo_keep_dist(me)
 	local atk_r = (NPC.GetAttackRange(me) or 550) + (NPC.GetAttackRangeBonus(me) or 0)
+	local hr_on = (ui.hitrun and ui.hitrun:Get() == true)
 	local keep_pct = (ui.keep_distance and ui.keep_distance:Get()) or 65
-	local keep_on = keep_pct > 0
+	local keep_on = hr_on and keep_pct > 0
 	local eff_keep = math.min(atk_r - 25, atk_r * (keep_pct / 100.0))
-	local kite_on = (ui.hitrun and ui.hitrun:Get() == true) and (ui.kiting and ui.kiting:Get() == true)
+	local kite_on = hr_on and (ui.kiting and ui.kiting:Get() == true)
 	return atk_r, eff_keep, kite_on, keep_on
 end
 
@@ -6065,8 +6079,7 @@ function H.try_attack_or_move(me, target, tr, now, break_phase, force_kite)
 	local tp = H.target_pos(target, tr)
 	if not tp then return end
 	local d = H.dist2d(mp, tp)
-	local atk_r, eff_keep, kite_on, keep_on = H.get_combo_keep_dist(me)
-	if force_kite then kite_on = true end
+	local atk_r = H.get_combo_keep_dist(me)
 
 	-- Invulnerable / cycloned target: move/kite cleanly while waiting for landing!
 	if tr.invuln or tr.out_of_game or NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
@@ -6898,7 +6911,7 @@ function H.run_combo_pro(ctx)
 			if H.combo_cast_rift(ctx) then return end
 		end
 		H.control_units(ctx.me, ctx.target, ctx.now)
-		H.try_attack_or_move(ctx.me, ctx.target, ctx.tr, ctx.now, ctx.break_phase, true)
+		H.try_attack_or_move(ctx.me, ctx.target, ctx.tr, ctx.now, ctx.break_phase, false)
 		return
 	end
 
@@ -6911,7 +6924,7 @@ function H.run_combo_pro(ctx)
 			if H.combo_cast_pro_orb(ctx, false) then return end
 		end
 		H.control_units(ctx.me, ctx.target, ctx.now)
-		H.try_attack_or_move(ctx.me, ctx.target, ctx.tr, ctx.now, ctx.break_phase, true)
+		H.try_attack_or_move(ctx.me, ctx.target, ctx.tr, ctx.now, ctx.break_phase, false)
 		return
 	end
 
@@ -7014,7 +7027,7 @@ function H.run_combo_pro(ctx)
 
 	-- 8. Units + Continuous Pro Hit-and-Kite (keeps enemy at max attack range & harasses nonstop!)
 	H.control_units(ctx.me, ctx.target, ctx.now)
-	H.try_attack_or_move(ctx.me, ctx.target, ctx.tr, ctx.now, ctx.break_phase, true)
+	H.try_attack_or_move(ctx.me, ctx.target, ctx.tr, ctx.now, ctx.break_phase, false)
 end
 
 -- ============================================================================
@@ -8759,6 +8772,8 @@ function H.reset_combo_transient()
 	state.safe_casts = 0
 	state.safe_used = {}
 	state.coil_combo_cast_at = 0
+	state.last_attack_at = 0
+	state.last_atk_target = nil
 end
 
 function H.reset_state()
