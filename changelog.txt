@@ -1,3 +1,9 @@
+[v3.5.7]
+ru:
+- 4 исправления логики Wind Waker / Eul и Refresher: (1) post_dump_flank и авто-ветра после Ethereal Jaunt больше не срабатывают в безопасном 1v1 и на добивании (только при угрозе, 1v2+ или под Аганим Coil с запасом времени); (2) scepter_coil_active теперь отслеживает реальный остаток времени Dream Coil (tr.coil_end) и не поднимает в ветра на 2.5с, если Койлу осталось меньше 1.5с; (3) Refresher в комбо перенесён выше прямых ветров и Flank Blink, чтобы второй прокаст не задерживался на 2.5с; (4) Eul / Wind Waker по врагу в комбо оставлен строго для сбития вражеских ченнелингов
+en:
+- 4 Wind Waker / Eul & Refresher logic fixes: (1) post_dump_flank and post-Jaunt self Wind Waker / Eul no longer trigger in safe 1v1 or on lethal finishes (only under real threat, 1v2+, or active Scepter Coil with remaining duration); (2) scepter_coil_active now tracks real remaining Dream Coil duration (tr.coil_end) and never self-cyclones for 2.5s when <1.5s of Coil remains; (3) Refresher in combo now executes before direct self-cyclone & Flank Blink so Round 2 is never delayed by 2.5s; (4) enemy-targeted Eul / Wind Waker in combo is now strictly reserved for interrupting enemy channels
+
 [v3.5.6]
 ru:
 - Переработана логика Phase Shift в комбо: убраны все проактивные касты Phase Shift во время комбо (под Scepter Coil, при сближении в мили, на низком HP без угрозы, под Орбу и Shard-тап) — теперь во время комбо Phase Shift используется СТРОГО для доджа реальных угроз (снаряды скиллов, скиллшоты, опасные AoE-касты, смертельные тычки) и сразу выходит обратно в прокаст после уворота

@@ -1,4 +1,4 @@
--- Puck Pro v3.5.6 for Umbrella API v2.0
+-- Puck Pro v3.5.7 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.5.6",
+		pkp_upd_status_lbl = "v3.5.7",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -595,7 +595,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.5.6",
+		pkp_upd_status_lbl = "v3.5.7",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -879,7 +879,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.5.6",
+	VERSION = "v3.5.7",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -893,13 +893,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Переработана логика Phase Shift в комбо: убраны все проактивные касты Phase Shift во время комбо (под Scepter Coil, при сближении в мили, на низком HP без угрозы, под Орбу и Shard-тап) — теперь во время комбо Phase Shift используется СТРОГО для доджа реальных угроз (снаряды скиллов, скиллшоты, опасные AoE-касты, смертельные тычки) и сразу выходит обратно в прокаст после уворота",
+			"4 исправления логики Wind Waker / Eul и Refresher: (1) post_dump_flank и авто-ветра после Ethereal Jaunt больше не срабатывают в безопасном 1v1 и на добивании (только при угрозе, 1v2+ или под Аганим Coil с запасом времени); (2) scepter_coil_active теперь отслеживает реальный остаток времени Dream Coil (tr.coil_end) и не поднимает в ветра на 2.5с, если Койлу осталось меньше 1.5с; (3) Refresher в комбо перенесён выше прямых ветров и Flank Blink, чтобы второй прокаст не задерживался на 2.5с; (4) Eul / Wind Waker по врагу в комбо оставлен строго для сбития вражеских ченнелингов",
 		},
 		en = {
-			"Reworked Phase Shift logic in Combo: removed all proactive Phase Shift casts during combo (Scepter Coil stall, melee proximity, generic low HP without threat, Orb bridge, and Shard tap) — Phase Shift during combo now triggers STRICTLY to dodge real incoming threats (spell projectiles, skillshots, dangerous AoE casts, lethal attacks) and immediately resumes the combo after dodging",
+			"4 Wind Waker / Eul & Refresher logic fixes: (1) post_dump_flank and post-Jaunt self Wind Waker / Eul no longer trigger in safe 1v1 or on lethal finishes (only under real threat, 1v2+, or active Scepter Coil with remaining duration); (2) scepter_coil_active now tracks real remaining Dream Coil duration (tr.coil_end) and never self-cyclones for 2.5s when <1.5s of Coil remains; (3) Refresher in combo now executes before direct self-cyclone & Flank Blink so Round 2 is never delayed by 2.5s; (4) enemy-targeted Eul / Wind Waker in combo is now strictly reserved for interrupting enemy channels",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.5.7",
+			ru = {
+				"4 исправления логики Wind Waker / Eul и Refresher: (1) post_dump_flank и авто-ветра после Ethereal Jaunt больше не срабатывают в безопасном 1v1 и на добивании (только при угрозе, 1v2+ или под Аганим Coil с запасом времени); (2) scepter_coil_active теперь отслеживает реальный остаток времени Dream Coil (tr.coil_end) и не поднимает в ветра на 2.5с, если Койлу осталось меньше 1.5с; (3) Refresher в комбо перенесён выше прямых ветров и Flank Blink, чтобы второй прокаст не задерживался на 2.5с; (4) Eul / Wind Waker по врагу в комбо оставлен строго для сбития вражеских ченнелингов",
+			},
+			en = {
+				"4 Wind Waker / Eul & Refresher logic fixes: (1) post_dump_flank and post-Jaunt self Wind Waker / Eul no longer trigger in safe 1v1 or on lethal finishes (only under real threat, 1v2+, or active Scepter Coil with remaining duration); (2) scepter_coil_active now tracks real remaining Dream Coil duration (tr.coil_end) and never self-cyclones for 2.5s when <1.5s of Coil remains; (3) Refresher in combo now executes before direct self-cyclone & Flank Blink so Round 2 is never delayed by 2.5s; (4) enemy-targeted Eul / Wind Waker in combo is now strictly reserved for interrupting enemy channels",
+			},
+		},
 		{
 			ver = "v3.5.6",
 			ru = {
@@ -3470,7 +3479,7 @@ function H.update_enemies(me, now)
 				tr.stunned = NPC.IsStunned(u)
 				tr.nightmared = NPC.HasState(u, Enum.ModifierState.MODIFIER_STATE_NIGHTMARED)
 
-				local cyclone_end, hard_end, cc_end, reflect_end, bkb_end = 0, 0, 0, 0, 0
+				local cyclone_end, hard_end, cc_end, reflect_end, bkb_end, coil_end = 0, 0, 0, 0, 0, 0
 				local is_hex, is_coiled, lotus, mirror, channel_tp, channel_spell = false, false, false, false, false, false
 				local mods = NPC.GetModifiers(u)
 				if mods then
@@ -3493,6 +3502,7 @@ function H.update_enemies(me, now)
 						end
 						if mname == "modifier_puck_coiled" or mname == "modifier_puck_dream_coil" or mname:find("puck_coil", 1, true) then
 							is_coiled = true
+							if die_t > coil_end then coil_end = die_t end
 						end
 						local raw_es = Modifier.GetState(m)
 						if type(raw_es) == "number" and raw_es ~= 0 then
@@ -3554,6 +3564,7 @@ function H.update_enemies(me, now)
 				tr.bkb_end = bkb_end
 				tr.is_hex = is_hex
 				tr.is_coiled = is_coiled
+				tr.coil_end = coil_end
 				tr.lotus = lotus
 				tr.mirror = mirror
 				tr.channel_tp = channel_tp
@@ -4493,12 +4504,8 @@ function H.pick_smart_item(me, target, dist, tr, now, pre_spell_only, allow_in_p
 										item_ok = false
 									end
 								elseif id == "eul" or id == "wind_waker" then
-									-- When "Wind Waker / Eul After Ethereal Jaunt" is ON, reserve for SELF (only allow interrupting enemy channels!)
-									if ui.elusive_use_windwaker and ui.elusive_use_windwaker:Get() then
-										if not (sit and sit.is_channeling) then
-											item_ok = false
-										end
-									elseif (not (sit and sit.is_channeling)) and (tr.is_coiled or hard_rem > 0.25 or air_rem > 0.20) then
+									-- Keep only enemy-facing channel interrupt; self-cyclone is handled by cast_self_cyclone
+									if not (sit and sit.is_channeling) then
 										item_ok = false
 									end
 								elseif id == "atos" or id == "gleipnir" then
@@ -6220,7 +6227,7 @@ function H.combo_build_ctx(me, target, now, break_phase)
 	local enemy_attacking_near = false
 	local closest_enemy_d = math.huge
 	local coil_active = (tr ~= nil and tr.is_coiled == true)
-	local scepter_coil_active = (has_scepter and coil_active)
+	local coil_rem = (tr ~= nil and tr.is_coiled and (tr.coil_end or 0) > now) and (tr.coil_end - now) or 0
 	for h, htr in pairs(state.enemies) do
 		if htr.alive and not htr.dormant and htr.pos and mp then
 			local ed = H.dist2d(mp, htr.pos)
@@ -6233,15 +6240,23 @@ function H.combo_build_ctx(me, target, now, break_phase)
 			end
 			if htr.is_coiled and ed <= 1600 then
 				coil_active = true
-				if has_scepter then scepter_coil_active = true end
+				if (htr.coil_end or 0) > now then
+					local r_c = htr.coil_end - now
+					if r_c > coil_rem then coil_rem = r_c end
+				end
 			end
 		end
 	end
-	if (not coil_active) and (state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) <= 5.6
+	local cast_rem = ((state.coil_cast_at or 0) > 0) and math.max(0, 6.0 - (now - state.coil_cast_at)) or 0
+	if (not coil_active) and cast_rem > 0.4
 		and state.coil_cast_pos and tp and H.dist2d(state.coil_cast_pos, tp) <= 640 then
 		coil_active = true
-		if has_scepter then scepter_coil_active = true end
+		if cast_rem > coil_rem then coil_rem = cast_rem end
+	elseif coil_active and coil_rem <= 0 and cast_rem > 0 then
+		coil_rem = cast_rem
 	end
+	-- Only treat Scepter Coil as worth self-cycloning when at least 1.5s of Coil remains
+	local scepter_coil_active = has_scepter and coil_active and (coil_rem >= 1.5)
 	local incoming_threat = (next(state.targeted_projs) ~= nil) or (next(state.phase_casts) ~= nil)
 
 	local ok_rift, rift = H.can_cast_action(me, "rift", break_phase)
@@ -6288,6 +6303,7 @@ function H.combo_build_ctx(me, target, now, break_phase)
 		has_shard = has_shard,
 		coil_pierce = coil_pierce,
 		coil_active = coil_active,
+		coil_rem = coil_rem,
 		scepter_coil_active = scepter_coil_active,
 		nearby_enemies = nearby_enemies,
 		nearby_close = nearby_close,
@@ -6886,22 +6902,28 @@ function H.run_combo_pro(ctx)
 		local orb_age = ctx.now - (state.orb.cast_time or ctx.now)
 		local ww_ready = use_ww and (H.can_cast_action(ctx.me, "wind_waker", true) or H.can_cast_action(ctx.me, "eul", true))
 		if (use_auto_repop or ww_ready) and orb_age >= 0.70 and ctx.orb_dist >= 380 then
+			local can_finish = (sit and (sit.can_kill_now or sit.simple_kill)) == true
+			local under_pressure = ctx.nearby_enemies >= 2 or ctx.incoming_threat or ctx.enemy_attacking_near or (ctx.closest_enemy_d <= 500 and ctx.hard_rem <= 0.25)
 			local orb_safe = (ctx.orb_to_enemy >= 540)
-			local orb_expiring = ctx.orb_rem <= 0.45 and (orb_safe or ctx.orb_to_enemy >= 420)
+			local orb_expiring = (not can_finish) and (under_pressure or ctx.scepter_coil_active) and ctx.orb_rem <= 0.45 and (orb_safe or ctx.orb_to_enemy >= 420)
 			local enemy_on_me = (ctx.dist <= 480 or ctx.closest_enemy_d <= 460) and (ctx.hard_rem <= 0.25) and (ctx.orb_to_enemy >= 520) and (ctx.orb_to_enemy > ctx.dist + 140)
-			local post_dump_flank = orb_safe and ctx.orb_to_enemy >= 600 and ctx.orb_to_enemy <= 1400 and orb_age >= 0.85
+			local post_dump_flank = (not can_finish) and (under_pressure or ctx.scepter_coil_active) and orb_safe and ctx.orb_to_enemy >= 600 and ctx.orb_to_enemy <= 1400 and orb_age >= 0.85
 			if orb_expiring or enemy_on_me or post_dump_flank then
 				local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
 				if sent then
 					state.combo_phase_stalled_round = false
-					if ww_ready then
+					-- Only queue post-Jaunt self-cyclone under Scepter Coil (>=1.5s left), 1v2+, or incoming threat (not safe 1v1!)
+					local has_ww_item = H.can_cast_action(ctx.me, "wind_waker", true)
+					local need_ww_after = ww_ready and (ctx.scepter_coil_active or ctx.nearby_enemies >= 2 or ctx.incoming_threat)
+						and (has_ww_item or ctx.scepter_coil_active or ctx.incoming_threat)
+					if need_ww_after then
 						state.ww_after_jaunt_until = ctx.now + 2.5
 					else
 						state.safe_casts = 0
 						state.safe_used = {}
 					end
 					H.begin_pending_cast(ctx.me, "jaunt", sent_ent, nil, nil, ctx.now, false)
-					H.dbg(ww_ready and "Combo: Curved Orb Jaunt -> queuing instant Self Wind Waker / Eul!" or "Combo: Curved Orb Flank Jaunt!")
+					H.dbg(need_ww_after and "Combo: Curved Orb Jaunt -> queuing instant Self Wind Waker / Eul!" or "Combo: Curved Orb Flank Jaunt!")
 					return
 				end
 			end
@@ -7016,29 +7038,7 @@ function H.run_combo_pro(ctx)
 	local safe_for_hammer = (ctx.closest_enemy_d > 480) and (ctx.hard_rem >= 1.2 or ctx.tr.is_coiled)
 	if H.combo_cast_item_pass(ctx, false, safe_for_hammer) then return end
 
-	-- 7H. Phase Shift is reserved strictly for dodging during Combo (handled by H.run_auto_dodge).
-	-- 7H-2. Direct Self Wind Waker / Eul during Scepter Coil when no Orb is flying
-	local ww_ready = use_ww and (H.can_cast_action(ctx.me, "wind_waker", true) or H.can_cast_action(ctx.me, "eul", true))
-	local want_direct_self_ww = (not state.orb) and ww_ready and ctx.scepter_coil_active
-	if want_direct_self_ww and (not H.combo_dagon_waiting(ctx)) and not H.is_phased(ctx.me) then
-		local ok_c, cid = H.cast_self_cyclone(ctx.me, ctx.mp, ctx.now, false)
-		if ok_c then
-			state.ww_after_jaunt_until = 0
-			state.safe_casts = 0
-			state.safe_used = {}
-			H.dbg("Combo: Scepter Coil -> Self " .. tostring(cid) .. " (no Orb)")
-			return
-		end
-	end
-
-	-- 7H-3. Post-Burst Flank Blink fallback (when CC ended, Orb is unavailable, and un-CC'd enemies are close -> Blink out to safe flank!)
-	if use_auto_repop and (not ctx.ok_rift) and (not state.orb) and ctx.ok_blink
-		and (not H.combo_dagon_waiting(ctx)) and not H.is_phased(ctx.me)
-		and (((not ctx.target_locked) and ctx.closest_enemy_d <= 540) or (ctx.nearby_enemies >= 2 and ctx.closest_enemy_d <= 650)) then
-		if H.combo_cast_reposition_blink(ctx, false, false) then return end
-	end
-
-	-- 7J. Refresher Orb / Refresher Shard -> Instant Safe Full Round 2!
+	-- 7H. Refresher Orb / Refresher Shard -> Instant Safe Full Round 2 (BEFORE self-cyclone / Blink so Round 2 is never delayed by 2.5s!)
 	if (not sit.simple_kill) and ctx.my_hp > ctx.exit_hp then
 		local want_ref, ref_ent = H.should_cast_refresher(ctx.me, ctx.target, ctx.tr, ctx.dist, ctx.now, ctx.break_phase)
 		if want_ref and ref_ent then
@@ -7053,6 +7053,28 @@ function H.run_combo_pro(ctx)
 				H.dbg("Combo: Refresher Round 2!")
 				return
 			end
+		end
+	end
+
+	-- 7H-2. Post-Burst Flank Blink fallback (prefer Blink over 2.5s self-cyclone when safe & ready!)
+	if use_auto_repop and (not ctx.ok_rift) and (not state.orb) and ctx.ok_blink
+		and (not H.combo_dagon_waiting(ctx)) and not H.is_phased(ctx.me)
+		and (((not ctx.target_locked) and ctx.closest_enemy_d <= 540) or (ctx.nearby_enemies >= 2 and ctx.closest_enemy_d <= 650)) then
+		if H.combo_cast_reposition_blink(ctx, false, false) then return end
+	end
+
+	-- 7H-3. Direct Self Wind Waker / Eul during Scepter Coil (>=1.5s remaining) when no Orb/Blink reposition is taking us out
+	local ww_ready = use_ww and (H.can_cast_action(ctx.me, "wind_waker", true) or H.can_cast_action(ctx.me, "eul", true))
+	local under_threat_ww = ctx.nearby_enemies >= 2 or ctx.incoming_threat or ctx.enemy_attacking_near or (ctx.closest_enemy_d <= 540 and ctx.hard_rem <= 0.25)
+	local want_direct_self_ww = (not state.orb) and (not ctx.ok_blink) and ww_ready and ctx.scepter_coil_active and under_threat_ww
+	if want_direct_self_ww and (not H.combo_dagon_waiting(ctx)) and not H.is_phased(ctx.me) then
+		local ok_c, cid = H.cast_self_cyclone(ctx.me, ctx.mp, ctx.now, false)
+		if ok_c then
+			state.ww_after_jaunt_until = 0
+			state.safe_casts = 0
+			state.safe_used = {}
+			H.dbg("Combo: Scepter Coil -> Self " .. tostring(cid) .. " (no Orb/Blink)")
+			return
 		end
 	end
 
@@ -7314,17 +7336,21 @@ function H.is_scepter_coil_live(me, now)
 	if not has_scepter then return false, nil end
 	local mp = Entity.GetAbsOrigin(me)
 	local best_pos, best_d = nil, math.huge
+	local cast_rem = ((state.coil_cast_at or 0) > 0) and math.max(0, 6.0 - (now - state.coil_cast_at)) or 0
 	for _, htr in pairs(state.enemies) do
 		if htr.alive and not htr.dormant and htr.is_coiled and htr.pos and mp then
-			local ed = H.dist2d(mp, htr.pos)
-			if ed <= 1650 and ed < best_d then
-				best_d = ed
-				best_pos = htr.pos
+			local c_rem = ((htr.coil_end or 0) > now) and (htr.coil_end - now) or cast_rem
+			if c_rem >= 1.5 then
+				local ed = H.dist2d(mp, htr.pos)
+				if ed <= 1650 and ed < best_d then
+					best_d = ed
+					best_pos = htr.pos
+				end
 			end
 		end
 	end
 	if best_pos then return true, best_pos end
-	if (state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) <= 5.6 and state.coil_cast_pos then
+	if cast_rem >= 1.5 and state.coil_cast_pos then
 		for _, htr in pairs(state.enemies) do
 			if htr.alive and not htr.dormant and htr.pos and H.dist2d(state.coil_cast_pos, htr.pos) <= 640 then
 				return true, htr.pos
