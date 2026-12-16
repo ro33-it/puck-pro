@@ -1,3 +1,13 @@
+[v3.6.5]
+ru:
+- Аудит Dota 2 7.37+ (часть 2): (1) обновлена формула Ethereal Blade до актуального патча (+40% маг. урона и 1.5x основного атрибута); (2) H.scan_enemy_casts теперь ловит глобальные и дальние ульты (Zeus Thundergod's Wrath с любой дистанции, Sniper Assassinate до 3400u) с запасом под ускорение каста; (3) в H.run_escape добавлена проверка Leash для Force Staff / Hurricane Pike, учёт DoT-дебаффов для 0-turn Blink и приоритет 0-тикового Wind Waker / Eul на выходе из Phase Shift под угрозой
+- (4) защита от самоубийственного Emergency HP Jaunt во врага, запрет Ghost Scepter сбивать стрельбу Аганим Dream Coil при высоком HP, проверка проходимости для Shift-queued Waning Rift и учёт недизджойнтабельных снарядов (dodgeable == false) в quick-release; (5) H.run_fountain_jaunt проверяет H.can_cast_action перед Jaunt, унифицирован H.is_hard_disabled во всех функциях, защищён OnModifierDestroy от инвиза/Fountain-Jaunt
+- (6) кросс-версионный decode_cc_bits с math.floor + bit.rshift/band, nil-защита mp в H.run_combo / combo_build_ctx, обновлён фоллбэк скорости Illusory Orb (651), инвалидация sit_cache после ключевых кастов и кэш H.has_enemy_setup_stun в трекере врагов
+en:
+- Dota 2 7.37+ deep audit (Part 2): (1) updated Ethereal Blade formula to current patch (+40% magic amp & 1.5x primary attribute); (2) H.scan_enemy_casts now detects global/long-range casts (Zeus Thundergod's Wrath anywhere, Sniper Assassinate up to 3400u) with cast-speed margin; (3) H.run_escape checks Leash for Force Staff / Hurricane Pike, adds DoT debuff check for Zero-Turn Facing Blink, and prioritizes 0-tick Wind Waker / Eul when exiting Phase Shift under heavy threat
+- (4) prevented suicidal Emergency HP Jaunt into enemies, stopped Ghost Scepter from disarming Scepter Dream Coil at healthy HP, traversable check for Shift-queued Waning Rift, and non-disjointable projectile (dodgeable == false) hold in quick-release; (5) H.run_fountain_jaunt validates Jaunt via H.can_cast_action, unified H.is_hard_disabled everywhere, guarded OnModifierDestroy against stealth & Fountain-Jaunt
+- (6) float-safe decode_cc_bits with bit.rshift/band fallback, mp nil guards in H.run_combo / combo_build_ctx, updated Illusory Orb fallback speed to 651, sit_cache invalidation on key casts, and cached setup-stun scan per enemy
+
 [v3.6.4]
 ru:
 - Крупный аудит Dota 2 механик (7.37+) и стабильности: (1) добавлена проверка Root/Leash (MODIFIER_STATE_TETHERED) для Waning Rift, Ethereal Jaunt, Blink, Fallen Sky, Harpoon, Flicker, TP и автодиспелов, а также Taunt/Fear/Nightmare/Command Restricted/Out of Game в H.can_cast_action

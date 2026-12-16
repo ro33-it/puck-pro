@@ -1,4 +1,4 @@
--- Puck Pro v3.6.4 for Umbrella API v2.0
+-- Puck Pro v3.6.5 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.6.4",
+		pkp_upd_status_lbl = "v3.6.5",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -608,7 +608,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.6.4",
+		pkp_upd_status_lbl = "v3.6.5",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -905,7 +905,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.6.4",
+	VERSION = "v3.6.5",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -919,17 +919,30 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Крупный аудит Dota 2 механик (7.37+) и стабильности: (1) добавлена проверка Root/Leash (MODIFIER_STATE_TETHERED) для Waning Rift, Ethereal Jaunt, Blink, Fallen Sky, Harpoon, Flicker, TP и автодиспелов, а также Taunt/Fear/Nightmare/Command Restricted/Out of Game в H.can_cast_action",
-			"(2) устранён фантомный state.orb при отменённой ручной Q и сброс manual_orb_cast_at при касте орбы скриптом; (3) Auto Dodge больше не срывает TP в Fountain-Jaunt, а quick-release учитывает anim_threats, DELAYED_DODGE_MODS и не сбивает Phase Shift под Аганим Dream Coil; (4) execute_best_coil не прерывает активный додж в Phase Shift, исправлена работа keep_phase в Auto Interrupt и Auto KS",
-			"(5) адаптивный wait_cap под реальный Turn Rate + пинг, расширен Zero-Turn Facing Blink на все угрозы, защита от nil в find_best_aoe_point и 8 горячих функциях; (6) тайминг выхода из Banish (Astral/Disruption/Snowball) и истечения BKB для Dream Coil/Rift, точный индикатор 3с damage CD Блинка, защита KILLABLE от Enrage/Burrow/Mana Shield и оптимизация FPS (LinearProjectiles, кэш анализатора боя и wave clear, 0 аллокаций в цикле модификаторов)",
+			"Аудит Dota 2 7.37+ (часть 2): (1) обновлена формула Ethereal Blade до актуального патча (+40% маг. урона и 1.5x основного атрибута); (2) H.scan_enemy_casts теперь ловит глобальные и дальние ульты (Zeus Thundergod's Wrath с любой дистанции, Sniper Assassinate до 3400u) с запасом под ускорение каста; (3) в H.run_escape добавлена проверка Leash для Force Staff / Hurricane Pike, учёт DoT-дебаффов для 0-turn Blink и приоритет 0-тикового Wind Waker / Eul на выходе из Phase Shift под угрозой",
+			"(4) защита от самоубийственного Emergency HP Jaunt во врага, запрет Ghost Scepter сбивать стрельбу Аганим Dream Coil при высоком HP, проверка проходимости для Shift-queued Waning Rift и учёт недизджойнтабельных снарядов (dodgeable == false) в quick-release; (5) H.run_fountain_jaunt проверяет H.can_cast_action перед Jaunt, унифицирован H.is_hard_disabled во всех функциях, защищён OnModifierDestroy от инвиза/Fountain-Jaunt",
+			"(6) кросс-версионный decode_cc_bits с math.floor + bit.rshift/band, nil-защита mp в H.run_combo / combo_build_ctx, обновлён фоллбэк скорости Illusory Orb (651), инвалидация sit_cache после ключевых кастов и кэш H.has_enemy_setup_stun в трекере врагов",
 		},
 		en = {
-			"Major Dota 2 (7.37+) mechanics & stability audit: (1) added Root/Leash (MODIFIER_STATE_TETHERED) checks for Waning Rift, Ethereal Jaunt, Blink, Fallen Sky, Harpoon, Flicker, TP & auto-dispels, plus Taunt/Fear/Nightmare/Command Restricted/Out of Game in H.can_cast_action",
-			"(2) fixed phantom state.orb on cancelled manual Q and cleared manual_orb_cast_at on script Orb casts; (3) Auto Dodge no longer interrupts Fountain-Jaunt TP channeling, quick-release checks anim_threats + DELAYED_DODGE_MODS and preserves Phase Shift during Scepter Coil; (4) execute_best_coil respects active dodge Phase Shift, fixed keep_phase in Auto Interrupt & Auto KS",
-			"(5) Turn-Rate + ping aware wait_cap, expanded Zero-Turn Facing Blink to all threat pools, nil guards in find_best_aoe_point & 8 hot functions; (6) frame-0 Banish (Astral/Disruption/Snowball) & BKB-expiry timing for Coil/Rift, accurate 3s Blink damage-CD badge, Enrage/Burrow/Mana Shield guard in KILLABLE, and FPS optimizations (LinearProjectiles gate, sit/wave caches, zero-alloc modifier bit decode)",
+			"Dota 2 7.37+ deep audit (Part 2): (1) updated Ethereal Blade formula to current patch (+40% magic amp & 1.5x primary attribute); (2) H.scan_enemy_casts now detects global/long-range casts (Zeus Thundergod's Wrath anywhere, Sniper Assassinate up to 3400u) with cast-speed margin; (3) H.run_escape checks Leash for Force Staff / Hurricane Pike, adds DoT debuff check for Zero-Turn Facing Blink, and prioritizes 0-tick Wind Waker / Eul when exiting Phase Shift under heavy threat",
+			"(4) prevented suicidal Emergency HP Jaunt into enemies, stopped Ghost Scepter from disarming Scepter Dream Coil at healthy HP, traversable check for Shift-queued Waning Rift, and non-disjointable projectile (dodgeable == false) hold in quick-release; (5) H.run_fountain_jaunt validates Jaunt via H.can_cast_action, unified H.is_hard_disabled everywhere, guarded OnModifierDestroy against stealth & Fountain-Jaunt",
+			"(6) float-safe decode_cc_bits with bit.rshift/band fallback, mp nil guards in H.run_combo / combo_build_ctx, updated Illusory Orb fallback speed to 651, sit_cache invalidation on key casts, and cached setup-stun scan per enemy",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.6.5",
+			ru = {
+				"Аудит Dota 2 7.37+ (часть 2): (1) обновлена формула Ethereal Blade до актуального патча (+40% маг. урона и 1.5x основного атрибута); (2) H.scan_enemy_casts теперь ловит глобальные и дальние ульты (Zeus Thundergod's Wrath с любой дистанции, Sniper Assassinate до 3400u) с запасом под ускорение каста; (3) в H.run_escape добавлена проверка Leash для Force Staff / Hurricane Pike, учёт DoT-дебаффов для 0-turn Blink и приоритет 0-тикового Wind Waker / Eul на выходе из Phase Shift под угрозой",
+				"(4) защита от самоубийственного Emergency HP Jaunt во врага, запрет Ghost Scepter сбивать стрельбу Аганим Dream Coil при высоком HP, проверка проходимости для Shift-queued Waning Rift и учёт недизджойнтабельных снарядов (dodgeable == false) в quick-release; (5) H.run_fountain_jaunt проверяет H.can_cast_action перед Jaunt, унифицирован H.is_hard_disabled во всех функциях, защищён OnModifierDestroy от инвиза/Fountain-Jaunt",
+				"(6) кросс-версионный decode_cc_bits с math.floor + bit.rshift/band, nil-защита mp в H.run_combo / combo_build_ctx, обновлён фоллбэк скорости Illusory Orb (651), инвалидация sit_cache после ключевых кастов и кэш H.has_enemy_setup_stun в трекере врагов",
+			},
+			en = {
+				"Dota 2 7.37+ deep audit (Part 2): (1) updated Ethereal Blade formula to current patch (+40% magic amp & 1.5x primary attribute); (2) H.scan_enemy_casts now detects global/long-range casts (Zeus Thundergod's Wrath anywhere, Sniper Assassinate up to 3400u) with cast-speed margin; (3) H.run_escape checks Leash for Force Staff / Hurricane Pike, adds DoT debuff check for Zero-Turn Facing Blink, and prioritizes 0-tick Wind Waker / Eul when exiting Phase Shift under heavy threat",
+				"(4) prevented suicidal Emergency HP Jaunt into enemies, stopped Ghost Scepter from disarming Scepter Dream Coil at healthy HP, traversable check for Shift-queued Waning Rift, and non-disjointable projectile (dodgeable == false) hold in quick-release; (5) H.run_fountain_jaunt validates Jaunt via H.can_cast_action, unified H.is_hard_disabled everywhere, guarded OnModifierDestroy against stealth & Fountain-Jaunt",
+				"(6) float-safe decode_cc_bits with bit.rshift/band fallback, mp nil guards in H.run_combo / combo_build_ctx, updated Illusory Orb fallback speed to 651, sit_cache invalidation on key casts, and cached setup-stun scan per enemy",
+			},
+		},
 		{
 			ver = "v3.6.4",
 			ru = {
@@ -1387,7 +1400,7 @@ local K = {
 			menu = "Illusory Orb",
 			target = "point",
 			range = 1950,
-			speed = 750,
+			speed = 651,
 			delay = 0.10,
 			icon = "panorama/images/spellicons/puck_illusory_orb_png.vtex_c",
 		},
@@ -1557,6 +1570,29 @@ local K = {
 		modifier_kunkka_x_marks_the_spot = true,
 		modifier_disruptor_glimpse = true,
 		modifier_sniper_assassinate = true,
+	},
+
+	DOT_BLINK_MODS = {
+		modifier_item_urn_damage = true,
+		modifier_item_spirit_vessel_damage = true,
+		modifier_item_radiance_burn = true,
+		modifier_pudge_rot = true,
+		modifier_jakiro_macropyre_burn = true,
+		modifier_jakiro_dual_breath_burn = true,
+		modifier_jakiro_liquid_fire_burn = true,
+		modifier_venomancer_venomous_gale = true,
+		modifier_venomancer_poison_sting = true,
+		modifier_alchemist_acid_spray = true,
+		modifier_doom_bringer_doom = true,
+		modifier_viper_corrosive_skin_slow = true,
+		modifier_viper_viper_strike_slow = true,
+		modifier_viper_poison_attack_slow = true,
+		modifier_huskar_burning_spear_debuff = true,
+		modifier_queenofpain_shadow_strike = true,
+		modifier_batrider_firefly = true,
+		modifier_sandking_sand_storm = true,
+		modifier_leshrac_pulse_nova = true,
+		modifier_dark_seer_ion_shell = true,
 	},
 
 	TP_CHANNEL_ABILITIES = {
@@ -3067,12 +3103,15 @@ function H.get_action_entity(me, id)
 	return nil, nil, id
 end
 
-function H.is_rooted_or_leashed(unit)
+function H.is_leashed(unit)
 	if not unit then return false end
 	local ms = Enum.ModifierState
-	if NPC.HasState(unit, ms.MODIFIER_STATE_ROOTED) then return true end
-	if ms.MODIFIER_STATE_TETHERED and NPC.HasState(unit, ms.MODIFIER_STATE_TETHERED) then return true end
-	return false
+	return ms.MODIFIER_STATE_TETHERED ~= nil and NPC.HasState(unit, ms.MODIFIER_STATE_TETHERED)
+end
+
+function H.is_rooted_or_leashed(unit)
+	if not unit then return false end
+	return NPC.HasState(unit, Enum.ModifierState.MODIFIER_STATE_ROOTED) or H.is_leashed(unit)
 end
 
 function H.is_hard_disabled(unit, phased)
@@ -3242,18 +3281,18 @@ end
 function H.ethereal_raw_damage(target)
 	if not target or not Entity.IsHero(target) then return 120 end
 	local attr = Hero.GetPrimaryAttribute and Hero.GetPrimaryAttribute(target) or Enum.Attributes.DOTA_ATTRIBUTE_INTELLECT
-	local stat = 0
+	local stat_dmg = 0
 	if attr == Enum.Attributes.DOTA_ATTRIBUTE_STRENGTH then
-		stat = Hero.GetStrengthTotal(target) or 0
+		stat_dmg = (Hero.GetStrengthTotal(target) or 0) * 1.5
 	elseif attr == Enum.Attributes.DOTA_ATTRIBUTE_AGILITY then
-		stat = Hero.GetAgilityTotal(target) or 0
+		stat_dmg = (Hero.GetAgilityTotal(target) or 0) * 1.5
 	elseif attr == Enum.Attributes.DOTA_ATTRIBUTE_INTELLECT then
-		stat = Hero.GetIntellectTotal(target) or 0
+		stat_dmg = (Hero.GetIntellectTotal(target) or 0) * 1.5
 	else
-		stat = ((Hero.GetStrengthTotal(target) or 0) + (Hero.GetAgilityTotal(target) or 0) + (Hero.GetIntellectTotal(target) or 0)) * 0.6
+		stat_dmg = ((Hero.GetStrengthTotal(target) or 0) + (Hero.GetAgilityTotal(target) or 0) + (Hero.GetIntellectTotal(target) or 0)) * 0.6
 	end
-	-- Base 50 + 1.0x primary stat, amplified by Ethereal's +30% magic vulnerability
-	return (50 + stat) * 1.30
+	-- Base 50 + 1.5x primary stat (0.6x all stats for Universal), amplified by Ethereal's +40% magic vulnerability
+	return (50 + stat_dmg) * 1.40
 end
 
 function H.magic_damage_to(me, target, raw_dmg, is_eblade)
@@ -3262,7 +3301,7 @@ function H.magic_damage_to(me, target, raw_dmg, is_eblade)
 	local mult = NPC.GetMagicalArmorDamageMultiplier(target) or 0.75
 	local dmg = raw_dmg * (1.0 + amp) * mult
 	if (not is_eblade) and (NPC.HasModifier(target, "modifier_item_ethereal_blade_ethereal") or NPC.HasModifier(target, "modifier_ghost_state")) then
-		dmg = dmg * 1.30
+		dmg = dmg * 1.40
 	end
 	local barriers = NPC.GetBarriers and NPC.GetBarriers(target) or nil
 	if type(barriers) == "table" then
@@ -3309,7 +3348,7 @@ function H.can_magic_kill_now(me, target, tr)
 			has_eb = true
 		end
 	end
-	local amp_mult = has_eb and 1.30 or 1.0
+	local amp_mult = has_eb and 1.40 or 1.0
 	if H.is_hud_item_enabled("dagon", "off") and not tr.linken and not tr.lotus then
 		local ok_dg, dg_ent = H.can_cast_action(me, "dagon", true)
 		local cost_dg = (dg_ent and Ability.GetManaCost(dg_ent)) or 0
@@ -3509,9 +3548,15 @@ function H.is_target_type_allowed(unit)
 end
 
 local function decode_cc_bits(raw_es)
-	return ((raw_es >> Enum.ModifierState.MODIFIER_STATE_STUNNED) & 1) > 0,
-		((raw_es >> Enum.ModifierState.MODIFIER_STATE_HEXED) & 1) > 0,
-		((raw_es >> Enum.ModifierState.MODIFIER_STATE_ROOTED) & 1) > 0
+	local n = math.floor(raw_es)
+	if bit and type(bit.band) == "function" and type(bit.rshift) == "function" then
+		return bit.band(bit.rshift(n, Enum.ModifierState.MODIFIER_STATE_STUNNED), 1) ~= 0,
+			bit.band(bit.rshift(n, Enum.ModifierState.MODIFIER_STATE_HEXED), 1) ~= 0,
+			bit.band(bit.rshift(n, Enum.ModifierState.MODIFIER_STATE_ROOTED), 1) ~= 0
+	end
+	return ((n >> Enum.ModifierState.MODIFIER_STATE_STUNNED) & 1) ~= 0,
+		((n >> Enum.ModifierState.MODIFIER_STATE_HEXED) & 1) ~= 0,
+		((n >> Enum.ModifierState.MODIFIER_STATE_ROOTED) & 1) ~= 0
 end
 
 function H.update_enemies(me, now)
@@ -3696,6 +3741,26 @@ function H.update_enemies(me, now)
 					end
 				end
 
+				if (not tr.setup_stun_at) or now < tr.setup_stun_at or (now - tr.setup_stun_at) >= 0.15 then
+					tr.setup_stun_at = now
+					local has_ss = false
+					if H.is_real_enemy_hero(u) then
+						for s_i = 0, 5 do
+							local sab = NPC.GetAbilityByIndex(u, s_i)
+							if sab and (Ability.GetLevel(sab) or 0) > 0 and (Ability.GetCooldown(sab) or 0) <= 0.6 then
+								local san = Ability.GetName(sab)
+								if san and K.SETUP_STUNS[san] then has_ss = true; break end
+							end
+						end
+						if not has_ss then
+							local hex_it = NPC.GetItem(u, "item_sheepstick", true)
+							if hex_it and (Ability.GetCooldown(hex_it) or 0) <= 0.6 then
+								has_ss = true
+							end
+						end
+					end
+					tr.has_setup_stun = has_ss
+				end
 				tr.hp_pct = H.hp_pct(u)
 				tr.is_casting = is_casting
 				tr.cyclone_end = cyclone_end
@@ -3986,6 +4051,9 @@ function H.begin_pending_cast(me, id, ent, target, pos, now, engaged)
 		state.eblade_flight = { target = target, impact_at = now + math.min(0.45, (d / 1400.0) + 0.04) }
 	end
 
+	if id == "blink" or id == "refresher" or id == "dagon" or id == "ethereal" or id == "coil" or id == "rift" then
+		state.sit_cache = nil
+	end
 	state.last_attack_at = 0
 	state.last_atk_target = nil
 	state.pending_cast = {
@@ -4084,8 +4152,8 @@ function H.tick_pending_cast(me, now)
 			state.last_orb_cast_at = now
 			if not state.orb then
 				local mp = Entity.GetAbsOrigin(me)
-				local orb_speed = (valid_ent and Ability.GetLevelSpecialValueFor(ent, "orb_speed")) or 750
-				if orb_speed <= 0 then orb_speed = 750 end
+				local orb_speed = (valid_ent and Ability.GetLevelSpecialValueFor(ent, "orb_speed")) or 651
+				if orb_speed <= 0 then orb_speed = 651 end
 				local orb_max = (valid_ent and Ability.GetLevelSpecialValueFor(ent, "max_distance")) or 1950
 				if orb_max <= 0 then orb_max = 1950 end
 				local dx, dy = 1, 0
@@ -4136,8 +4204,8 @@ function H.tick_pending_cast(me, now)
 		-- Also seed Orb if timeout elapsed right after cast in Free Spells mode
 		if pc.id == "orb" and not state.orb then
 			local mp = Entity.GetAbsOrigin(me)
-			local orb_speed = (valid_ent and Ability.GetLevelSpecialValueFor(ent, "orb_speed")) or 750
-			if orb_speed <= 0 then orb_speed = 750 end
+			local orb_speed = (valid_ent and Ability.GetLevelSpecialValueFor(ent, "orb_speed")) or 651
+			if orb_speed <= 0 then orb_speed = 651 end
 			local orb_max = (valid_ent and Ability.GetLevelSpecialValueFor(ent, "max_distance")) or 1950
 			if orb_max <= 0 then orb_max = 1950 end
 			local dx, dy = 1, 0
@@ -4314,7 +4382,8 @@ function H.try_self_items(me, now, allow_in_phase, in_combo, post_phase_trigger)
 						and ((in_combo and (closest_d <= 850 or nearby >= 2 or enemy_attacking_me or incoming_threat or hp_pct <= bkb_hp_thr + 25))
 							or ((not in_combo) and (hp_pct <= bkb_hp_thr or ((incoming_threat or enemy_attacking_me) and hp_pct <= bkb_hp_thr + 30))))
 				elseif id == "ghost" then
-					fire = (not NPC.HasModifier(me, "modifier_ghost_state"))
+					local scepter_shooting = H.is_scepter_coil_live(me, now) and hp_pct > bkb_hp_thr
+					fire = (not scepter_shooting) and (not NPC.HasModifier(me, "modifier_ghost_state"))
 						and nearby > 0
 						and ((in_combo and (hp_pct <= bkb_hp_thr + 15 or (enemy_attacking_me and closest_d <= 650)))
 							or ((not in_combo) and (hp_pct <= bkb_hp_thr or (enemy_attacking_me and closest_d <= 650 and hp_pct <= bkb_hp_thr + 25))))
@@ -4352,7 +4421,7 @@ function H.try_neutral_saves(me, in_combo, now, allow_in_phase, post_phase_trigg
 	if (not post_phase_trigger) and H.is_phased(me) then return false end
 	if (not post_phase_fast) and (now - state.last_neutral_save_at < 0.35) then return false end
 	if H.queue_len() >= (post_phase_fast and 5 or 3) then return false end
-	if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then
+	if H.is_hero_channelling(me) or H.is_hard_disabled(me, post_phase_trigger == true) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then
 		return false
 	end
 	if (not in_combo) and H.is_stealth_protected(me, now) then return false end
@@ -5006,8 +5075,8 @@ function H.update_orb_tracker(me, now)
 		local manual_win = (state.manual_orb_cast_at or 0) > 0 and (now - state.manual_orb_cast_at) >= 0.08 and (now - state.manual_orb_cast_at) <= 0.40
 		local manual_fired = manual_win and (jaunt_active or cd_jumped)
 		if (cd_jumped or manual_fired) and not state.orb then
-			local orb_speed = Ability.GetLevelSpecialValueFor(orb_ab, "orb_speed") or 750
-			if orb_speed <= 0 then orb_speed = 750 end
+			local orb_speed = Ability.GetLevelSpecialValueFor(orb_ab, "orb_speed") or 651
+			if orb_speed <= 0 then orb_speed = 651 end
 			local orb_max = Ability.GetLevelSpecialValueFor(orb_ab, "max_distance") or 1950
 			if orb_max <= 0 then orb_max = 1950 end
 			local dx, dy = 1, 0
@@ -5249,20 +5318,10 @@ end
 function H.has_enemy_setup_stun(me, mp)
 	if not mp then return false end
 	for h, tr in pairs(state.enemies) do
-		if tr.alive and not tr.dormant and tr.pos and H.is_real_enemy_hero(h)
+		if tr.alive and not tr.dormant and tr.pos and tr.has_setup_stun
 			and not tr.stunned and not tr.is_hex and not tr.silenced
 			and H.dist2d(mp, tr.pos) <= 950 then
-			for idx = 0, 5 do
-				local ab = NPC.GetAbilityByIndex(h, idx)
-				if ab and (Ability.GetLevel(ab) or 0) > 0 and (Ability.GetCooldown(ab) or 0) <= 0.6 then
-					local an = Ability.GetName(ab)
-					if an and K.SETUP_STUNS[an] then return true end
-				end
-			end
-			local hex_it = NPC.GetItem(h, "item_sheepstick", true)
-			if hex_it and (Ability.GetCooldown(hex_it) or 0) <= 0.6 then
-				return true
-			end
+			return true
 		end
 	end
 	return false
@@ -5412,11 +5471,11 @@ function H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, c
 					local tgt = me
 					local pos = mp
 					if id == "force_staff" then
-						if (not allow_in_phase) and H.is_facing_pos(me, esc_pos, 0.35) then
+						if (not allow_in_phase) and (not H.is_leashed(me)) and H.is_facing_pos(me, esc_pos, 0.35) then
 							fire = true
 						end
 					elseif id == "hurricane_pike" then
-						if not allow_in_phase then
+						if (not allow_in_phase) and not H.is_leashed(me) then
 							local ctr = closest_enemy and state.enemies[closest_enemy] or nil
 							if closest_enemy and closest_d <= 450 and ctr
 								and not ctr.immune and not ctr.invuln and not ctr.out_of_game and not ctr.lotus and not ctr.linken then
@@ -5544,6 +5603,7 @@ function H.run_escape(me, now)
 				or (next(state.linear_projs) ~= nil)
 				or (next(state.phase_casts) ~= nil)
 				or (next(state.anim_threats) ~= nil)
+				or H.has_any_mod(me, K.DOT_BLINK_MODS)
 			if ui.escape_facing_blink:Get() and any_threat and fwd then
 				local bx, by = mp.x + fwd.x * b_range, mp.y + fwd.y * b_range
 				blink_pt = H.find_traversable_near(mp, Vector(bx, by, H.ground_z(bx, by, mp.z)), b_range + 10)
@@ -5586,8 +5646,15 @@ function H.run_escape(me, now)
 			end
 		end
 
-		-- Seamless 0.00s gap bridge: Phase Shift ending -> cast Illusory Orb immediately out of Phase Shift, or Wind Waker / Eul if Orb unavailable!
+		-- Seamless 0.00s gap bridge: under heavy threat prioritize 0-tick Wind Waker / Eul, otherwise cast Escape Orb!
 		if phase_rem <= 0.12 and not ok_blink and not (ok_jaunt and state.orb) then
+			if has_cyclone_ready and (danger_close or next(state.targeted_projs) ~= nil or next(state.phase_casts) ~= nil) then
+				local ok_c, cid = H.cast_self_cyclone(me, mp, now, true)
+				if ok_c then
+					H.dbg("Escape: Phase-Shift -> 0-Tick Self " .. tostring(cid))
+					return true
+				end
+			end
 			local ok_orb_p, orb_p = H.can_cast_action(me, "orb", true)
 			if (not state.orb) and ok_orb_p and orb_p then
 				local cast_pt = H.extend2d(mp, esc_pos, 1100, fwd)
@@ -5994,14 +6061,15 @@ function H.run_fountain_jaunt(me, now)
 			or (on_f_time >= 0.65 and (not state.orb) and jaunt_active)
 
 		if must_jaunt_now then
-			if jaunt_ab and (jaunt_active or state.orb ~= nil) then
+			local ok_fj_j, fj_j_ent = H.can_cast_action(me, "jaunt", true)
+			if ok_fj_j and fj_j_ent then
 				if fj.jaunt_sent_at == 0 or (now - fj.jaunt_sent_at) >= 0.06 then
-					Ability.CastNoTarget(jaunt_ab, false, false, true, K.ORDER_ID)
+					Ability.CastNoTarget(fj_j_ent, false, false, true, K.ORDER_ID)
 					fj.jaunt_sent_at = now
 					H.dbg(string.format("Fountain-Jaunt: Casting Ethereal Jaunt! (rem=%.2fs aura=%s HP=%d%% MP=%d%%)", orb_rem, tostring(has_f_aura), hp, mpp))
 				end
 				return true
-			else
+			elseif (not jaunt_active) and (not state.orb) then
 				state.fountain_jaunt = nil
 				return false
 			end
@@ -6826,8 +6894,8 @@ end
 
 function H.combo_cast_pro_orb(ctx, emergency)
 	if not ctx.use_orb or not ctx.ok_orb or not ctx.orb or state.orb then return false end
-	local orb_speed = Ability.GetLevelSpecialValueFor(ctx.orb, "orb_speed") or 750
-	if orb_speed <= 0 then orb_speed = 750 end
+	local orb_speed = Ability.GetLevelSpecialValueFor(ctx.orb, "orb_speed") or 651
+	if orb_speed <= 0 then orb_speed = 651 end
 	local orb_max = Ability.GetLevelSpecialValueFor(ctx.orb, "max_distance") or 1950
 	if orb_max <= 0 then orb_max = 1950 end
 
@@ -6902,7 +6970,8 @@ function H.run_combo_pro(ctx)
 
 	-- 1. EMERGENCY HP SAVE (honors "Emergency Save HP%" immediately!)
 	if emergency then
-		if ctx.use_jaunt and ctx.ok_jaunt and state.orb and (ctx.orb_to_enemy >= ctx.dist + 120 or ctx.orb_rem <= 0.50) then
+		local orb_safer = (ctx.orb_to_enemy >= ctx.dist + 120) or (ctx.orb_rem <= 0.50 and ctx.orb_to_enemy >= 450 and ctx.orb_to_enemy > ctx.dist)
+		if ctx.use_jaunt and ctx.ok_jaunt and state.orb and orb_safer then
 			local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
 			if sent then
 				if use_ww and (H.can_cast_action(ctx.me, "wind_waker", true) or H.can_cast_action(ctx.me, "eul", true)) then
@@ -7149,24 +7218,28 @@ function H.run_combo(me, target, now)
 		if H.has_wind_waker_cyclone(me)
 			and cyc_rem > 0.10 and now - state.last_move_at >= 0.10 and H.queue_len() < 2 then
 			local mp = Entity.GetAbsOrigin(me)
-			local tr = target and state.enemies[target] or nil
-			local tp = (target and tr) and H.target_pos(target, tr) or nil
-			local glide_pos
-			if H.hp_pct(me) <= (ui.elusive_exit_hp:Get() or 50) or not tp then
-				glide_pos = H.get_escape_target_pos(me)
-			else
-				local coiled_tgt = (tr and tr.is_coiled == true)
-					or ((state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) <= 5.6 and state.coil_cast_pos and H.dist2d(state.coil_cast_pos, tp) <= 640)
-				glide_pos = H.combo_safe_flank_pos(me, mp, tp, H.get_escape_target_pos(me), coiled_tgt and 500 or 760)
+			if mp then
+				local tr = target and state.enemies[target] or nil
+				local tp = (target and tr) and H.target_pos(target, tr) or nil
+				local glide_pos
+				if H.hp_pct(me) <= (ui.elusive_exit_hp:Get() or 50) or not tp then
+					glide_pos = H.get_escape_target_pos(me)
+				else
+					local coiled_tgt = (tr and tr.is_coiled == true)
+						or ((state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) <= 5.6 and state.coil_cast_pos and H.dist2d(state.coil_cast_pos, tp) <= 640)
+					glide_pos = H.combo_safe_flank_pos(me, mp, tp, H.get_escape_target_pos(me), coiled_tgt and 500 or 760)
+				end
+				if glide_pos then
+					NPC.MoveTo(me, glide_pos, false, false, false, false, K.ORDER_ID, false)
+					state.last_move_at = now
+				end
 			end
-			NPC.MoveTo(me, glide_pos, false, false, false, false, K.ORDER_ID, false)
-			state.last_move_at = now
 		end
 		return
 	end
 
 	-- 4. Do not interrupt channeling (e.g. Meteor Hammer) or hard-disabled hero
-	if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED) then
+	if H.is_hero_channelling(me) or H.is_hard_disabled(me, H.is_phased(me)) then
 		return
 	end
 
@@ -7203,6 +7276,7 @@ function H.run_combo(me, target, now)
 
 	-- 8. Build unified live combat context & run Unified Pro Combo!
 	local ctx = H.combo_build_ctx(me, target, now, break_phase)
+	if not ctx or not ctx.mp then return end
 	H.run_combo_pro(ctx)
 end
 
@@ -7309,7 +7383,7 @@ function H.execute_best_coil(me, min_enemies, allow_blink, allow_rift, now)
 			if ok_r and rift then
 				local r_dist, r_rad = H.get_rift_stats(me, rift)
 				if best.dist <= (r_dist + r_rad - 30) then
-					local r_pt = H.extend2d(mp, best.pos, math.min(best.dist, r_dist - 10))
+					local r_pt = H.find_traversable_near(mp, H.extend2d(mp, best.pos, math.min(best.dist, r_dist - 10)), r_dist)
 					Ability.CastPosition(rift, r_pt, true, false, false, K.ORDER_ID, false)
 				end
 			end
@@ -7395,7 +7469,7 @@ end
 -- Passive Auto Usage: Aghanim's Scepter Dream Coil -> Phase Shift -> Self Wind Waker (gliding to flank!) / Eul
 function H.run_auto_scepter_windwaker(me, now)
 	if not ui.elusive_use_windwaker:Get() then return false end
-	if H.is_hero_channelling(me) or NPC.IsStunned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED) then
+	if H.is_hero_channelling(me) or H.is_hard_disabled(me, H.is_phased(me)) then
 		return false
 	end
 
@@ -7482,32 +7556,40 @@ function H.point_to_segment_dist2d(p, a, b)
 	return math.sqrt(dx * dx + dy * dy), t
 end
 
--- Real-time Ability.IsInAbilityPhase scanner across all slots 0..15 (100% immune to pump-fakes!)
+-- Real-time Ability.IsInAbilityPhase scanner (includes global Zeus & long-range Sniper casts + cast-speed margin!)
 function H.scan_enemy_casts(me, mp, now)
 	local seen = {}
 	for h, tr in pairs(state.enemies) do
-		if tr.alive and not tr.dormant and tr.pos and Entity.IsHero(h) and not NPC.IsIllusion(h) and H.dist2d(mp, tr.pos) <= 1550 then
-			for idx = 0, 15 do
-				local ab = NPC.GetAbilityByIndex(h, idx)
-				if ab and Ability.IsInAbilityPhase(ab) then
-					local aname = Ability.GetName(ab)
-					local info = aname and K.DANGEROUS_AOE_CASTS[aname]
-					if info then
-						local key = tostring(Entity.GetIndex(h)) .. "_" .. aname
-						seen[key] = true
-						local rec = state.phase_casts[key]
-						if not rec then
-							local cp = Ability.GetCastPoint(ab) or 0.30
-							if cp < 0.05 then cp = 0.05 end
-							state.phase_casts[key] = {
-								unit = h,
-								ab = ab,
-								ab_name = aname,
-								radius = info.r,
-								dir = info.dir,
-								started_at = now,
-								hit_time = now + cp,
-							}
+		if tr.alive and not tr.dormant and tr.pos and Entity.IsHero(h) and not NPC.IsIllusion(h) then
+			local d_enemy = H.dist2d(mp, tr.pos)
+			local uname = (d_enemy > 1650 and NPC.GetUnitName) and NPC.GetUnitName(h) or nil
+			local scan_ok = (d_enemy <= 1650)
+				or (uname == "npc_dota_hero_zuus")
+				or (uname == "npc_dota_hero_sniper" and d_enemy <= 3400)
+			if scan_ok then
+				local max_slot = (d_enemy <= 1650) and 10 or 5
+				for idx = 0, max_slot do
+					local ab = NPC.GetAbilityByIndex(h, idx)
+					if ab and Ability.IsInAbilityPhase(ab) then
+						local aname = Ability.GetName(ab)
+						local info = aname and K.DANGEROUS_AOE_CASTS[aname]
+						if info and d_enemy <= (info.r + 120) then
+							local key = tostring(Entity.GetIndex(h)) .. "_" .. aname
+							seen[key] = true
+							local rec = state.phase_casts[key]
+							if not rec then
+								local cp = Ability.GetCastPoint(ab) or 0.30
+								cp = math.max(0.05, cp * 0.85)
+								state.phase_casts[key] = {
+									unit = h,
+									ab = ab,
+									ab_name = aname,
+									radius = info.r,
+									dir = info.dir,
+									started_at = now,
+									hit_time = now + cp,
+								}
+							end
 						end
 					end
 				end
@@ -7640,7 +7722,10 @@ function H.run_auto_dodge(me, in_active_action, now)
 			local still_danger = false
 			for _, pr in pairs(state.targeted_projs) do
 				local eta = pr.impact_t - now
-				if eta <= 0.25 and eta >= -0.05 then still_danger = true; break end
+				if (eta <= 0.25 and eta >= -0.05) or (pr.dodgeable == false and eta >= -0.08 and eta <= 0.45) then
+					still_danger = true
+					break
+				end
 			end
 			if not still_danger then
 				for _, pc in pairs(state.phase_casts) do
@@ -7993,8 +8078,8 @@ function H.run_auto_ks(me, now)
 						local ok, orb = H.can_cast_action(me, "orb", allow_break_phase)
 						if ok and orb and dist <= 1350 then
 							local raw = Ability.GetLevelSpecialValueFor(orb, "damage") or 0
-							local speed = Ability.GetLevelSpecialValueFor(orb, "orb_speed") or 750
-							if speed <= 0 then speed = 750 end
+							local speed = Ability.GetLevelSpecialValueFor(orb, "orb_speed") or 651
+							if speed <= 0 then speed = 651 end
 							local eta = 0.12 + (dist / speed)
 							if H.magic_damage_to(me, h, raw) > (hp + regen * eta) then
 								local pred = H.predict_intercept(me, h, speed, 0.10 + H.ping(), now) or tr.pos
@@ -8089,7 +8174,7 @@ function H.run_auto_wand_faerie(me, now, in_escape)
 	if not ui.auto_wand_faerie or not ui.auto_wand_faerie:Get() then return false end
 	if (now - (state.last_wand_at or 0)) < 0.25 then return false end
 	if H.is_phased(me) or H.is_self_cycloned(me) or H.is_hero_channelling(me) or H.is_stealth_protected(me, now) then return false end
-	if NPC.IsStunned(me) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_HEXED) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then
+	if H.is_hard_disabled(me, false) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then
 		return false
 	end
 	if H.queue_len() >= 5 then return false end
@@ -8720,7 +8805,7 @@ function R.draw_world_visuals(me, scr, now)
 			if state.orb.origin and state.orb.velocity and state.orb.max_dist and not state.orb.is_curveball then
 				local vx, vy, vl = H.norm2d(state.orb.velocity.x, state.orb.velocity.y)
 				if vl > 10 then
-					local eff_d = state.orb.is_combo and math.min(state.orb.max_dist, (state.orb.speed or 750) * (state.orb.max_life or 3.0)) or state.orb.max_dist
+					local eff_d = state.orb.is_combo and math.min(state.orb.max_dist, (state.orb.speed or 651) * (state.orb.max_life or 3.0)) or state.orb.max_dist
 					local ex = state.orb.origin.x + vx * eff_d
 					local ey = state.orb.origin.y + vy * eff_d
 					local ez = H.ground_z(ex, ey, mp.z)
@@ -10675,8 +10760,8 @@ function script.OnLinearProjectileCreate(data)
 	local now = H.now()
 	local fname = (data.fullName or data.name or ""):lower()
 	local speed = (data.maxSpeed and data.maxSpeed > 0) and data.maxSpeed
-		or (data.velocity and data.velocity:Length2D()) or 750
-	if speed < 10 then speed = 750 end
+		or (data.velocity and data.velocity:Length2D()) or 651
+	if speed < 10 then speed = 651 end
 	local dist = (data.distance and data.distance > 0) and data.distance or 1950
 
 	local mp = Entity.GetAbsOrigin(me)
@@ -10799,7 +10884,8 @@ function script.OnModifierDestroy(npc, mod)
 		state.last_self_item_at = 0
 		state.last_neutral_save_at = 0
 		state.post_phase_fast_until = now + 0.35
-		if ui.enable:Get() and Entity.IsAlive(me) and not H.is_self_cycloned(me) then
+		if ui.enable:Get() and Entity.IsAlive(me) and not H.is_self_cycloned(me)
+			and (not H.is_stealth_protected(me, now)) and (state.fountain_jaunt == nil) then
 			local in_combo = (not Input.IsInputCaptured()) and (ui.combo_key:IsDown() or ui.coil_key:IsDown())
 			H.try_self_items(me, now, true, in_combo, true)
 			H.try_neutral_saves(me, in_combo, now, true, true)
