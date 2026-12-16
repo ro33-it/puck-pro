@@ -1,3 +1,13 @@
+[v3.6.4]
+ru:
+- Крупный аудит Dota 2 механик (7.37+) и стабильности: (1) добавлена проверка Root/Leash (MODIFIER_STATE_TETHERED) для Waning Rift, Ethereal Jaunt, Blink, Fallen Sky, Harpoon, Flicker, TP и автодиспелов, а также Taunt/Fear/Nightmare/Command Restricted/Out of Game в H.can_cast_action
+- (2) устранён фантомный state.orb при отменённой ручной Q и сброс manual_orb_cast_at при касте орбы скриптом; (3) Auto Dodge больше не срывает TP в Fountain-Jaunt, а quick-release учитывает anim_threats, DELAYED_DODGE_MODS и не сбивает Phase Shift под Аганим Dream Coil; (4) execute_best_coil не прерывает активный додж в Phase Shift, исправлена работа keep_phase в Auto Interrupt и Auto KS
+- (5) адаптивный wait_cap под реальный Turn Rate + пинг, расширен Zero-Turn Facing Blink на все угрозы, защита от nil в find_best_aoe_point и 8 горячих функциях; (6) тайминг выхода из Banish (Astral/Disruption/Snowball) и истечения BKB для Dream Coil/Rift, точный индикатор 3с damage CD Блинка, защита KILLABLE от Enrage/Burrow/Mana Shield и оптимизация FPS (LinearProjectiles, кэш анализатора боя и wave clear, 0 аллокаций в цикле модификаторов)
+en:
+- Major Dota 2 (7.37+) mechanics & stability audit: (1) added Root/Leash (MODIFIER_STATE_TETHERED) checks for Waning Rift, Ethereal Jaunt, Blink, Fallen Sky, Harpoon, Flicker, TP & auto-dispels, plus Taunt/Fear/Nightmare/Command Restricted/Out of Game in H.can_cast_action
+- (2) fixed phantom state.orb on cancelled manual Q and cleared manual_orb_cast_at on script Orb casts; (3) Auto Dodge no longer interrupts Fountain-Jaunt TP channeling, quick-release checks anim_threats + DELAYED_DODGE_MODS and preserves Phase Shift during Scepter Coil; (4) execute_best_coil respects active dodge Phase Shift, fixed keep_phase in Auto Interrupt & Auto KS
+- (5) Turn-Rate + ping aware wait_cap, expanded Zero-Turn Facing Blink to all threat pools, nil guards in find_best_aoe_point & 8 hot functions; (6) frame-0 Banish (Astral/Disruption/Snowball) & BKB-expiry timing for Coil/Rift, accurate 3s Blink damage-CD badge, Enrage/Burrow/Mana Shield guard in KILLABLE, and FPS optimizations (LinearProjectiles gate, sit/wave caches, zero-alloc modifier bit decode)
+
 [v3.6.3]
 ru:
 - Исправлено отключение Хит-энд-рана в комбо: убран принудительный force_kite = true в H.run_combo_pro (3 вызова) и привязан keep_on к свитчу «Хит-энд-ран → Включено» в H.get_combo_keep_dist
