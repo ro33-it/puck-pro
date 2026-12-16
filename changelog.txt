@@ -1,3 +1,11 @@
+[v3.6.8]
+ru:
+- Исправлен «Безопасный сплит-пуш (Wave Clear)»: Пак больше НЕ убегает к фонтану при нажатии клавиши — спокойно подходит к пачке крипов (или к курсору, если пачка дальше 1400u), в радиусе Waning Rift кидает сейв-орбу в безопасную сторону (от врагов и вышек), сразу даёт Waning Rift по безопасному краю пачки, при угрозе жмёт Phase Shift и безопасно уходит по Ethereal Jaunt
+- Исправлен «Фонтан-Jaunt»: убран ранний возврат с фонтана (completely_full при 99% HP/MP через 0.25с и фоллбэк orb_rem = 0.12 при потере трекера орбы через карту) — теперь таймер орбы сохраняется прямо в fountain_jaunt и Ethereal Jaunt всегда срабатывает строго в самом конце орбы (за 0.22с + ping до исчезновения)
+en:
+- Fixed Safe Split-Push / Wave Clear: Puck no longer runs back to fountain on keypress — smoothly walks to the creep wave (or cursor if no creeps within 1400u), launches a retreat Orb away from towers/enemies once in Waning Rift range, immediately casts safe-edge Waning Rift on the wave, Phase Shifts if threatened, and safely Ethereal Jaunts out
+- Fixed Fountain-Jaunt: removed premature return from fountain (0.25s completely_full trigger at 99% HP/MP and 0.12s fallback when Orb drops across the map) — Fountain-Jaunt now preserves its own Orb cast timer and ALWAYS casts Ethereal Jaunt right at the very end of the Orb (0.22s + ping before expiry)
+
 [v3.6.7]
 ru:
 - Аудит под патч Dota 2 7.42 и исправление таймингов: (1) убрано 6-секундное зависание долетевших снарядов без handle в Auto Dodge (теперь не блокируют quick-release, защиту инвиза и автосейвы); (2) защищён активный Phase Shift от срыва в Orb Helper, Wave Clear и при удержании Dream Coil Combo без цели; (3) OnUnitAnimation теперь игнорирует иллюзии врагов и учитывает запас 0.85x под скорость каста
