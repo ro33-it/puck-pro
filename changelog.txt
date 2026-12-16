@@ -1,3 +1,21 @@
+[v3.6.7]
+ru:
+- Аудит под патч Dota 2 7.42 и исправление таймингов: (1) убрано 6-секундное зависание долетевших снарядов без handle в Auto Dodge (теперь не блокируют quick-release, защиту инвиза и автосейвы); (2) защищён активный Phase Shift от срыва в Orb Helper, Wave Clear и при удержании Dream Coil Combo без цели; (3) OnUnitAnimation теперь игнорирует иллюзии врагов и учитывает запас 0.85x под скорость каста
+- (4) Waning Rift теперь применяется на месте под Root/Leash (наносит урон и Silence в радиусе 400 без прыжка); (5) обновлена формула Ethereal Blade (50 + 100% суммы всех атрибутов кастера и +30% маг. урона), убраны тычки вышек из фарма Puckish, обновлён фоллбэк скорости Illusory Orb (750) и длительность закрученной Curveball-орбы
+- (6) Hurricane Pike в Auto Coil Break работает под обычным Root, добавлен трекинг modifier_puck_coiled_stun для Аганим Dream Coil, плотный кластер крипов (<=450u) в Wave Clear, проверка безопасности точки в Orb Helper, кэширование tr.has_ready_nuke и убраны лишние World.GetGroundZ в OnDraw
+en:
+- Dota 2 7.42 audit & timing fixes: (1) fixed 6-second stuck handle-less projectiles in Auto Dodge (no longer locks quick-release, breaks stealth, or triggers false saves); (2) protected active dodge Phase Shift in Orb Helper, Wave Clear, and empty-target Dream Coil Combo; (3) OnUnitAnimation now ignores enemy illusions and applies 0.85x cast-speed margin
+- (4) Waning Rift now casts in place under Root/Leash (deals damage & Silence in 400 AoE without teleporting); (5) updated Ethereal Blade formula (50 + 100% caster total attributes & +30% magic vuln), removed towers from Puckish farming, updated Illusory Orb fallback speed to 750 & curved Orb duration
+- (6) Hurricane Pike in Auto Coil Break works under normal Root, added modifier_puck_coiled_stun tracking for Scepter Coil, densest <=450u creep cluster in Wave Clear, Orb Helper expiry safety guard, cached tr.has_ready_nuke, and removed per-frame World.GetGroundZ calls in OnDraw
+
+[v3.6.6]
+ru:
+- Исправлен «Безопасный сплит-пуш (Wave Clear)»: Illusory Orb больше НЕ кидается вперёд через пачку под вражеский тавер — орба всегда запускается в безопасную сторону отхода (база/лес), и лишь если пачка лежит по пути отхода вне радиуса вышки, проходит через крипов
+- Добавлена проверка вражеских вышек (<=850u), вражеского фонтана и направления отхода перед Ethereal Jaunt: Пак больше никогда не тпается под вражеский тавер; Waning Rift теперь бьёт крипов с безопасного края пачки, а после отпуша герой отходит назад, а не обратно к вышке
+en:
+- Fixed Safe Split-Push / Wave Clear: Illusory Orb no longer fires forward through the creep wave under enemy towers — Orb now launches strictly toward safe retreat (fountain/trees) and only sweeps through creeps when the wave lies along the safe retreat path clear of enemy towers
+- Added enemy tower (<=850u), enemy fountain, and retreat-direction guards before Ethereal Jaunt so Puck never Jaunts under an enemy tower; Waning Rift now hits creeps from the safe edge of the wave and Puck retreats toward safety instead of walking back into tower range
+
 [v3.6.5]
 ru:
 - Аудит Dota 2 7.37+ (часть 2): (1) обновлена формула Ethereal Blade до актуального патча (+40% маг. урона и 1.5x основного атрибута); (2) H.scan_enemy_casts теперь ловит глобальные и дальние ульты (Zeus Thundergod's Wrath с любой дистанции, Sniper Assassinate до 3400u) с запасом под ускорение каста; (3) в H.run_escape добавлена проверка Leash для Force Staff / Hurricane Pike, учёт DoT-дебаффов для 0-turn Blink и приоритет 0-тикового Wind Waker / Eul на выходе из Phase Shift под угрозой

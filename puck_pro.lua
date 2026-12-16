@@ -1,4 +1,4 @@
--- Puck Pro v3.6.5 for Umbrella API v2.0
+-- Puck Pro v3.6.7 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.6.5",
+		pkp_upd_status_lbl = "v3.6.7",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -608,7 +608,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.6.5",
+		pkp_upd_status_lbl = "v3.6.7",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -905,7 +905,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.6.5",
+	VERSION = "v3.6.7",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -919,17 +919,41 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Аудит Dota 2 7.37+ (часть 2): (1) обновлена формула Ethereal Blade до актуального патча (+40% маг. урона и 1.5x основного атрибута); (2) H.scan_enemy_casts теперь ловит глобальные и дальние ульты (Zeus Thundergod's Wrath с любой дистанции, Sniper Assassinate до 3400u) с запасом под ускорение каста; (3) в H.run_escape добавлена проверка Leash для Force Staff / Hurricane Pike, учёт DoT-дебаффов для 0-turn Blink и приоритет 0-тикового Wind Waker / Eul на выходе из Phase Shift под угрозой",
-			"(4) защита от самоубийственного Emergency HP Jaunt во врага, запрет Ghost Scepter сбивать стрельбу Аганим Dream Coil при высоком HP, проверка проходимости для Shift-queued Waning Rift и учёт недизджойнтабельных снарядов (dodgeable == false) в quick-release; (5) H.run_fountain_jaunt проверяет H.can_cast_action перед Jaunt, унифицирован H.is_hard_disabled во всех функциях, защищён OnModifierDestroy от инвиза/Fountain-Jaunt",
-			"(6) кросс-версионный decode_cc_bits с math.floor + bit.rshift/band, nil-защита mp в H.run_combo / combo_build_ctx, обновлён фоллбэк скорости Illusory Orb (651), инвалидация sit_cache после ключевых кастов и кэш H.has_enemy_setup_stun в трекере врагов",
+			"Аудит под патч Dota 2 7.42 и исправление таймингов: (1) убрано 6-секундное зависание долетевших снарядов без handle в Auto Dodge (теперь не блокируют quick-release, защиту инвиза и автосейвы); (2) защищён активный Phase Shift от срыва в Orb Helper, Wave Clear и при удержании Dream Coil Combo без цели; (3) OnUnitAnimation теперь игнорирует иллюзии врагов и учитывает запас 0.85x под скорость каста",
+			"(4) Waning Rift теперь применяется на месте под Root/Leash (наносит урон и Silence в радиусе 400 без прыжка); (5) обновлена формула Ethereal Blade (50 + 100% суммы всех атрибутов кастера и +30% маг. урона), убраны тычки вышек из фарма Puckish, обновлён фоллбэк скорости Illusory Orb (750) и длительность закрученной Curveball-орбы",
+			"(6) Hurricane Pike в Auto Coil Break работает под обычным Root, добавлен трекинг modifier_puck_coiled_stun для Аганим Dream Coil, плотный кластер крипов (<=450u) в Wave Clear, проверка безопасности точки в Orb Helper, кэширование tr.has_ready_nuke и убраны лишние World.GetGroundZ в OnDraw",
 		},
 		en = {
-			"Dota 2 7.37+ deep audit (Part 2): (1) updated Ethereal Blade formula to current patch (+40% magic amp & 1.5x primary attribute); (2) H.scan_enemy_casts now detects global/long-range casts (Zeus Thundergod's Wrath anywhere, Sniper Assassinate up to 3400u) with cast-speed margin; (3) H.run_escape checks Leash for Force Staff / Hurricane Pike, adds DoT debuff check for Zero-Turn Facing Blink, and prioritizes 0-tick Wind Waker / Eul when exiting Phase Shift under heavy threat",
-			"(4) prevented suicidal Emergency HP Jaunt into enemies, stopped Ghost Scepter from disarming Scepter Dream Coil at healthy HP, traversable check for Shift-queued Waning Rift, and non-disjointable projectile (dodgeable == false) hold in quick-release; (5) H.run_fountain_jaunt validates Jaunt via H.can_cast_action, unified H.is_hard_disabled everywhere, guarded OnModifierDestroy against stealth & Fountain-Jaunt",
-			"(6) float-safe decode_cc_bits with bit.rshift/band fallback, mp nil guards in H.run_combo / combo_build_ctx, updated Illusory Orb fallback speed to 651, sit_cache invalidation on key casts, and cached setup-stun scan per enemy",
+			"Dota 2 7.42 audit & timing fixes: (1) fixed 6-second stuck handle-less projectiles in Auto Dodge (no longer locks quick-release, breaks stealth, or triggers false saves); (2) protected active dodge Phase Shift in Orb Helper, Wave Clear, and empty-target Dream Coil Combo; (3) OnUnitAnimation now ignores enemy illusions and applies 0.85x cast-speed margin",
+			"(4) Waning Rift now casts in place under Root/Leash (deals damage & Silence in 400 AoE without teleporting); (5) updated Ethereal Blade formula (50 + 100% caster total attributes & +30% magic vuln), removed towers from Puckish farming, updated Illusory Orb fallback speed to 750 & curved Orb duration",
+			"(6) Hurricane Pike in Auto Coil Break works under normal Root, added modifier_puck_coiled_stun tracking for Scepter Coil, densest <=450u creep cluster in Wave Clear, Orb Helper expiry safety guard, cached tr.has_ready_nuke, and removed per-frame World.GetGroundZ calls in OnDraw",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.6.7",
+			ru = {
+				"Аудит под патч Dota 2 7.42 и исправление таймингов: (1) убрано 6-секундное зависание долетевших снарядов без handle в Auto Dodge (теперь не блокируют quick-release, защиту инвиза и автосейвы); (2) защищён активный Phase Shift от срыва в Orb Helper, Wave Clear и при удержании Dream Coil Combo без цели; (3) OnUnitAnimation теперь игнорирует иллюзии врагов и учитывает запас 0.85x под скорость каста",
+				"(4) Waning Rift теперь применяется на месте под Root/Leash (наносит урон и Silence в радиусе 400 без прыжка); (5) обновлена формула Ethereal Blade (50 + 100% суммы всех атрибутов кастера и +30% маг. урона), убраны тычки вышек из фарма Puckish, обновлён фоллбэк скорости Illusory Orb (750) и длительность закрученной Curveball-орбы",
+				"(6) Hurricane Pike в Auto Coil Break работает под обычным Root, добавлен трекинг modifier_puck_coiled_stun для Аганим Dream Coil, плотный кластер крипов (<=450u) в Wave Clear, проверка безопасности точки в Orb Helper, кэширование tr.has_ready_nuke и убраны лишние World.GetGroundZ в OnDraw",
+			},
+			en = {
+				"Dota 2 7.42 audit & timing fixes: (1) fixed 6-second stuck handle-less projectiles in Auto Dodge (no longer locks quick-release, breaks stealth, or triggers false saves); (2) protected active dodge Phase Shift in Orb Helper, Wave Clear, and empty-target Dream Coil Combo; (3) OnUnitAnimation now ignores enemy illusions and applies 0.85x cast-speed margin",
+				"(4) Waning Rift now casts in place under Root/Leash (deals damage & Silence in 400 AoE without teleporting); (5) updated Ethereal Blade formula (50 + 100% caster total attributes & +30% magic vuln), removed towers from Puckish farming, updated Illusory Orb fallback speed to 750 & curved Orb duration",
+				"(6) Hurricane Pike in Auto Coil Break works under normal Root, added modifier_puck_coiled_stun tracking for Scepter Coil, densest <=450u creep cluster in Wave Clear, Orb Helper expiry safety guard, cached tr.has_ready_nuke, and removed per-frame World.GetGroundZ calls in OnDraw",
+			},
+		},
+		{
+			ver = "v3.6.6",
+			ru = {
+				"Исправлен «Безопасный сплит-пуш (Wave Clear)»: Illusory Orb больше НЕ кидается вперёд через пачку под вражеский тавер — орба всегда запускается в безопасную сторону отхода (база/лес), и лишь если пачка лежит по пути отхода вне радиуса вышки, проходит через крипов",
+				"Добавлена проверка вражеских вышек (<=850u), вражеского фонтана и направления отхода перед Ethereal Jaunt: Пак больше никогда не тпается под вражеский тавер; Waning Rift теперь бьёт крипов с безопасного края пачки, а после отпуша герой отходит назад, а не обратно к вышке",
+			},
+			en = {
+				"Fixed Safe Split-Push / Wave Clear: Illusory Orb no longer fires forward through the creep wave under enemy towers — Orb now launches strictly toward safe retreat (fountain/trees) and only sweeps through creeps when the wave lies along the safe retreat path clear of enemy towers",
+				"Added enemy tower (<=850u), enemy fountain, and retreat-direction guards before Ethereal Jaunt so Puck never Jaunts under an enemy tower; Waning Rift now hits creeps from the safe edge of the wave and Puck retreats toward safety instead of walking back into tower range",
+			},
+		},
 		{
 			ver = "v3.6.5",
 			ru = {
@@ -1400,7 +1424,7 @@ local K = {
 			menu = "Illusory Orb",
 			target = "point",
 			range = 1950,
-			speed = 651,
+			speed = 750,
 			delay = 0.10,
 			icon = "panorama/images/spellicons/puck_illusory_orb_png.vtex_c",
 		},
@@ -2579,6 +2603,7 @@ local state = {
 	killable_cache_at = 0,
 	sit_cache = nil,
 	wave_cache_pos = nil,
+	wave_cache_towers = {},
 	wave_cache_at = 0,
 	auto_coil_pending_until = 0,
 	upd = {
@@ -3147,7 +3172,7 @@ function H.can_cast_action(me, id, allow_in_phase)
 	end
 	if K.SPELLS[id] then
 		if id ~= "jaunt" and Ability.GetLevel(ent) <= 0 then return false, ent, def end
-		if (id == "jaunt" or id == "rift") and H.is_rooted_or_leashed(me) then return false, ent, def end
+		if id == "jaunt" and H.is_rooted_or_leashed(me) then return false, ent, def end
 		if id ~= "jaunt" and Ability.IsHidden(ent) then return false, ent, def end
 		if id == "jaunt" then
 			local active_j = Ability.IsActivated(ent) or (state.orb ~= nil and (now - state.orb.cast_time) >= 0.06)
@@ -3278,21 +3303,13 @@ function H.spell_amp(me)
 	return H.clamp(pct, 0, 2.5)
 end
 
-function H.ethereal_raw_damage(target)
-	if not target or not Entity.IsHero(target) then return 120 end
-	local attr = Hero.GetPrimaryAttribute and Hero.GetPrimaryAttribute(target) or Enum.Attributes.DOTA_ATTRIBUTE_INTELLECT
-	local stat_dmg = 0
-	if attr == Enum.Attributes.DOTA_ATTRIBUTE_STRENGTH then
-		stat_dmg = (Hero.GetStrengthTotal(target) or 0) * 1.5
-	elseif attr == Enum.Attributes.DOTA_ATTRIBUTE_AGILITY then
-		stat_dmg = (Hero.GetAgilityTotal(target) or 0) * 1.5
-	elseif attr == Enum.Attributes.DOTA_ATTRIBUTE_INTELLECT then
-		stat_dmg = (Hero.GetIntellectTotal(target) or 0) * 1.5
-	else
-		stat_dmg = ((Hero.GetStrengthTotal(target) or 0) + (Hero.GetAgilityTotal(target) or 0) + (Hero.GetIntellectTotal(target) or 0)) * 0.6
-	end
-	-- Base 50 + 1.5x primary stat (0.6x all stats for Universal), amplified by Ethereal's +40% magic vulnerability
-	return (50 + stat_dmg) * 1.40
+function H.ethereal_raw_damage(caster)
+	if not caster or not Entity.IsHero(caster) then return 180 end
+	local total_stats = (Hero.GetStrengthTotal(caster) or 0)
+		+ (Hero.GetAgilityTotal(caster) or 0)
+		+ (Hero.GetIntellectTotal(caster) or 0)
+	-- Patch 7.42: Base 50 + 100% of caster's total attributes, amplified by Ethereal's +30% magic vulnerability
+	return (50 + total_stats) * 1.30
 end
 
 function H.magic_damage_to(me, target, raw_dmg, is_eblade)
@@ -3301,7 +3318,7 @@ function H.magic_damage_to(me, target, raw_dmg, is_eblade)
 	local mult = NPC.GetMagicalArmorDamageMultiplier(target) or 0.75
 	local dmg = raw_dmg * (1.0 + amp) * mult
 	if (not is_eblade) and (NPC.HasModifier(target, "modifier_item_ethereal_blade_ethereal") or NPC.HasModifier(target, "modifier_ghost_state")) then
-		dmg = dmg * 1.40
+		dmg = dmg * 1.30
 	end
 	local barriers = NPC.GetBarriers and NPC.GetBarriers(target) or nil
 	if type(barriers) == "table" then
@@ -3343,12 +3360,12 @@ function H.can_magic_kill_now(me, target, tr)
 		local ok_eb, eb_ent = H.can_cast_action(me, "ethereal", true)
 		local cost_eb = (eb_ent and Ability.GetManaCost(eb_ent)) or 0
 		if ok_eb and eb_ent and mana_left >= cost_eb and dist <= H.spell_cast_range(me, eb_ent, K.ITEMS.ethereal, "ethereal") then
-			raw_sum = raw_sum + H.ethereal_raw_damage(target)
+			raw_sum = raw_sum + H.ethereal_raw_damage(me)
 			mana_left = mana_left - cost_eb
 			has_eb = true
 		end
 	end
-	local amp_mult = has_eb and 1.40 or 1.0
+	local amp_mult = has_eb and 1.30 or 1.0
 	if H.is_hud_item_enabled("dagon", "off") and not tr.linken and not tr.lotus then
 		local ok_dg, dg_ent = H.can_cast_action(me, "dagon", true)
 		local cost_dg = (dg_ent and Ability.GetManaCost(dg_ent)) or 0
@@ -3677,7 +3694,8 @@ function H.update_enemies(me, now)
 						if mname == "modifier_black_king_bar_immune" and die_t > bkb_end then
 							bkb_end = die_t
 						end
-						if mname == "modifier_puck_coiled" or mname == "modifier_puck_dream_coil" or mname:find("puck_coil", 1, true) then
+						if mname == "modifier_puck_coiled" or mname == "modifier_puck_dream_coil"
+							or mname == "modifier_puck_coiled_stun" or mname:find("puck_coil", 1, true) then
 							is_coiled = true
 							if die_t > coil_end then coil_end = die_t end
 						end
@@ -3744,13 +3762,21 @@ function H.update_enemies(me, now)
 				if (not tr.setup_stun_at) or now < tr.setup_stun_at or (now - tr.setup_stun_at) >= 0.15 then
 					tr.setup_stun_at = now
 					local has_ss = false
+					local has_nuke = false
 					if H.is_real_enemy_hero(u) then
 						for s_i = 0, 5 do
 							local sab = NPC.GetAbilityByIndex(u, s_i)
-							if sab and (Ability.GetLevel(sab) or 0) > 0 and (Ability.GetCooldown(sab) or 0) <= 0.6 then
-								local san = Ability.GetName(sab)
-								if san and K.SETUP_STUNS[san] then has_ss = true; break end
+							if sab and (Ability.GetLevel(sab) or 0) > 0 then
+								local scd = Ability.GetCooldown(sab) or 0
+								if scd <= 0.6 then
+									local san = Ability.GetName(sab)
+									if san then
+										if K.SETUP_STUNS[san] then has_ss = true end
+										if scd <= 0.5 and K.DANGEROUS_AOE_CASTS[san] then has_nuke = true end
+									end
+								end
 							end
+							if has_ss and has_nuke then break end
 						end
 						if not has_ss then
 							local hex_it = NPC.GetItem(u, "item_sheepstick", true)
@@ -3760,6 +3786,7 @@ function H.update_enemies(me, now)
 						end
 					end
 					tr.has_setup_stun = has_ss
+					tr.has_ready_nuke = has_nuke
 				end
 				tr.hp_pct = H.hp_pct(u)
 				tr.is_casting = is_casting
@@ -4152,8 +4179,8 @@ function H.tick_pending_cast(me, now)
 			state.last_orb_cast_at = now
 			if not state.orb then
 				local mp = Entity.GetAbsOrigin(me)
-				local orb_speed = (valid_ent and Ability.GetLevelSpecialValueFor(ent, "orb_speed")) or 651
-				if orb_speed <= 0 then orb_speed = 651 end
+				local orb_speed = (valid_ent and Ability.GetLevelSpecialValueFor(ent, "orb_speed")) or 750
+				if orb_speed <= 0 then orb_speed = 750 end
 				local orb_max = (valid_ent and Ability.GetLevelSpecialValueFor(ent, "max_distance")) or 1950
 				if orb_max <= 0 then orb_max = 1950 end
 				local dx, dy = 1, 0
@@ -4204,8 +4231,8 @@ function H.tick_pending_cast(me, now)
 		-- Also seed Orb if timeout elapsed right after cast in Free Spells mode
 		if pc.id == "orb" and not state.orb then
 			local mp = Entity.GetAbsOrigin(me)
-			local orb_speed = (valid_ent and Ability.GetLevelSpecialValueFor(ent, "orb_speed")) or 651
-			if orb_speed <= 0 then orb_speed = 651 end
+			local orb_speed = (valid_ent and Ability.GetLevelSpecialValueFor(ent, "orb_speed")) or 750
+			if orb_speed <= 0 then orb_speed = 750 end
 			local orb_max = (valid_ent and Ability.GetLevelSpecialValueFor(ent, "max_distance")) or 1950
 			if orb_max <= 0 then orb_max = 1950 end
 			local dx, dy = 1, 0
@@ -5075,8 +5102,8 @@ function H.update_orb_tracker(me, now)
 		local manual_win = (state.manual_orb_cast_at or 0) > 0 and (now - state.manual_orb_cast_at) >= 0.08 and (now - state.manual_orb_cast_at) <= 0.40
 		local manual_fired = manual_win and (jaunt_active or cd_jumped)
 		if (cd_jumped or manual_fired) and not state.orb then
-			local orb_speed = Ability.GetLevelSpecialValueFor(orb_ab, "orb_speed") or 651
-			if orb_speed <= 0 then orb_speed = 651 end
+			local orb_speed = Ability.GetLevelSpecialValueFor(orb_ab, "orb_speed") or 750
+			if orb_speed <= 0 then orb_speed = 750 end
 			local orb_max = Ability.GetLevelSpecialValueFor(orb_ab, "max_distance") or 1950
 			if orb_max <= 0 then orb_max = 1950 end
 			local dx, dy = 1, 0
@@ -5755,7 +5782,7 @@ function H.run_escape(me, now)
 	end
 
 	-- 8. Waning Rift hop toward escape direction (before Invis items so Rift never breaks your own Silver Edge / Shadow Blade / Glimmer!)
-	if ok_rift and rift and ((not ok_phase) or (state.orb ~= nil)) and (not invis or (danger_close and hp_pct <= 30)) then
+	if ok_rift and rift and (not H.is_rooted_or_leashed(me)) and ((not ok_phase) or (state.orb ~= nil)) and (not invis or (danger_close and hp_pct <= 30)) then
 		local r_dist = H.get_rift_stats(me, rift)
 		local jump_pt = H.find_traversable_near(mp, H.extend2d(mp, esc_pos, r_dist - 10, fwd), r_dist)
 		local sent, sent_ent, used_pos = H.cast_order(me, "rift", nil, jump_pt, true)
@@ -6813,7 +6840,9 @@ function H.combo_cast_rift(ctx)
 	if (ctx.tr.invuln or ctx.tr.out_of_game) and not cyclone_land then return false end
 	local bkb_expiring = ui.shield_smart:Get() and (ctx.tr.bkb_end or 0) > ctx.now and ((ctx.tr.bkb_end - ctx.now) <= (0.10 + H.ping()))
 	if ctx.tr.immune and not bkb_expiring then return false end
-	if ctx.dist > (ctx.r_dist + ctx.r_rad - 35) then return false end
+	local rooted_me = H.is_rooted_or_leashed(ctx.me)
+	local eff_reach = rooted_me and (ctx.r_rad - 25) or (ctx.r_dist + ctx.r_rad - 35)
+	if ctx.dist > eff_reach then return false end
 
 	-- Wait for Ethereal Blade projectile impact so Rift gets full +30% magic amp
 	if H.is_eblade_in_flight(ctx.target, ctx.now) then return false end
@@ -6828,10 +6857,12 @@ function H.combo_cast_rift(ctx)
 
 	local pred = (ctx.tr.invuln or ctx.tr.out_of_game) and ctx.tp or (H.predict_enemy_pos(ctx.target, 0.10 + H.ping(), ctx.now) or ctx.tp)
 	local aim = H.cluster_aim(ctx.me, ctx.target, pred, ctx.r_rad - 25, 0.45)
-	local cast_pt = nil
+	local cast_pt = rooted_me and ctx.mp or nil
 	local d_aim = H.dist2d(ctx.mp, aim)
 
-	if ui.safe_rift_hop:Get() then
+	if rooted_me then
+		cast_pt = ctx.mp
+	elseif ui.safe_rift_hop:Get() then
 		-- True Waning Rift Back-Hop: hop away from enemy while keeping target cleanly inside Rift AoE!
 		local ax, ay, al = H.norm2d(ctx.mp.x - aim.x, ctx.mp.y - aim.y)
 		if al < 1 then ax, ay = 1, 0 end
@@ -6894,8 +6925,8 @@ end
 
 function H.combo_cast_pro_orb(ctx, emergency)
 	if not ctx.use_orb or not ctx.ok_orb or not ctx.orb or state.orb then return false end
-	local orb_speed = Ability.GetLevelSpecialValueFor(ctx.orb, "orb_speed") or 651
-	if orb_speed <= 0 then orb_speed = 651 end
+	local orb_speed = Ability.GetLevelSpecialValueFor(ctx.orb, "orb_speed") or 750
+	if orb_speed <= 0 then orb_speed = 750 end
 	local orb_max = Ability.GetLevelSpecialValueFor(ctx.orb, "max_distance") or 1950
 	if orb_max <= 0 then orb_max = 1950 end
 
@@ -7637,16 +7668,19 @@ function H.run_auto_dodge(me, in_active_action, now)
 		H.scan_enemy_casts(me, mp, now)
 	end
 
-	-- Advance simulated targeted projectile positions & clean expired entries
+	-- Advance simulated targeted projectile positions & clean expired / arrived entries
 	for h, pr in pairs(state.targeted_projs) do
-		if now > (pr.created_t + 6.0) then
+		if now > (pr.created_t + 6.0) or (pr.hit_at and (now - pr.hit_at) >= 0.12) then
 			state.targeted_projs[h] = nil
 		elseif pr.cur_pos and pr.speed > 0 then
 			local rem_d = H.dist2d(pr.cur_pos, mp)
 			local step = pr.speed * dt
 			if step >= rem_d then
 				pr.cur_pos = mp
-				pr.impact_t = now
+				if not pr.hit_at then
+					pr.hit_at = now
+					pr.impact_t = now
+				end
 			else
 				pr.cur_pos = H.extend2d(pr.cur_pos, mp, step)
 				pr.impact_t = now + ((rem_d - step) / pr.speed)
@@ -7828,25 +7862,17 @@ function H.run_auto_dodge(me, in_active_action, now)
 				local enemy_nuke_ready = false
 				if (not in_active_action) and ui.dodge_puckish:Get() then
 					for eh, etr in pairs(state.enemies) do
-						if etr.alive and not etr.dormant and etr.pos and H.is_real_enemy_hero(eh)
+						if etr.alive and not etr.dormant and etr.pos and etr.has_ready_nuke
 							and not etr.stunned and not etr.silenced and H.dist2d(mp, etr.pos) <= 950 then
-							for a_i = 0, 5 do
-								local eab = NPC.GetAbilityByIndex(eh, a_i)
-								if eab and (Ability.GetLevel(eab) or 0) > 0 and (Ability.GetCooldown(eab) or 0) <= 0.5 then
-									local ean = Ability.GetName(eab)
-									if ean and K.DANGEROUS_AOE_CASTS[ean] then
-										enemy_nuke_ready = true
-										break
-									end
-								end
-							end
-							if enemy_nuke_ready then break end
+							enemy_nuke_ready = true
+							break
 						end
 					end
 				end
+				-- Puckish innate does not heal from tower attacks; only farm enemy hero attacks
 				local puckish_farm = (not in_active_action) and (not NPC.IsAttacking(me)) and (not enemy_nuke_ready) and ui.dodge_puckish:Get()
 					and (my_hp <= puckish_thr or my_mp <= puckish_thr)
-					and (src and Entity.IsNPC(src) and (NPC.IsHero(src) or NPC.IsTower(src)))
+					and (src and Entity.IsNPC(src) and NPC.IsHero(src))
 				if lethal then
 					should_dodge = true
 					eul_ok = true
@@ -8036,11 +8062,14 @@ function H.run_auto_ks(me, now)
 						local ok, rift = H.can_cast_action(me, "rift", allow_break_phase)
 						if ok and rift then
 							local r_dist, r_rad = H.get_rift_stats(me, rift)
-							if dist <= (r_dist + r_rad - 30) then
+							local rooted_me = H.is_rooted_or_leashed(me)
+							local max_r_ks = rooted_me and (r_rad - 25) or (r_dist + r_rad - 30)
+							if dist <= max_r_ks then
 								local raw = Ability.GetLevelSpecialValueFor(rift, "damage") or 0
 								if H.magic_damage_to(me, h, raw) > (hp + regen * 0.2) then
 									local pred = H.predict_enemy_pos(h, 0.12 + H.ping(), now) or tr.pos
-									local sent, sent_ent, used_pos = H.cast_order(me, "rift", nil, H.extend2d(mp, pred, math.min(H.dist2d(mp, pred), r_dist - 10)), true)
+									local r_dst = rooted_me and mp or H.extend2d(mp, pred, math.min(H.dist2d(mp, pred), r_dist - 10))
+									local sent, sent_ent, used_pos = H.cast_order(me, "rift", nil, r_dst, true)
 									if sent then H.mark_auto_order_tick(); H.begin_pending_cast(me, "rift", sent_ent, h, used_pos, now); return true end
 								end
 							end
@@ -8068,7 +8097,7 @@ function H.run_auto_ks(me, now)
 					elseif mname == K.ITEMS.ethereal.menu and not tr.linken and not tr.lotus then
 						local ok, it = H.can_cast_action(me, "ethereal", allow_break_phase)
 						if ok and it and dist <= H.spell_cast_range(me, it, K.ITEMS.ethereal, "ethereal") then
-							local raw = H.ethereal_raw_damage(h)
+							local raw = H.ethereal_raw_damage(me)
 							if H.magic_damage_to(me, h, raw, true) > (hp + regen * (dist / 1400)) then
 								local sent, sent_ent = H.cast_order(me, "ethereal", h, tr.pos, true)
 								if sent then H.mark_auto_order_tick(); H.begin_pending_cast(me, "ethereal", sent_ent, h, tr.pos, now); return true end
@@ -8078,8 +8107,8 @@ function H.run_auto_ks(me, now)
 						local ok, orb = H.can_cast_action(me, "orb", allow_break_phase)
 						if ok and orb and dist <= 1350 then
 							local raw = Ability.GetLevelSpecialValueFor(orb, "damage") or 0
-							local speed = Ability.GetLevelSpecialValueFor(orb, "orb_speed") or 651
-							if speed <= 0 then speed = 651 end
+							local speed = Ability.GetLevelSpecialValueFor(orb, "orb_speed") or 750
+							if speed <= 0 then speed = 750 end
 							local eta = 0.12 + (dist / speed)
 							if H.magic_damage_to(me, h, raw) > (hp + regen * eta) then
 								local pred = H.predict_intercept(me, h, speed, 0.10 + H.ping(), now) or tr.pos
@@ -8113,6 +8142,7 @@ end
 function H.run_orb_helper(me, now)
 	if state.fountain_jaunt ~= nil then return false end
 	if H.is_stealth_protected(me, now) then return false end
+	if H.is_phased(me) and (state.dodge_phase_until or 0) > now then return false end
 	if not state.orb then return false end
 	local ok_j, jaunt = H.can_cast_action(me, "jaunt", true)
 	if not ok_j or not jaunt then return false end
@@ -8122,11 +8152,28 @@ function H.run_orb_helper(me, now)
 	if not mp then return false end
 
 	if state.orb.is_escape and (ui.orb_auto_jaunt_expire:Get() or ui.escape_auto_jaunt:Get()) and rem > 0 and rem <= 0.28 then
-		local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
-		if sent then
-			H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now)
-			H.dbg("Orb Helper: Auto Jaunt before Escape Orb expires")
-			return true
+		local esc_safe = true
+		if state.orb.pos then
+			local closest_me, closest_orb = math.huge, math.huge
+			for _, tr in pairs(state.enemies) do
+				if tr.alive and not tr.dormant and tr.pos then
+					local dm = H.dist2d(mp, tr.pos)
+					local dorb = H.dist2d(state.orb.pos, tr.pos)
+					if dm < closest_me then closest_me = dm end
+					if dorb < closest_orb then closest_orb = dorb end
+				end
+			end
+			if closest_orb < 380 and closest_orb < closest_me then
+				esc_safe = false
+			end
+		end
+		if esc_safe then
+			local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
+			if sent then
+				H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now)
+				H.dbg("Orb Helper: Auto Jaunt before Escape Orb expires")
+				return true
+			end
 		end
 	end
 
@@ -8260,11 +8307,9 @@ function H.run_auto_coil_break(me, now)
 								will_break = H.dist2d(anchor, end_p) > 615
 							end
 						elseif id == "hurricane_pike" then
-							if not H.is_rooted_or_leashed(me) then
-								-- Hurricane Pike on enemy pushes them 450u directly AWAY from Puck
-								local end_p = H.extend2d(mp, tr.pos, d_me + 450)
-								will_break = H.dist2d(anchor, end_p) > 615
-							end
+							-- Hurricane Pike on enemy pushes them 450u directly AWAY from Puck (works in normal Root)
+							local end_p = H.extend2d(mp, tr.pos, d_me + 450)
+							will_break = H.dist2d(anchor, end_p) > 615
 						elseif id == "psychic_headband" then
 							local end_p = H.extend2d(mp, tr.pos, d_me + 400)
 							will_break = H.dist2d(anchor, end_p) > 615
@@ -8292,13 +8337,14 @@ function H.run_auto_coil_break(me, now)
 	return false
 end
 
--- Safe Split-Push / Wave Clear (Illusory Orb toward safety -> Waning Rift -> Phase Shift if danger -> Ethereal Jaunt out!)
+-- Safe Split-Push / Wave Clear (Illusory Orb toward safety -> Safe-Edge Waning Rift -> Phase Shift if danger -> Safe Ethereal Jaunt out!)
 function H.run_wave_clear(me, now)
 	if H.tick_pending_cast(me, now) then return true end
 	local mp = Entity.GetAbsOrigin(me)
 	if not mp then return false end
-	local esc_pos = H.get_escape_target_pos(me)
 	local my_team = Entity.GetTeamNum(me)
+	local fpos = H.get_fountain_pos(me)
+	local enemy_fountain = (my_team == Enum.TeamNum.TEAM_RADIANT) and K.FOUNTAIN_DIRE or K.FOUNTAIN_RADIANT
 
 	-- Check nearby enemy heroes for safety
 	local enemy_near = false
@@ -8309,92 +8355,198 @@ function H.run_wave_clear(me, now)
 		end
 	end
 
-	-- Find enemy lane creeps within 1100u (0.10s cached to avoid per-tick NPCs.GetAll scans)
+	-- Find enemy lane creeps within 1100u AND enemy towers within 2600u (0.10s cached, single NPCs.GetAll scan)
 	local wave_pos = state.wave_cache_pos
+	local enemy_towers = state.wave_cache_towers or {}
 	if now < (state.wave_cache_at or 0) or (now - (state.wave_cache_at or 0)) >= 0.10 then
 		state.wave_cache_at = now
-		local cx, cy, cnt = 0, 0, 0
+		local creeps = {}
+		local towers = {}
 		for _, u in ipairs(NPCs.GetAll() or {}) do
-			if u and Entity.IsAlive(u) and not Entity.IsDormant(u) and Entity.GetTeamNum(u) ~= my_team
-				and NPC.IsLaneCreep and NPC.IsLaneCreep(u) then
+			if u and Entity.IsAlive(u) and not Entity.IsDormant(u) and Entity.GetTeamNum(u) ~= my_team then
 				local up = Entity.GetAbsOrigin(u)
-				if up and H.dist2d(mp, up) <= 1100 then
-					cx = cx + up.x
-					cy = cy + up.y
-					cnt = cnt + 1
+				if up then
+					if NPC.IsTower and NPC.IsTower(u) then
+						if H.dist2d(mp, up) <= 2600 then
+							towers[#towers + 1] = H.copy_vec(up)
+						end
+					elseif NPC.IsLaneCreep and NPC.IsLaneCreep(u) then
+						if H.dist2d(mp, up) <= 1100 then
+							creeps[#creeps + 1] = H.copy_vec(up)
+						end
+					end
 				end
 			end
 		end
-		wave_pos = cnt > 0 and Vector(cx / cnt, cy / cnt, H.ground_z(cx / cnt, cy / cnt, mp.z)) or nil
-		state.wave_cache_pos = wave_pos
-	end
-
-	local ok_jaunt, jaunt = H.can_cast_action(me, "jaunt", true)
-	local orb_rem = H.orb_remaining_time(now)
-	local orb_dist = (state.orb and state.orb.pos) and H.dist2d(mp, state.orb.pos) or 0
-	local orb_pos_safe = true
-	if state.orb and state.orb.pos then
-		for _, tr in pairs(state.enemies) do
-			if tr.alive and not tr.dormant and tr.pos and H.dist2d(state.orb.pos, tr.pos) <= 450 then
-				orb_pos_safe = false
-				break
+		local best_c, best_n = nil, 0
+		for i = 1, #creeps do
+			local p = creeps[i]
+			local sx, sy, n = p.x, p.y, 1
+			for j = 1, #creeps do
+				if i ~= j and H.dist2d(p, creeps[j]) <= 450 then
+					sx = sx + creeps[j].x
+					sy = sy + creeps[j].y
+					n = n + 1
+				end
+			end
+			if n > best_n or (n == best_n and best_c and H.dist2d(mp, p) < H.dist2d(mp, best_c)) then
+				best_n = n
+				best_c = Vector(sx / n, sy / n, p.z)
 			end
 		end
+		wave_pos = best_c
+		enemy_towers = towers
+		state.wave_cache_pos = wave_pos
+		state.wave_cache_towers = enemy_towers
 	end
 
-	-- Inside Phase Shift: Jaunt out as soon as Orb is far enough or Phase/Orb is ending (only if Orb endpoint is safe!)
+	local function is_near_enemy_tower(pt, margin)
+		if not pt then return false end
+		local rad = margin or 850
+		if enemy_fountain and H.dist2d(pt, enemy_fountain) <= 1350 then
+			return true
+		end
+		for i = 1, #enemy_towers do
+			if H.dist2d(pt, enemy_towers[i]) <= rad then
+				return true
+			end
+		end
+		return false
+	end
+
+	local function is_point_safe_from_enemies(pt, hero_rad, tower_rad)
+		if not pt then return false end
+		if is_near_enemy_tower(pt, tower_rad or 850) then
+			return false
+		end
+		local hr = hero_rad or 480
+		for _, tr in pairs(state.enemies) do
+			if tr.alive and not tr.dormant and tr.pos and H.dist2d(pt, tr.pos) <= hr then
+				return false
+			end
+		end
+		return true
+	end
+
+	-- Resolve guaranteed SAFE retreat direction (never retreat toward an enemy tower even if Escape Dir = Cursor over wave!)
+	local safe_pos = H.get_escape_target_pos(me) or fpos
+	if ui.escape_dir:Get() == 1 then
+		local test_retreat = H.extend2d(mp, safe_pos, 950)
+		local cursor_on_wave = wave_pos ~= nil and H.dist2d(safe_pos, wave_pos) <= 550
+		if cursor_on_wave or is_near_enemy_tower(test_retreat, 880) or (H.dist2d(test_retreat, fpos) > H.dist2d(mp, fpos) + 250) then
+			safe_pos = fpos
+		end
+	elseif is_near_enemy_tower(H.extend2d(mp, safe_pos, 950), 880) then
+		safe_pos = fpos
+	end
+
+	local in_tower_range = is_near_enemy_tower(mp, 780)
+	local ok_jaunt, jaunt = H.can_cast_action(me, "jaunt", true)
+	local ok_rift, rift = H.can_cast_action(me, "rift", false)
+	local r_dist, r_rad = H.get_rift_stats(me, rift or H.get_action_entity(me, "rift"))
+	local orb_rem = H.orb_remaining_time(now)
+	local orb_dist = (state.orb and state.orb.pos) and H.dist2d(mp, state.orb.pos) or 0
+
+	-- Strict Orb safety check: no enemy heroes <=480u, no enemy towers <=850u, AND Orb must be strictly closer to safe_pos than Puck!
+	local orb_pos_safe = false
+	if state.orb and state.orb.pos then
+		local orb_pt_clear = is_point_safe_from_enemies(state.orb.pos, 480, 850)
+		local retreating = H.dist2d(state.orb.pos, safe_pos) < (H.dist2d(mp, safe_pos) - 120)
+		orb_pos_safe = orb_pt_clear and retreating
+	end
+
+	-- Inside Phase Shift: hold if dodging a threat; otherwise Jaunt out ONLY onto a verified safe retreat Orb!
 	if H.is_phased(me) then
+		if (state.dodge_phase_until or 0) > now then
+			return true
+		end
 		if state.orb and orb_pos_safe and ok_jaunt and jaunt and (orb_rem <= 0.35 or orb_dist >= 850 or H.phase_remaining(me) <= 0.28) then
 			local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
 			if sent then
 				H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
-				H.dbg("Wave Clear: Phase -> Ethereal Jaunt out!")
+				H.dbg("Wave Clear: Phase -> Safe Ethereal Jaunt out!")
 				return true
 			end
 		end
 		return true
 	end
 
-	-- Step 1: Throw Illusory Orb through creep wave (or toward safety if enemies are nearby and wave is in the wrong direction)
+	-- Step 1: Launch Illusory Orb STRICTLY toward safety (only passes through wave if wave lies along safe retreat & clear of enemy towers!)
 	local ok_orb, orb = H.can_cast_action(me, "orb", false)
-	if (not state.orb) and ok_orb and orb and wave_pos then
-		local aim_target = wave_pos
-		if enemy_near then
-			local wx, wy = H.norm2d(wave_pos.x - mp.x, wave_pos.y - mp.y)
-			local ex, ey = H.norm2d(esc_pos.x - mp.x, esc_pos.y - mp.y)
-			if (wx * ex + wy * ey) < 0.25 then
-				aim_target = esc_pos
+	local wd = wave_pos and H.dist2d(mp, wave_pos) or math.huge
+	local ready_to_clear = (wave_pos ~= nil and wd <= (r_dist + r_rad + 140)) or (not ok_rift and wave_pos ~= nil) or enemy_near or in_tower_range
+	if (not state.orb) and ok_orb and orb and ready_to_clear then
+		local sx, sy, sl = H.norm2d(safe_pos.x - mp.x, safe_pos.y - mp.y)
+		if sl < 1 then sx, sy = 1, 0 end
+
+		-- Pick best safe retreat vector (avoiding enemy towers and heroes along the flight path)
+		local orb_pt = H.extend2d(mp, safe_pos, 1300)
+		if not is_point_safe_from_enemies(orb_pt, 480, 880) then
+			local cand_angles = { 0.45, -0.45, 0.90, -0.90, 1.35, -1.35 }
+			for i = 1, #cand_angles do
+				local a = cand_angles[i]
+				local ca, sa = math.cos(a), math.sin(a)
+				local rx, ry = sx * ca - sy * sa, sx * sa + sy * ca
+				local cpt = Vector(mp.x + rx * 1300, mp.y + ry * 1300, H.ground_z(mp.x + rx * 1300, mp.y + ry * 1300, mp.z))
+				if is_point_safe_from_enemies(cpt, 480, 880) then
+					orb_pt = cpt
+					break
+				end
 			end
 		end
-		local orb_pt = H.extend2d(mp, aim_target, 1300)
+
+		-- Bonus: if creep wave itself lies along our safe retreat path AND endpoint is completely clear of enemy towers/heroes, clip the wave too!
+		if wave_pos then
+			local wx, wy, wl = H.norm2d(wave_pos.x - mp.x, wave_pos.y - mp.y)
+			if wl > 10 and (wx * sx + wy * sy) >= 0.45 then
+				local wave_exit_pt = H.extend2d(mp, wave_pos, 1300)
+				if is_point_safe_from_enemies(wave_exit_pt, 480, 880) and H.dist2d(wave_exit_pt, safe_pos) < H.dist2d(mp, safe_pos) then
+					orb_pt = wave_exit_pt
+				end
+			end
+		end
+
 		local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, orb_pt, true)
 		if sent then
 			state.wave_clear_orb_thrown_at = now
 			H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
-			H.dbg("Wave Clear: Safe Escape Orb launched!")
+			H.dbg("Wave Clear: Safe Retreat Orb launched!")
 			return true
 		end
 	end
 
-	-- Step 2: Waning Rift on the creep wave
-	local ok_rift, rift = H.can_cast_action(me, "rift", false)
-	if ok_rift and rift and wave_pos then
-		local r_dist, r_rad = H.get_rift_stats(me, rift)
-		local wd = H.dist2d(mp, wave_pos)
-		if wd <= (r_dist + r_rad - 40) then
-			local r_pt = (wd <= r_dist - 10) and wave_pos or H.extend2d(mp, wave_pos, r_dist - 10)
+	-- Step 2: Waning Rift on the SAFE edge of the creep wave (or in-place if Rooted/Leashed and wave is within r_rad)
+	local rooted_me = H.is_rooted_or_leashed(me)
+	local rift_reach = rooted_me and (r_rad - 25) or (r_dist + r_rad - 40)
+	if ok_rift and rift and wave_pos and wd <= rift_reach then
+		local r_pt = rooted_me and mp or nil
+		if not rooted_me then
+			local offset_r = math.min(280, math.max(80, r_rad - 65))
+			local ideal_pt = H.extend2d(wave_pos, safe_pos, offset_r)
+			r_pt = (H.dist2d(mp, ideal_pt) <= (r_dist - 10))
+				and ideal_pt
+				or H.extend2d(mp, ideal_pt, r_dist - 10)
+			r_pt = H.find_traversable_near(mp, r_pt, r_dist)
+			-- Ensure chosen Rift landing actually hits the creep wave center
+			if (not r_pt) or H.dist2d(r_pt, wave_pos) > (r_rad - 25) then
+				r_pt = (wd <= r_dist - 10) and wave_pos or H.extend2d(mp, wave_pos, r_dist - 10)
+				r_pt = H.find_traversable_near(mp, r_pt, r_dist)
+			end
+		end
+		-- Never Rift directly into enemy tower range when no safe retreat Orb is already flying
+		if r_pt and ((not is_near_enemy_tower(r_pt, 780)) or (state.orb ~= nil and orb_pos_safe)) then
 			local sent, sent_ent, used_pos = H.cast_order(me, "rift", nil, r_pt, true)
 			if sent then
 				H.begin_pending_cast(me, "rift", sent_ent, nil, used_pos, now, false)
-				H.dbg("Wave Clear: Waning Rift on wave!")
+				H.dbg("Wave Clear: Safe-Edge Waning Rift on wave!")
 				return true
 			end
 		end
 	end
 
-	-- Step 3: If Orb is flying and enemies are near -> Phase Shift until Jaunt; otherwise Jaunt out once Rift is on CD
+	-- Step 3: If safe retreat Orb is flying -> Phase Shift if danger/tower aggro, then Ethereal Jaunt cleanly back to safety!
 	if state.orb and ok_jaunt and jaunt then
-		if enemy_near and (not ok_rift) then
+		if (enemy_near or in_tower_range) and (not ok_rift) then
 			local ok_p, phase = H.can_cast_action(me, "phase", false)
 			if ok_p and phase and orb_dist < 750 and orb_rem > 0.50 then
 				local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
@@ -8409,15 +8561,21 @@ function H.run_wave_clear(me, now)
 			local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
 			if sent then
 				H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
-				H.dbg("Wave Clear: Ethereal Jaunt out!")
+				H.dbg("Wave Clear: Safe Ethereal Jaunt out!")
 				return true
 			end
 		end
 	end
 
-	-- Move toward wave (or cursor if no wave)
+	-- Step 4: Approach safe edge of wave ONLY if Rift is still ready and safe; otherwise retreat cleanly toward safe_pos!
 	if now - state.last_move_at >= 0.12 and H.queue_len() < 2 then
-		local dst = wave_pos or Input.GetWorldCursorPos()
+		local dst = safe_pos
+		if ok_rift and wave_pos and (not enemy_near) and (not state.orb) then
+			local approach_pt = H.extend2d(wave_pos, safe_pos, math.min(260, math.max(80, r_rad - 75)))
+			if not is_near_enemy_tower(approach_pt, 780) then
+				dst = approach_pt
+			end
+		end
 		if dst then
 			NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
 			state.last_move_at = now
@@ -8759,7 +8917,7 @@ function R.draw_world_visuals(me, scr, now)
 				R.draw_world_ring(bc.pos, rad, Color(col.r, col.g, col.b, 225), 2.0, 32, 10, scr, now)
 				R.draw_world_ring(bc.pos, rad * (0.42 + 0.05 * pulse), Color(col.r, col.g, col.b, 85), 1.3, 22, 10, scr, now)
 
-				local c_sp, c_vis = Render.WorldToScreen(Vector(bc.pos.x, bc.pos.y, H.ground_z(bc.pos.x, bc.pos.y, bc.pos.z) + 12))
+				local c_sp, c_vis = Render.WorldToScreen(Vector(bc.pos.x, bc.pos.y, bc.pos.z + 12))
 				if c_vis and not R.is_in_minimap(c_sp, scr, now) then
 					for i = 1, #bc.targets do
 						local t = bc.targets[i]
@@ -8792,7 +8950,7 @@ function R.draw_world_visuals(me, scr, now)
 
 			local p_sp, p_vis = Render.WorldToScreen(Vector(mp.x, mp.y, mp.z + 25))
 			local o_pos = state.orb.pos
-			local oz = H.ground_z(o_pos.x, o_pos.y, mp.z)
+			local oz = (o_pos.z and o_pos.z ~= 0) and o_pos.z or mp.z
 			local o_sp, o_vis = Render.WorldToScreen(Vector(o_pos.x, o_pos.y, oz + 25))
 			p_vis = p_vis and not R.is_in_minimap(p_sp, scr, now)
 			o_vis = o_vis and not R.is_in_minimap(o_sp, scr, now)
@@ -8805,10 +8963,10 @@ function R.draw_world_visuals(me, scr, now)
 			if state.orb.origin and state.orb.velocity and state.orb.max_dist and not state.orb.is_curveball then
 				local vx, vy, vl = H.norm2d(state.orb.velocity.x, state.orb.velocity.y)
 				if vl > 10 then
-					local eff_d = state.orb.is_combo and math.min(state.orb.max_dist, (state.orb.speed or 651) * (state.orb.max_life or 3.0)) or state.orb.max_dist
+					local eff_d = state.orb.is_combo and math.min(state.orb.max_dist, (state.orb.speed or 750) * (state.orb.max_life or 3.0)) or state.orb.max_dist
 					local ex = state.orb.origin.x + vx * eff_d
 					local ey = state.orb.origin.y + vy * eff_d
-					local ez = H.ground_z(ex, ey, mp.z)
+					local ez = oz
 					local e_sp, e_vis = Render.WorldToScreen(Vector(ex, ey, ez + 18))
 					e_vis = e_vis and not R.is_in_minimap(e_sp, scr, now)
 					if o_vis and e_vis then
@@ -8841,7 +8999,7 @@ function R.draw_world_visuals(me, scr, now)
 			local arc_col = Color(204, 132, 255, 245)
 
 			local tip_w = mp + fwd:Scaled(380)
-			tip_w = Vector(tip_w.x, tip_w.y, H.ground_z(tip_w.x, tip_w.y, mp.z) + 14)
+			tip_w = Vector(tip_w.x, tip_w.y, mp.z + 14)
 			local s1, v1 = Render.WorldToScreen(Vector(mp.x, mp.y, mp.z + 18))
 			local s2, v2 = Render.WorldToScreen(tip_w)
 			v1 = v1 and not R.is_in_minimap(s1, scr, now)
@@ -8897,7 +9055,7 @@ function R.draw_world_visuals(me, scr, now)
 				local base_col = Color(210, 122, 255, 190)
 				R.draw_world_ring(anchor, 606, Color(210, 122, 255, 50), 4.5, 36, 8, scr, now)
 				R.draw_world_ring(anchor, 600, base_col, 2.0, 36, 10, scr, now)
-				local a_sp, a_vis = Render.WorldToScreen(Vector(anchor.x, anchor.y, H.ground_z(anchor.x, anchor.y, anchor.z) + 14))
+				local a_sp, a_vis = Render.WorldToScreen(Vector(anchor.x, anchor.y, anchor.z + 14))
 				a_vis = a_vis and not R.is_in_minimap(a_sp, scr, now)
 				if a_vis then
 					Render.FilledCircle(a_sp, 5.0, Color(230, 170, 255, 235))
@@ -9054,6 +9212,7 @@ function H.reset_state()
 	state.killable_cache_at = 0
 	state.sit_cache = nil
 	state.wave_cache_pos = nil
+	state.wave_cache_towers = {}
 	state.wave_cache_at = 0
 	state.auto_coil_pending_until = 0
 	R.inv_badge_cache_at = -1
@@ -10588,7 +10747,7 @@ function script.OnUpdate()
 		local target = H.select_coil_followup_target(me, now)
 		if target then
 			H.run_combo(me, target, now)
-		elseif now - state.last_move_at >= 0.14 and H.queue_len() < 2 and not state.pending_cast then
+		elseif (not H.is_phased(me)) and now - state.last_move_at >= 0.14 and H.queue_len() < 2 and not state.pending_cast then
 			local cp = Input.GetWorldCursorPos()
 			if cp then
 				NPC.MoveTo(me, cp, false, false, false, false, K.ORDER_ID, false)
@@ -10760,8 +10919,8 @@ function script.OnLinearProjectileCreate(data)
 	local now = H.now()
 	local fname = (data.fullName or data.name or ""):lower()
 	local speed = (data.maxSpeed and data.maxSpeed > 0) and data.maxSpeed
-		or (data.velocity and data.velocity:Length2D()) or 651
-	if speed < 10 then speed = 651 end
+		or (data.velocity and data.velocity:Length2D()) or 750
+	if speed < 10 then speed = 750 end
 	local dist = (data.distance and data.distance > 0) and data.distance or 1950
 
 	local mp = Entity.GetAbsOrigin(me)
@@ -10789,8 +10948,8 @@ function script.OnLinearProjectileCreate(data)
 		local raw_life = dist / speed
 		if is_combo_orb then
 			raw_life = math.min(raw_life, 3.0)
-		elseif is_fj and is_curved then
-			raw_life = math.max(raw_life, 4.95)
+		elseif is_curved then
+			raw_life = math.max(raw_life, is_fj and 4.95 or 4.20)
 		end
 		local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 0.65
 		local is_manual_orb = (prev and prev.is_manual == true)
@@ -10849,7 +11008,7 @@ function script.OnUnitAnimation(data)
 	if not data or not data.unit then return end
 	local me = H.get_me()
 	if not me then return end
-	if Entity.IsSameTeam(me, data.unit) or not NPC.IsHero(data.unit) then return end
+	if Entity.IsSameTeam(me, data.unit) or not NPC.IsHero(data.unit) or NPC.IsIllusion(data.unit) then return end
 
 	local ab = NPC.GetAbilityByActivity(data.unit, data.activity)
 	if not ab then return end
@@ -10858,7 +11017,7 @@ function script.OnUnitAnimation(data)
 	if not info then return end
 
 	local cp = (data.castpoint and data.castpoint > 0) and data.castpoint or (Ability.GetCastPoint(ab) or 0.3)
-	if cp <= 0.02 then cp = 0.05 end
+	cp = math.max(0.05, cp * 0.85)
 	local idx = Entity.GetIndex(data.unit)
 	state.anim_threats[idx] = {
 		unit = data.unit,
