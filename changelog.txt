@@ -1,3 +1,13 @@
+[v3.7.7]
+ru:
+- Разделены combo_orb_thrown_at и escape_orb_thrown_at (взаимный сброс флагов во всех запусках орбы + учёт combo_orb_thrown_at в OnLinearProjectileCreate): комбо-орба больше не маскируется под эскейп-орбу, не блокирует Frame-0 Blink / Fallen Sky при нажатии Escape, не триггерит Auto Jaunt в Orb Helper и не подхватывается Poke Combo
+- Убрана блокировка script.OnUpdate в H.run_auto_dodge при ожидании Phase Shift (return false вместо return true) с защитой от перезаписи pending_cast в try_self_items, try_neutral_saves и run_auto_wand_faerie
+- Подключена галочка Phase Shift в ui.combo_abilities (отключение в комбо не даёт Auto Dodge уводить Пака в фазу во время Combo / Coil / Poke), исправлено условие раннего выхода в шаге 1D эскейпа (Waning Rift и сейв/инвиз-предметы работают и под угрозой, если Орба/Блинк не откатываются в фазе) и убрана зависимость Auto Coil Break от ui.linkens / ui.escape_items / HUD-фильтров
+en:
+- Separated combo_orb_thrown_at and escape_orb_thrown_at (mutual reset across all Orb launchers + added combo_orb_thrown_at to OnLinearProjectileCreate): regular Combo Orbs no longer impersonate Escape Orbs, never block Frame-0 Escape Blink / Fallen Sky, never trigger Orb Helper Escape Auto-Jaunt, and are never hijacked by Poke Combo
+- Removed script.OnUpdate lockout inside H.run_auto_dodge while pending_cast.id == 'phase' (returns false instead of true), with pending-phase guards in try_self_items, try_neutral_saves & run_auto_wand_faerie to protect incoming Phase Shift
+- Wired the Phase Shift checkbox in ui.combo_abilities (unchecking skips Phase Shift inside Auto Dodge during Combo / Coil / Poke while keeping Eul/Wind Waker backup), fixed Escape Step 1D early-exit condition (Rift + escape/invis items now trigger under threat unless Orb/Blink come off CD inside Phase Shift), and decoupled Auto Coil Break from ui.linkens / ui.escape_items / HUD toggles
+
 [v3.7.6]
 ru:
 - Исправлен выход из Phase Shift через Blink / Illusory Orb / Waning Rift / Wind Waker / Eul (адаптивный авто-STOP при включённой опции Dota 2 «Для прерывания способностей требуется остановка») + убран ложный MoveTo сразу после нажатия Phase Shift (tick_pending_cast теперь ждёт реального modifier_puck_phase_shift)

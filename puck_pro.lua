@@ -1,4 +1,4 @@
--- Puck Pro v3.7.6 for Umbrella API v2.0
+-- Puck Pro v3.7.7 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.7.6",
+		pkp_upd_status_lbl = "v3.7.7",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -630,7 +630,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.7.6",
+		pkp_upd_status_lbl = "v3.7.7",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -949,7 +949,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.7.6",
+	VERSION = "v3.7.7",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -963,17 +963,30 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Исправлен выход из Phase Shift через Blink / Illusory Orb / Waning Rift / Wind Waker / Eul (адаптивный авто-STOP при включённой опции Dota 2 «Для прерывания способностей требуется остановка») + убран ложный MoveTo сразу после нажатия Phase Shift (tick_pending_cast теперь ждёт реального modifier_puck_phase_shift)",
-			"Исправлен двойной каст Curveball Illusory Orb под Humanizer: разнесены VECTOR_TARGET_POSITION и CAST_POSITION на 2 тика (H.tick_pending_vec_orb), чтобы Humanizer больше не менял их местами и орба всегда улетала с 1-й попытки",
-			"Убран спам Ethereal Jaunt в Orb Helper (проверка pending_cast, кулдаун 0.14с, строгая проверка Ability.IsActivated после 0.40с и сброс state.orb при деактивации Jaunt) и спам Auto Dodge [Phase Shift] по 4 тика подряд",
+			"Разделены combo_orb_thrown_at и escape_orb_thrown_at (взаимный сброс флагов во всех запусках орбы + учёт combo_orb_thrown_at в OnLinearProjectileCreate): комбо-орба больше не маскируется под эскейп-орбу, не блокирует Frame-0 Blink / Fallen Sky при нажатии Escape, не триггерит Auto Jaunt в Orb Helper и не подхватывается Poke Combo",
+			"Убрана блокировка script.OnUpdate в H.run_auto_dodge при ожидании Phase Shift (return false вместо return true) с защитой от перезаписи pending_cast в try_self_items, try_neutral_saves и run_auto_wand_faerie",
+			"Подключена галочка Phase Shift в ui.combo_abilities (отключение в комбо не даёт Auto Dodge уводить Пака в фазу во время Combo / Coil / Poke), исправлено условие раннего выхода в шаге 1D эскейпа (Waning Rift и сейв/инвиз-предметы работают и под угрозой, если Орба/Блинк не откатываются в фазе) и убрана зависимость Auto Coil Break от ui.linkens / ui.escape_items / HUD-фильтров",
 		},
 		en = {
-			"Fixed Phase Shift exits via Blink / Illusory Orb / Waning Rift / Wind Waker / Eul (adaptive auto-STOP when Dota 2 'Channelled Abilities Require Hold/Stop' is enabled) + eliminated stray MoveTo right after casting Phase Shift (tick_pending_cast now waits for real modifier_puck_phase_shift)",
-			"Fixed Curveball Illusory Orb double-casting under Humanizer: split VECTOR_TARGET_POSITION and CAST_POSITION across 2 ticks (H.tick_pending_vec_orb) so Humanizer never reorders them and Orb fires cleanly on attempt #1",
-			"Fixed Ethereal Jaunt spam in Orb Helper (pending_cast guard, 0.14s anti-spam cooldown, strict Ability.IsActivated check after 0.40s & immediate state.orb cleanup) and 4-tick Auto Dodge [Phase Shift] spam",
+			"Separated combo_orb_thrown_at and escape_orb_thrown_at (mutual reset across all Orb launchers + added combo_orb_thrown_at to OnLinearProjectileCreate): regular Combo Orbs no longer impersonate Escape Orbs, never block Frame-0 Escape Blink / Fallen Sky, never trigger Orb Helper Escape Auto-Jaunt, and are never hijacked by Poke Combo",
+			"Removed script.OnUpdate lockout inside H.run_auto_dodge while pending_cast.id == 'phase' (returns false instead of true), with pending-phase guards in try_self_items, try_neutral_saves & run_auto_wand_faerie to protect incoming Phase Shift",
+			"Wired the Phase Shift checkbox in ui.combo_abilities (unchecking skips Phase Shift inside Auto Dodge during Combo / Coil / Poke while keeping Eul/Wind Waker backup), fixed Escape Step 1D early-exit condition (Rift + escape/invis items now trigger under threat unless Orb/Blink come off CD inside Phase Shift), and decoupled Auto Coil Break from ui.linkens / ui.escape_items / HUD toggles",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.7.7",
+			ru = {
+				"Разделены combo_orb_thrown_at и escape_orb_thrown_at (взаимный сброс флагов во всех запусках орбы + учёт combo_orb_thrown_at в OnLinearProjectileCreate): комбо-орба больше не маскируется под эскейп-орбу, не блокирует Frame-0 Blink / Fallen Sky при нажатии Escape, не триггерит Auto Jaunt в Orb Helper и не подхватывается Poke Combo",
+				"Убрана блокировка script.OnUpdate в H.run_auto_dodge при ожидании Phase Shift (return false вместо return true) с защитой от перезаписи pending_cast в try_self_items, try_neutral_saves и run_auto_wand_faerie",
+				"Подключена галочка Phase Shift в ui.combo_abilities (отключение в комбо не даёт Auto Dodge уводить Пака в фазу во время Combo / Coil / Poke), исправлено условие раннего выхода в шаге 1D эскейпа (Waning Rift и сейв/инвиз-предметы работают и под угрозой, если Орба/Блинк не откатываются в фазе) и убрана зависимость Auto Coil Break от ui.linkens / ui.escape_items / HUD-фильтров",
+			},
+			en = {
+				"Separated combo_orb_thrown_at and escape_orb_thrown_at (mutual reset across all Orb launchers + added combo_orb_thrown_at to OnLinearProjectileCreate): regular Combo Orbs no longer impersonate Escape Orbs, never block Frame-0 Escape Blink / Fallen Sky, never trigger Orb Helper Escape Auto-Jaunt, and are never hijacked by Poke Combo",
+				"Removed script.OnUpdate lockout inside H.run_auto_dodge while pending_cast.id == 'phase' (returns false instead of true), with pending-phase guards in try_self_items, try_neutral_saves & run_auto_wand_faerie to protect incoming Phase Shift",
+				"Wired the Phase Shift checkbox in ui.combo_abilities (unchecking skips Phase Shift inside Auto Dodge during Combo / Coil / Poke while keeping Eul/Wind Waker backup), fixed Escape Step 1D early-exit condition (Rift + escape/invis items now trigger under threat unless Orb/Blink come off CD inside Phase Shift), and decoupled Auto Coil Break from ui.linkens / ui.escape_items / HUD toggles",
+			},
+		},
 		{
 			ver = "v3.7.6",
 			ru = {
@@ -4622,8 +4635,8 @@ function H.tick_pending_cast(me, now)
 				local is_fj = state.fountain_jaunt ~= nil
 				local is_wave_o = (now - (state.wave_clear_orb_thrown_at or 0)) <= 0.85
 				local is_poke_o = (not is_wave_o) and ((now - (state.poke_orb_thrown_at or 0)) <= 0.85)
-				local is_esc = (not is_wave_o) and (not is_poke_o) and (ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.85))
-				local is_combo_orb = (not is_fj) and (not is_poke_o) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
+				local is_combo_orb = (not is_fj) and (not is_wave_o) and (not is_poke_o) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
+				local is_esc = (not is_fj) and (not is_wave_o) and (not is_poke_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.85)
 				local is_vec_o = valid_ent and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 				local is_curved = is_vec_o and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
 				local raw_life = is_curved and (is_fj and 4.95 or 3.60) or (orb_max / orb_speed)
@@ -4683,7 +4696,8 @@ function H.tick_pending_cast(me, now)
 				local is_fj = state.fountain_jaunt ~= nil
 				local is_wave_o = (now - (state.wave_clear_orb_thrown_at or 0)) <= 0.85
 				local is_poke_o = (not is_wave_o) and ((now - (state.poke_orb_thrown_at or 0)) <= 0.85)
-				local is_combo_orb = (not is_fj) and (not is_poke_o) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
+				local is_combo_orb = (not is_fj) and (not is_wave_o) and (not is_poke_o) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
+				local is_esc = (not is_fj) and (not is_wave_o) and (not is_poke_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.75)
 				local is_vec_o = valid_ent and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 				local is_curved = is_vec_o and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
 				local raw_life = is_curved and (is_fj and 4.95 or 3.60) or (orb_max / orb_speed)
@@ -4698,7 +4712,7 @@ function H.tick_pending_cast(me, now)
 					speed = orb_speed,
 					cast_time = now,
 					max_life = raw_life,
-					is_escape = (not is_wave_o) and (not is_poke_o) and (ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.75)),
+					is_escape = is_esc,
 					is_wave_clear = is_wave_o,
 					is_poke = is_poke_o,
 					is_combo = is_combo_orb,
@@ -4781,7 +4795,7 @@ function H.try_self_items(me, now, allow_in_phase, in_combo, post_phase_trigger)
 	if (not in_combo) and not ui.self_items_outside:Get() then return false end
 	local post_phase_fast = (post_phase_trigger == true) or (now <= (state.post_phase_fast_until or 0))
 	-- Never trigger defensive items DURING active Phase Shift; pop them instantaneously right after Phase Shift ends
-	if (not post_phase_trigger) and H.is_phased(me) then return false end
+	if (not post_phase_trigger) and (H.is_phased(me) or (state.pending_cast and state.pending_cast.id == "phase" and now < state.pending_cast.until_at)) then return false end
 	if (not post_phase_fast) and (now - state.last_self_item_at < 0.12) then return false end
 	if H.queue_len() >= (post_phase_fast and 6 or 4) then return false end
 	if H.is_hero_channelling(me) or H.is_self_cycloned(me) then return false end
@@ -4891,7 +4905,7 @@ function H.try_neutral_saves(me, in_combo, now, allow_in_phase, post_phase_trigg
 	if not ui.neutrals_enable:Get() then return false end
 	local post_phase_fast = (post_phase_trigger == true) or (now <= (state.post_phase_fast_until or 0))
 	-- Never trigger defensive neutrals DURING active Phase Shift; pop them instantaneously right after Phase Shift ends
-	if (not post_phase_trigger) and H.is_phased(me) then return false end
+	if (not post_phase_trigger) and (H.is_phased(me) or (state.pending_cast and state.pending_cast.id == "phase" and now < state.pending_cast.until_at)) then return false end
 	if (not post_phase_fast) and (now - state.last_neutral_save_at < 0.35) then return false end
 	if H.queue_len() >= (post_phase_fast and 5 or 3) then return false end
 	if H.is_hero_channelling(me) or H.is_hard_disabled(me, post_phase_trigger == true) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then
@@ -5562,8 +5576,8 @@ function H.update_orb_tracker(me, now)
 			local is_fj = state.fountain_jaunt ~= nil
 			local is_wave_o = (now - (state.wave_clear_orb_thrown_at or 0)) <= 0.85
 			local is_poke_o = (not is_wave_o) and ((now - (state.poke_orb_thrown_at or 0)) <= 0.85)
-			local is_esc = (not is_wave_o) and (not is_poke_o) and (ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.85))
-			local is_combo_orb = (not is_fj) and (not is_poke_o) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
+			local is_combo_orb = (not is_fj) and (not is_wave_o) and (not is_poke_o) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
+			local is_esc = (not is_fj) and (not is_wave_o) and (not is_poke_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.85)
 			local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 0.65
 			local is_manual_orb = (manual_fired or not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o) and (not is_poke_o)
 			local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
@@ -5659,8 +5673,8 @@ function H.update_orb_tracker(me, now)
 				local is_fj = state.fountain_jaunt ~= nil
 				local is_wave_o = (now - (state.wave_clear_orb_thrown_at or 0)) <= 1.2
 				local is_poke_o = (not is_wave_o) and ((now - (state.poke_orb_thrown_at or 0)) <= 1.2)
-				local is_esc = (not is_wave_o) and (not is_poke_o) and ((now - state.escape_orb_thrown_at) <= 0.85)
-				local is_combo_orb = (not is_fj) and (not is_poke_o) and (not ui.escape_key:IsDown()) and ((now - (state.combo_orb_thrown_at or 0)) <= 1.2)
+				local is_combo_orb = (not is_fj) and (not is_wave_o) and (not is_poke_o) and ((now - (state.combo_orb_thrown_at or 0)) <= 1.2)
+				local is_esc = (not is_fj) and (not is_wave_o) and (not is_poke_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.85)
 				local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 1.2
 				local is_manual_orb = (not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o) and (not is_poke_o)
 				local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 1.2)
@@ -6130,6 +6144,9 @@ function H.cast_smart_escape_orb(me, mp, esc_pos, fwd, now, allow_in_phase, clos
 	local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, cast_pt, true)
 	if sent then
 		state.escape_orb_thrown_at = now
+		state.combo_orb_thrown_at = 0
+		state.poke_orb_thrown_at = 0
+		state.wave_clear_orb_thrown_at = 0
 		H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
 		return true
 	end
@@ -6447,6 +6464,8 @@ function H.run_escape(me, now)
 		end
 
 		-- 1D. SMART EARLY EXIT: NEVER sit motionless for 3 seconds with NO Orb & NO Blink coming up!
+		local orb_ready_in_phase = (not state.orb) and orb_ent_raw ~= nil
+			and orb_cd > 0.05 and orb_cd <= (phase_rem - 0.15)
 		local dodge_hold = (state.dodge_phase_until or 0) > now or (imminent_eta <= (0.26 + ping))
 		if (not state.orb) and (not blink_ready_in_phase) and (not dodge_hold) then
 			if H.cast_smart_escape_orb(me, mp, esc_pos, fwd, now, true, closest_enemy, closest_tp) then
@@ -6460,9 +6479,9 @@ function H.run_escape(me, now)
 					return true
 				end
 			end
-			if (not near_danger) and (not has_threat) and (not has_dot) then
+			if not orb_ready_in_phase then
 				local ok_r_p, r_p = H.can_cast_action(me, "rift", true)
-				if ok_r_p and r_p and not rooted_me then
+				if ok_r_p and r_p and not rooted_me and (not invis or (danger_close and hp_pct <= 30)) then
 					local jump_pt = H.find_best_escape_point(me, mp, esc_pos, r_dist - 10, now)
 					local sent, sent_ent, used_pos = H.cast_order(me, "rift", nil, jump_pt, true)
 					if sent then
@@ -6472,6 +6491,9 @@ function H.run_escape(me, now)
 					end
 				end
 				if H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, closest_enemy, closest_d, hp_pct, true, now, false, has_threat, has_dot) then
+					return true
+				end
+				if H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, closest_enemy, closest_d, hp_pct, true, now, true, has_threat, has_dot) then
 					return true
 				end
 			end
@@ -8186,8 +8208,15 @@ function H.combo_cast_pro_orb(ctx, emergency)
 	local cast_pt, vec_end = H.compute_pro_curve_orb(ctx.me, ctx.mp, ctx.target, ctx.tr, pred, ctx.esc_pos, ctx.orb, orb_max, emergency, ctx.coil_active)
 	local sent, sent_ent, used_pos = H.cast_order(ctx.me, "orb", nil, cast_pt, true, vec_end)
 	if sent then
-		state.combo_orb_thrown_at = ctx.now
-		state.escape_orb_thrown_at = ctx.now
+		if emergency then
+			state.escape_orb_thrown_at = ctx.now
+			state.combo_orb_thrown_at = 0
+		else
+			state.combo_orb_thrown_at = ctx.now
+			state.escape_orb_thrown_at = 0
+		end
+		state.poke_orb_thrown_at = 0
+		state.wave_clear_orb_thrown_at = 0
 		if (not emergency) and ctx.tp and (vec_end or used_pos) then
 			H.record_flank_angle(ctx.target, ctx.tp, vec_end or used_pos)
 		end
@@ -8406,7 +8435,7 @@ function H.run_poke_combo(me, target, now)
 	local orb_rem = H.orb_remaining_time(now)
 	local orb_dist = (state.orb and state.orb.pos) and H.dist2d(mp, state.orb.pos) or 0
 
-	local poke_orb_flying = state.orb ~= nil and (state.orb.is_poke == true or state.orb.is_escape == true)
+	local poke_orb_flying = state.orb ~= nil and state.orb.is_poke == true
 	local orb_safe_to_jaunt = false
 	if poke_orb_flying and state.orb.pos then
 		local clear_tower = true
@@ -8500,6 +8529,9 @@ function H.run_poke_combo(me, target, now)
 		local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, orb_pt, true)
 		if sent then
 			state.poke_orb_thrown_at = now
+			state.combo_orb_thrown_at = 0
+			state.escape_orb_thrown_at = 0
+			state.wave_clear_orb_thrown_at = 0
 			state.poke_rifted_at = 0
 			H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
 			H.dbg("Poke Combo: Safe Retreat Orb launched!")
@@ -8893,7 +8925,7 @@ function H.run_combo(me, target, now)
 		return
 	end
 
-	-- 5. Active Phase Shift controller (handles curved-orb Jaunt, Flank Blink, Fallen Sky, Wind Waker Bridge & Shard Tap!)
+	-- 5. Active Phase Shift controller (holds during active dodge Phase Shift and respects keep_phase)
 	local phase_handled, break_phase = H.combo_handle_phase(me, target, now)
 	if phase_handled then return end
 
@@ -9292,16 +9324,18 @@ function H.scan_enemy_casts(me, mp, now)
 	end
 end
 
-function H.trigger_dodge(me, mp, eta, pad, reason, allow_eul_backup, now)
-	local ok_p, phase = H.can_cast_action(me, "phase", false)
-	if ok_p and phase and H.queue_len() < 6 then
-		local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
-		if sent then
-			state.pending_vec_orb = nil
-			H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
-			state.dodge_phase_until = now + math.max(pad or 0.22, math.max(0, eta) + 0.18)
-			H.dbg("Auto Dodge [Phase Shift]: " .. tostring(reason))
-			return true
+function H.trigger_dodge(me, mp, eta, pad, reason, allow_eul_backup, now, allow_phase)
+	if allow_phase ~= false then
+		local ok_p, phase = H.can_cast_action(me, "phase", false)
+		if ok_p and phase and H.queue_len() < 6 then
+			local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
+			if sent then
+				state.pending_vec_orb = nil
+				H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
+				state.dodge_phase_until = now + math.max(pad or 0.22, math.max(0, eta) + 0.18)
+				H.dbg("Auto Dodge [Phase Shift]: " .. tostring(reason))
+				return true
+			end
 		end
 	end
 	if allow_eul_backup and ui.dodge_use_eul:Get() and not H.is_self_cycloned(me) then
@@ -9314,7 +9348,7 @@ function H.trigger_dodge(me, mp, eta, pad, reason, allow_eul_backup, now)
 	return false
 end
 
-function H.run_auto_dodge(me, in_active_action, now)
+function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 	local dt = (state.last_dodge_tick > 0) and H.clamp(now - state.last_dodge_tick, 0, 0.2) or 0.033
 	state.last_dodge_tick = now
 
@@ -9474,11 +9508,11 @@ function H.run_auto_dodge(me, in_active_action, now)
 	end
 
 	if state.pending_cast and state.pending_cast.id == "phase" and now < state.pending_cast.until_at then
-		return true
+		return false
 	end
 
 	if not ui.auto_dodge:Get() or H.is_self_cycloned(me) then return false end
-	local can_phase = H.can_cast_action(me, "phase", false)
+	local can_phase = (allow_phase ~= false) and H.can_cast_action(me, "phase", false)
 	local can_eul_bak = ui.dodge_use_eul:Get() and (H.can_cast_action(me, "wind_waker", false) or H.can_cast_action(me, "eul", false))
 	if not can_phase and not can_eul_bak then return false end
 
@@ -9501,7 +9535,7 @@ function H.run_auto_dodge(me, in_active_action, now)
 						if caster and Entity.IsSameTeam(me, caster) then is_enemy_mod = false end
 					end
 					if is_enemy_mod and rem > 0 and rem <= (lead + 0.04) then
-						if H.trigger_dodge(me, mp, rem, 0.26, "Delayed mod: " .. mn, true, now) then
+						if H.trigger_dodge(me, mp, rem, 0.26, "Delayed mod: " .. mn, true, now, allow_phase) then
 							return true
 						end
 					end
@@ -9567,7 +9601,7 @@ function H.run_auto_dodge(me, in_active_action, now)
 				end
 			end
 			if should_dodge then
-				if H.trigger_dodge(me, mp, eta, 0.22, "Targeted projectile (" .. tostring(pr.name) .. ")", eul_ok, now) then
+				if H.trigger_dodge(me, mp, eta, 0.22, "Targeted projectile (" .. tostring(pr.name) .. ")", eul_ok, now, allow_phase) then
 					state.targeted_projs[h] = nil
 					return true
 				end
@@ -9588,7 +9622,7 @@ function H.run_auto_dodge(me, in_active_action, now)
 				if perp_d <= (lp.radius + hull) then
 					local eta = (seg_t * rem_dist) / math.max(1, lp.speed)
 					if eta <= lead and eta >= -0.04 then
-						if H.trigger_dodge(me, mp, eta, 0.25, "Linear skillshot (" .. tostring(lp.name) .. ")", true, now) then
+						if H.trigger_dodge(me, mp, eta, 0.25, "Linear skillshot (" .. tostring(lp.name) .. ")", true, now, allow_phase) then
 							state.linear_projs[h] = nil
 							return true
 						end
@@ -9608,7 +9642,7 @@ function H.run_auto_dodge(me, in_active_action, now)
 					local eta = pc.hit_time - now
 					local angle_ok = (not pc.dir) or H.is_facing_pos(pc.unit, mp, 0.72)
 					if angle_ok and d <= pc.radius and eta <= lead and eta >= -0.05 then
-						if H.trigger_dodge(me, mp, eta, 0.28, "Cast phase (" .. tostring(pc.ab_name) .. ")", true, now) then
+						if H.trigger_dodge(me, mp, eta, 0.28, "Cast phase (" .. tostring(pc.ab_name) .. ")", true, now, allow_phase) then
 							state.phase_casts[key] = nil
 							return true
 						end
@@ -9626,7 +9660,7 @@ function H.run_auto_dodge(me, in_active_action, now)
 					local eta = at.hit_time - now
 					local angle_ok = (not at.dir) or H.is_facing_pos(at.unit, mp, 0.72)
 					if angle_ok and d <= at.radius and eta <= lead and eta >= -0.04 then
-						if H.trigger_dodge(me, mp, eta, 0.26, "Enemy AoE anim (" .. tostring(at.ab_name) .. ")", true, now) then
+						if H.trigger_dodge(me, mp, eta, 0.26, "Enemy AoE anim (" .. tostring(at.ab_name) .. ")", true, now, allow_phase) then
 							state.anim_threats[idx] = nil
 							return true
 						end
@@ -9907,7 +9941,7 @@ end
 function H.run_auto_wand_faerie(me, now, in_escape)
 	if not ui.auto_wand_faerie or not ui.auto_wand_faerie:Get() then return false end
 	if (now - (state.last_wand_at or 0)) < 0.25 then return false end
-	if H.is_phased(me) or H.is_self_cycloned(me) or H.is_hero_channelling(me) or H.is_stealth_protected(me, now) then return false end
+	if H.is_phased(me) or (state.pending_cast and state.pending_cast.id == "phase" and now < state.pending_cast.until_at) or H.is_self_cycloned(me) or H.is_hero_channelling(me) or H.is_stealth_protected(me, now) then return false end
 	if H.is_hard_disabled(me, false) or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_MUTED) then
 		return false
 	end
@@ -9971,18 +10005,7 @@ function H.run_auto_coil_break(me, now)
 			local d_me = H.dist2d(mp, tr.pos)
 			for i = 1, #tools do
 				local id = tools[i]
-				local tool_enabled = false
-				if id == "harpoon" then
-					tool_enabled = H.is_hud_item_enabled("harpoon", "off")
-				elseif id == "psychic_headband" then
-					tool_enabled = H.is_hud_item_enabled("psychic_headband", "neu_def")
-				else
-					tool_enabled = ui.items_enable:Get() and (H.is_linken_breaker_enabled(id) or H.is_escape_item_enabled(id))
-				end
-				local ok, ent, def = false, nil, nil
-				if tool_enabled then
-					ok, ent, def = H.can_cast_action(me, id, false)
-				end
+				local ok, ent, def = H.can_cast_action(me, id, false)
 				if ok and ent and def then
 					local r = H.spell_cast_range(me, ent, def, id)
 					if d_me <= (r + 10) then
@@ -10212,6 +10235,9 @@ function H.run_wave_clear(me, now)
 		local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, orb_pt, true)
 		if sent then
 			state.wave_clear_orb_thrown_at = now
+			state.combo_orb_thrown_at = 0
+			state.escape_orb_thrown_at = 0
+			state.poke_orb_thrown_at = 0
 			H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
 			H.dbg("Wave Clear: Safe Retreat Orb launched!")
 			return true
@@ -12517,8 +12543,9 @@ function script.OnUpdate()
 
 	-- Emergency Auto Phase Shift Dodger runs first (except while actively pressing Escape, channeling TP / refilling on Fountain, or undetected in Silver Edge/Shadow Blade/Glimmer!)
 	local fj_busy = state.fountain_jaunt ~= nil and (state.fountain_jaunt.stage == "channeling" or state.fountain_jaunt.stage == "refill")
+	local dodge_allow_phase = (not (any_combo_down or poke_down)) or ui.combo_abilities:Get(K.SPELLS.phase.menu)
 	if (not escape_down) and (not fj_busy) and (not H.is_stealth_protected(me, now))
-		and H.run_auto_dodge(me, active_key or (state.fountain_jaunt ~= nil), now) then
+		and H.run_auto_dodge(me, active_key or (state.fountain_jaunt ~= nil), now, dodge_allow_phase) then
 		return
 	end
 
@@ -12749,6 +12776,7 @@ function script.OnLinearProjectileCreate(data)
 	local near_me = data.origin and mp and (H.dist2d(data.origin, mp) <= 280)
 	local recent_orb_cast = (state.pending_cast and state.pending_cast.id == "orb")
 		or ((now - (state.last_orb_cast_at or 0)) <= 0.45)
+		or ((now - (state.combo_orb_thrown_at or 0)) <= 0.80)
 		or ((now - (state.escape_orb_thrown_at or 0)) <= 0.80)
 		or ((now - (state.wave_clear_orb_thrown_at or 0)) <= 0.80)
 		or ((now - (state.poke_orb_thrown_at or 0)) <= 0.80)
@@ -12762,9 +12790,10 @@ function script.OnLinearProjectileCreate(data)
 		local is_fj = (state.fountain_jaunt ~= nil) or (prev and prev.is_fountain_jaunt == true)
 		local is_wave_o = ((now - (state.wave_clear_orb_thrown_at or 0)) <= 0.85) or (prev and prev.is_wave_clear == true)
 		local is_poke_o = (not is_wave_o) and (((now - (state.poke_orb_thrown_at or 0)) <= 0.85) or (prev and prev.is_poke == true))
-		local is_esc = (not is_wave_o) and (not is_poke_o) and (ui.escape_key:IsDown() or ((now - state.escape_orb_thrown_at) <= 0.65) or (prev and prev.is_escape == true))
-		local is_combo_orb = (not is_fj) and (not is_poke_o) and (not ui.escape_key:IsDown())
+		local is_combo_orb = (not is_fj) and (not is_wave_o) and (not is_poke_o)
 			and (((now - (state.combo_orb_thrown_at or 0)) <= 0.85) or (prev and prev.is_combo == true))
+		local is_esc = (not is_fj) and (not is_wave_o) and (not is_poke_o) and (not is_combo_orb)
+			and (((now - (state.escape_orb_thrown_at or 0)) <= 0.65) or (prev and prev.is_escape == true))
 		local orb_ab = H.get_action_entity(me, "orb")
 		local is_vec_o = orb_ab ~= nil and H.has_behavior(orb_ab, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 		local is_curved = (prev and prev.is_curveball == true)
