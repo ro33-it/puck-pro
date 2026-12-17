@@ -1,4 +1,4 @@
--- Puck Pro v3.7.8 for Umbrella API v2.0
+-- Puck Pro v3.7.9 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.7.8",
+		pkp_upd_status_lbl = "v3.7.9",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -630,7 +630,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.7.8",
+		pkp_upd_status_lbl = "v3.7.9",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -949,7 +949,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.7.8",
+	VERSION = "v3.7.9",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -963,17 +963,30 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Связка elusive_phase_stall теперь работает и при удержании клавиши Combo / Coil Combo (шаг 7H-3 и выход из Phase Shift в шаге 5 H.run_combo), а scepter_coil_first запускает Dream Coil с Аганимом до очереди предметов (уступая только Hex/Abyssal против готовых BKB/Manta)",
-			"Исправлены flank_refresher (не сбрасывается на одном кадре тумана или дистанции 1450–1950u, ждёт завершения Jaunt) и reengage_timer для Aegis/WK Reincarnation (кастует Dream Coil / Waning Rift в 0-й тик при удержании Combo даже при наличии другой живой цели рядом)",
-			"Добавлен троттленный отладочный трекинг (H.dbg_throttled под Debug Log) для pos_hg_fog, Trees.InRadius (диагностика ошибок/отсутствия API), pos_anti_cluster_rift, pos_threat_spacing, triangle_kite, eul_anti_setup, BKB-expiry [BKB_END] и [SCEPTER_FIRST]",
+			"Векторная орба (Curveball) в H.cast_order и H.tick_pending_vec_orb: оба ордера (VECTOR_TARGET_POSITION и CAST_POSITION) теперь отправляются с executeFast = false (EF: 0), как в нативном клиенте Dota 2, а задержка между ними увеличена до 0.075с (порог 0.070с при пустой очереди и expire_at 0.45с), чтобы Humanizer не переставлял их местами",
+			"Расширена дуга Fountain-Jaunt (H.start_fountain_jaunt): угол закрутки изменён с 2.93 рад (167.9°, ~200u вбок) на 2.20 рад (126.1°, ~768u вбок при длине вектора 950u), таймаут стадии orb в H.run_fountain_jaunt увеличен с 0.35с до 0.45с",
+			"Добавлена отладочная строка H.dbg в H.start_fountain_jaunt с фактическими is_vec, raw_behav, ang, cast_pos и vec_end для диагностики ветки Curveball / прямой орбы в debug.log",
 		},
 		en = {
-			"elusive_phase_stall now works while holding Combo / Coil Combo (Step 7H-3 and end-of-Phase exit in Step 5 of H.run_combo), and scepter_coil_first fires Aghanim's Scepter Dream Coil ahead of offensive pre-spell items (yielding only to Hex/Abyssal vs ready BKB/Manta)",
-			"Fixed flank_refresher (no longer cancels on a single fog frame or 1450-1950u gap, waits cleanly for Jaunt settle) and Aegis/WK Reincarnation reengage_timer (fires frame-0 Dream Coil / Waning Rift while holding Combo even if another live enemy is nearby)",
-			"Added throttled Debug Log telemetry (H.dbg_throttled) for pos_hg_fog, Trees.InRadius (API availability/error check), pos_anti_cluster_rift, pos_threat_spacing, triangle_kite, eul_anti_setup, [BKB_END] expiry, and [SCEPTER_FIRST]",
+			"Vector-target Illusory Orb (Curveball) in H.cast_order & H.tick_pending_vec_orb: both orders (VECTOR_TARGET_POSITION and CAST_POSITION) now send with executeFast = false (EF: 0) matching native client orders, with stagger increased to 0.075s (0.070s empty-queue shortcut, 0.45s expire_at) so Humanizer preserves ordering",
+			"Widened Fountain-Jaunt Curveball arc (H.start_fountain_jaunt): changed curve angle from 2.93 rad (167.9 deg, ~200u sideways) to 2.20 rad (126.1 deg, ~768u sideways at 950u vector length), and raised Stage 1 orb timeout in H.run_fountain_jaunt from 0.35s to 0.45s",
+			"Added H.dbg diagnostic log in H.start_fountain_jaunt printing actual is_vec, raw_behav, ang, cast_pos & vec_end to verify Curveball vs straight-orb branch in debug.log",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.7.9",
+			ru = {
+				"Векторная орба (Curveball) в H.cast_order и H.tick_pending_vec_orb: оба ордера (VECTOR_TARGET_POSITION и CAST_POSITION) теперь отправляются с executeFast = false (EF: 0), как в нативном клиенте Dota 2, а задержка между ними увеличена до 0.075с (порог 0.070с при пустой очереди и expire_at 0.45с), чтобы Humanizer не переставлял их местами",
+				"Расширена дуга Fountain-Jaunt (H.start_fountain_jaunt): угол закрутки изменён с 2.93 рад (167.9°, ~200u вбок) на 2.20 рад (126.1°, ~768u вбок при длине вектора 950u), таймаут стадии orb в H.run_fountain_jaunt увеличен с 0.35с до 0.45с",
+				"Добавлена отладочная строка H.dbg в H.start_fountain_jaunt с фактическими is_vec, raw_behav, ang, cast_pos и vec_end для диагностики ветки Curveball / прямой орбы в debug.log",
+			},
+			en = {
+				"Vector-target Illusory Orb (Curveball) in H.cast_order & H.tick_pending_vec_orb: both orders (VECTOR_TARGET_POSITION and CAST_POSITION) now send with executeFast = false (EF: 0) matching native client orders, with stagger increased to 0.075s (0.070s empty-queue shortcut, 0.45s expire_at) so Humanizer preserves ordering",
+				"Widened Fountain-Jaunt Curveball arc (H.start_fountain_jaunt): changed curve angle from 2.93 rad (167.9 deg, ~200u sideways) to 2.20 rad (126.1 deg, ~768u sideways at 950u vector length), and raised Stage 1 orb timeout in H.run_fountain_jaunt from 0.35s to 0.45s",
+				"Added H.dbg diagnostic log in H.start_fountain_jaunt printing actual is_vec, raw_behav, ang, cast_pos & vec_end to verify Curveball vs straight-orb branch in debug.log",
+			},
+		},
 		{
 			ver = "v3.7.8",
 			ru = {
@@ -4357,7 +4370,7 @@ function H.tick_pending_vec_orb(me, now)
 		state.pending_vec_orb = nil
 		return false
 	end
-	local ready = (now >= pv.send_at) or ((now - pv.started_at) >= 0.035 and H.queue_len() == 0)
+	local ready = (now >= pv.send_at) or ((now - pv.started_at) >= 0.070 and H.queue_len() == 0)
 	if not ready then
 		return true
 	end
@@ -4367,11 +4380,11 @@ function H.tick_pending_vec_orb(me, now)
 		if state.phase_needs_stop and H.is_phased(me) then
 			H.break_phase_for_cast(me)
 		end
-		Player.PrepareUnitOrders(pl, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, pv.cast_pos, pv.ent, Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, me, false, true, false, pv.fast == true, K.ORDER_ID, false)
+		Player.PrepareUnitOrders(pl, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, pv.cast_pos, pv.ent, Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, me, false, true, false, false, K.ORDER_ID, false)
 		state.last_orb_cast_at = now
 		if state.pending_cast and state.pending_cast.id == "orb" then
 			state.pending_cast.started_at = now
-			state.pending_cast.until_at = now + math.min(0.36, math.max(0.18, H.ping() + 0.16))
+			state.pending_cast.until_at = now + math.min(0.40, math.max(0.20, H.ping() + 0.18))
 		end
 	end
 	return true
@@ -4456,19 +4469,19 @@ function H.cast_order(me, id, target, pos, fast, vec_end)
 			end
 		end
 
-		-- Vector-Target Illusory Orb (Curveball Facet: 2-tick staggered send so Humanizer NEVER reorders CAST_POSITION ahead of VECTOR_TARGET_POSITION!)
+		-- Vector-Target Illusory Orb (Curveball Facet: EF=0 + staggered send matching native client so Humanizer keeps VECTOR_TARGET_POSITION before CAST_POSITION)
 		if id == "orb" and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING) then
 			local pl = Players.GetLocal()
 			if pl and mp then
 				local end_p = vec_end and H.copy_vec(vec_end) or H.extend2d(mp, cast_pos, H.dist2d(mp, cast_pos) + 450, fwd)
-				Player.PrepareUnitOrders(pl, Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION, nil, end_p, ent, Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, me, false, true, false, ef, K.ORDER_ID, false)
+				Player.PrepareUnitOrders(pl, Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION, nil, end_p, ent, Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, me, false, true, false, false, K.ORDER_ID, false)
 				state.pending_vec_orb = {
 					ent = ent,
 					cast_pos = H.copy_vec(cast_pos),
-					fast = ef,
+					fast = false,
 					started_at = now,
-					send_at = now + 0.045,
-					expire_at = now + 0.35,
+					send_at = now + 0.075,
+					expire_at = now + 0.45,
 				}
 				state.last_orb_cast_at = now
 				state.manual_orb_cast_at = 0
@@ -6886,12 +6899,13 @@ function H.start_fountain_jaunt(me, now)
 	if dl < 1 then dx, dy = 1, 0 end
 
 	local cast_pos, vec_end
+	local curve_ang = 0
 	if is_vec then
-		-- Curveball: throw toward fountain (~1250u) + sharp 168° U-curve vector (950u) -> maximum ~4.95-5.2s flight for 3s TP + Fountain Refill + End-of-Orb Ethereal Jaunt!
+		-- Curveball: throw toward fountain (~1250u) + wide 126° arc vector (950u -> ~768u sideways, ~559u back) for clear curved flight & long Jaunt window
 		local aim_d = math.min(1250, math.max(900, orb_max - 200))
 		cast_pos = Vector(mp.x + dx * aim_d, mp.y + dy * aim_d, H.ground_z(mp.x + dx * aim_d, mp.y + dy * aim_d, mp.z))
-		local ang = 2.93
-		local ca, sa = math.cos(ang), math.sin(ang)
+		curve_ang = 2.20
+		local ca, sa = math.cos(curve_ang), math.sin(curve_ang)
 		local rx, ry = dx * ca - dy * sa, dx * sa + dy * ca
 		vec_end = Vector(cast_pos.x + rx * 950, cast_pos.y + ry * 950, cast_pos.z)
 	else
@@ -6921,7 +6935,15 @@ function H.start_fountain_jaunt(me, now)
 	local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, cast_pos, true, vec_end)
 	if sent then
 		H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
-		H.dbg(is_vec and "Fountain-Jaunt: Curveball Orb toward fountain launched!" or "Fountain-Jaunt: Max-range Orb toward fountain launched!")
+		local ok_b, raw_behav = pcall(Ability.GetBehavior, orb)
+		local cp_log = used_pos or cast_pos
+		if is_vec and vec_end then
+			H.dbg(string.format("Fountain-Jaunt: is_vec=true behav=%s ang=%.2f cast=(%.0f,%.0f) vec=(%.0f,%.0f)",
+				ok_b and tostring(raw_behav) or "err", curve_ang, cp_log.x, cp_log.y, vec_end.x, vec_end.y))
+		else
+			H.dbg(string.format("Fountain-Jaunt: is_vec=false behav=%s cast=(%.0f,%.0f) vec=nil",
+				ok_b and tostring(raw_behav) or "err", cp_log.x, cp_log.y))
+		end
 		return true
 	end
 
@@ -6982,7 +7004,7 @@ function H.run_fountain_jaunt(me, now)
 			fj.stage = "tp"
 		elseif H.tick_pending_cast(me, now) then
 			return true
-		elseif (now - fj.started_at) >= 0.35 then
+		elseif (now - fj.started_at) >= 0.45 then
 			if state.orb then
 				state.orb.is_fountain_jaunt = true
 				fj.orb_cast_at = state.orb.cast_time or now
