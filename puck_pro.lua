@@ -1,4 +1,4 @@
--- Puck Pro v3.7.1 for Umbrella API v2.0
+-- Puck Pro v3.7.2 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.7.1",
+		pkp_upd_status_lbl = "v3.7.2",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -454,7 +454,7 @@ local localization = qLocalization.new({
 
 		-- Escape & Mobility
 		pkp_escape_key = "Escape Combo Key",
-		pkp_escape_key_tip = "Hold for Instant Blink / Fallen Sky -> Phase Shift -> Illusory Orb -> Max-Range Ethereal Jaunt & Escape Items.",
+		pkp_escape_key_tip = "Hold for Smart Escape Planner: frame-0 dynamic skill & item escape combos (Cliff/Threat-Aware Blink, Orb -> Phase Shift -> Safe Jaunt, Blink-CD Phase Bridge, Wind Waker CD Bridge, Waning Rift Silence/Cliff Hop, Dispel & Stealth).",
 		pkp_bind_escape = "Puck Pro: Escape",
 		pkp_fountain_jaunt_key = "Fountain-Jaunt (TP + Orb Refill)",
 		pkp_fountain_jaunt_key_tip = "Press once: throws Illusory Orb toward your fountain (wide Curveball arc for max duration), TPs to fountain, drinks Bottle while refilling, and auto-casts Ethereal Jaunt back with full HP/MP & Bottle!",
@@ -630,7 +630,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.7.1",
+		pkp_upd_status_lbl = "v3.7.2",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -782,7 +782,7 @@ local localization = qLocalization.new({
 
 		-- Escape & Mobility
 		pkp_escape_key = "Клавиша эскейпа",
-		pkp_escape_key_tip = "Удерживайте: Blink / Fallen Sky -> Phase Shift -> Illusory Orb -> Ethereal Jaunt на макс. дальность и предметы эскейпа.",
+		pkp_escape_key_tip = "Удерживайте для умного планировщика побега: в 0-й тик подбирает лучшую связку скиллов и предметов (Blink с обходом угроз и прыжком через клифы, Сфера -> Phase Shift -> безопасный Jaunt, пережидает КД Блинка в фазе/Wind Waker, сайленс-прыжок Waning Rift, диспел и инвиз).",
 		pkp_bind_escape = "Puck Pro: Эскейп",
 		pkp_fountain_jaunt_key = "Фонтан-Jaunt (TP + Рефилл Орбой)",
 		pkp_fountain_jaunt_key_tip = "Нажмите один раз: кидает Illusory Orb в сторону фонтана (широкая дуга Curveball на макс. время), делает TP на фонтан, пьёт Bottle и сам прожимает Ethereal Jaunt обратно с полным HP/MP и Bottle!",
@@ -949,7 +949,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.7.1",
+	VERSION = "v3.7.2",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -963,17 +963,30 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Полный аудит кода и сверка с Dota 2 патч 7.42a: (1) убран удалённый талант 25-го уровня Dream Coil на пробитие BKB (в 7.42a это -30s Dream Coil CD — скрипт больше не тратит Coil в активный BKB); (2) обновлена скорость снаряда Ethereal Blade (1400 -> 1100) для точной синхронизации Dagon/Rift/Linken и фоллбэк урона Shiva's Guard (260 -> 225); (3) длительность Dream Coil читается динамически (5.0 / 5.5 / 6.0с), а Аганим Coil проверяет реальный радиус стрельбы 775u от центра Койла",
-			"Критические исправления логики и стабильности: (4) убран фантомный state.orb при срыве каста Illusory Orb станом/сайленсом в H.tick_pending_cast (Poke Combo и Wave Clear больше не прыгают без реальной орбы); (5) nil-защита ListEnabled() в H.try_neutral_saves и H.run_auto_ks, полная очистка state.manual_orb_dir; (6) Flank Refresher теперь проверяет живую цель (<=1450u) и запас маны перед прожимом; (7) учёт Root/Leash в Shift-очереди execute_best_coil и handle_reincarnation_window",
-			"Улучшения боя и FPS: (8) Poke Combo теперь использует защитные предметы (Manta/Lotus/BKB для диспела перед Jaunt) и паник-выход на орбу; (9) Pre-Phase Facing сверяет КД Блинка с реальной длительностью текущего уровня Phase Shift (1.0/1.75/2.5/3.25с) и проверяет Root/Leash; (10) исправлено обрезание длительности закрученной комбо-орбы (3.0 -> 3.6с), ускорен выход Scepter Coil в Wind Waker (0.18с + ping), а в refresh_pos_hazards, OnParticleCreate и Back-Hop Rift убраны лишние вызовы API ради стабильного FPS",
+			"Умный планировщик побега (Escape Key полностью переработан): (1) убрана задержка ходьбы 0.45с перед кастом — побег срабатывает в 0-й тик и динамически подбирает лучшую связку скиллов и предметов под текущие КД и угрозы; (2) классическая связка Illusory Orb -> мгновенный Phase Shift -> 0-тиковый безопасный Ethereal Jaunt (Пак больше не сидит в Phase Shift 3 секунды без летящей орбы!)",
+			"(3) Умная геометрия побега (H.find_best_escape_point и H.cast_smart_escape_orb): перебирает 7 секторов, обходит врагов, вышки, фонтан и наземные AoE, отдавая приоритет прыжкам и орбам через клифы/деревья/хайграунд (для Blink, Fallen Sky, Waning Rift, Orb и полёта в Wind Waker); (4) мостики на откат КД: Phase Shift пережидает 3с КД Блинка (с опциональной страхующей Орбой заранее), а Wind Waker / Eul пережидает КД Блинка/Орбы/Фазы с отлётом через препятствия",
+			"(5) Живой сканер угроз прямо во время удержания Escape (снаряды, скиллшоты, замахи, задержанные ульты): при мгновенной угрозе <=0.22с сначала доджит Phase Shift или 0-turn Blink; (6) Waning Rift заранее сайленсит мили-дизейблера в упор и перепрыгивает клифы, Ethereal Jaunt проверяет безопасность точки орбы, а после чистого побега без врагов рядом Пак не сливает оставшиеся сейвы впустую",
 		},
 		en = {
-			"Full code audit & Dota 2 7.42a accuracy pass: (1) removed legacy Lv25 Dream Coil BKB-pierce talent check (replaced by -30s Dream Coil CD in 7.42a so Coil is never wasted into active BKB); (2) updated Ethereal Blade projectile speed (1400 -> 1100) for frame-accurate Dagon/Rift/Linken sync and Shiva's Guard fallback damage (260 -> 225); (3) dynamic Dream Coil duration (5.0 / 5.5 / 6.0s) and true 775u Scepter Coil attack radius",
-			"Critical bug & logic fixes: (4) prevented phantom state.orb when Illusory Orb cast is interrupted by stun/silence in H.tick_pending_cast (Poke Combo & Wave Clear no longer dive without a real Orb); (5) nil-safe ListEnabled() in H.try_neutral_saves & H.run_auto_ks and cleared stale state.manual_orb_dir; (6) Flank Refresher now verifies live target (<=1450u) & mana budget before popping; (7) Root/Leash guards in Shift-queued execute_best_coil & handle_reincarnation_window",
-			"Combat & FPS upgrades: (8) Poke Combo now uses defensive self/neutral items (Manta/Lotus/BKB dispel before Jaunt) + panic-safe Jaunt exit; (9) Pre-Phase Facing checks real Phase Shift level duration (1.0/1.75/2.5/3.25s) & Root/Leash; (10) fixed curved combo Orb duration cap (3.0 -> 3.6s), tightened Scepter Coil Phase->Wind Waker timing (0.18s + ping), and optimized refresh_pos_hazards, OnParticleCreate & Back-Hop Rift for higher FPS",
+			"Smart Escape Planner overhaul: (1) eliminated the 0.45s walk-before-cast delay — triggers on frame 0 and dynamically picks the optimal skill + item escape combination for current cooldowns and threats; (2) true pro Illusory Orb -> immediate Phase Shift -> 0-tick safe Ethereal Jaunt (Puck no longer sits motionless in Phase Shift for 3s without an Orb flying!)",
+			"(3) Threat & terrain-aware escape solver (H.find_best_escape_point & H.cast_smart_escape_orb): evaluates 7 escape angles avoiding enemies, towers, enemy fountain & ground AoE hazards while prioritizing cliff/tree/high-ground jumps across Blink, Fallen Sky, Waning Rift, Orb & Wind Waker glide; (4) Cooldown bridges: Phase Shift bridges 3s Blink damage CD (with optional pre-Orb safety net) and Wind Waker / Eul bridges Blink/Orb/Phase CD while gliding over terrain",
+			"(5) Live threat ETA scanner active during Escape hold (projectiles, skillshots, cast phases, delayed nukes): dodges imminent <=0.22s hits with frame-0 Phase Shift or 0-turn Blink; (6) Waning Rift pre-silences melee disablers & hops cliffs, Ethereal Jaunt verifies Orb landing safety, and post-escape restraint avoids wasting defensive cooldowns once completely safe",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.7.2",
+			ru = {
+				"Умный планировщик побега (Escape Key полностью переработан): (1) убрана задержка ходьбы 0.45с перед кастом — побег срабатывает в 0-й тик и динамически подбирает лучшую связку скиллов и предметов под текущие КД и угрозы; (2) классическая связка Illusory Orb -> мгновенный Phase Shift -> 0-тиковый безопасный Ethereal Jaunt (Пак больше не сидит в Phase Shift 3 секунды без летящей орбы!)",
+				"(3) Умная геометрия побега (H.find_best_escape_point и H.cast_smart_escape_orb): перебирает 7 секторов, обходит врагов, вышки, фонтан и наземные AoE, отдавая приоритет прыжкам и орбам через клифы/деревья/хайграунд (для Blink, Fallen Sky, Waning Rift, Orb и полёта в Wind Waker); (4) мостики на откат КД: Phase Shift пережидает 3с КД Блинка (с опциональной страхующей Орбой заранее), а Wind Waker / Eul пережидает КД Блинка/Орбы/Фазы с отлётом через препятствия",
+				"(5) Живой сканер угроз прямо во время удержания Escape (снаряды, скиллшоты, замахи, задержанные ульты): при мгновенной угрозе <=0.22с сначала доджит Phase Shift или 0-turn Blink; (6) Waning Rift заранее сайленсит мили-дизейблера в упор и перепрыгивает клифы, Ethereal Jaunt проверяет безопасность точки орбы, а после чистого побега без врагов рядом Пак не сливает оставшиеся сейвы впустую",
+			},
+			en = {
+				"Smart Escape Planner overhaul: (1) eliminated the 0.45s walk-before-cast delay — triggers on frame 0 and dynamically picks the optimal skill + item escape combination for current cooldowns and threats; (2) true pro Illusory Orb -> immediate Phase Shift -> 0-tick safe Ethereal Jaunt (Puck no longer sits motionless in Phase Shift for 3s without an Orb flying!)",
+				"(3) Threat & terrain-aware escape solver (H.find_best_escape_point & H.cast_smart_escape_orb): evaluates 7 escape angles avoiding enemies, towers, enemy fountain & ground AoE hazards while prioritizing cliff/tree/high-ground jumps across Blink, Fallen Sky, Waning Rift, Orb & Wind Waker glide; (4) Cooldown bridges: Phase Shift bridges 3s Blink damage CD (with optional pre-Orb safety net) and Wind Waker / Eul bridges Blink/Orb/Phase CD while gliding over terrain",
+				"(5) Live threat ETA scanner active during Escape hold (projectiles, skillshots, cast phases, delayed nukes): dodges imminent <=0.22s hits with frame-0 Phase Shift or 0-turn Blink; (6) Waning Rift pre-silences melee disablers & hops cliffs, Ethereal Jaunt verifies Orb landing safety, and post-escape restraint avoids wasting defensive cooldowns once completely safe",
+			},
+		},
 		{
 			ver = "v3.7.1",
 			ru = {
@@ -2801,7 +2814,9 @@ local state = {
 	particle_hazards = {},
 	reincarnations = {},
 	escape_blinked_at = 0,
+	escape_jaunted_at = 0,
 	escape_invis_at = 0,
+	was_in_escape = false,
 	fountain_jaunt = nil,
 	fountain_cache = nil,
 	dodge_phase_until = 0,
@@ -5682,6 +5697,283 @@ function H.has_wind_waker_cyclone(me)
 	return false
 end
 
+-- Threat & Terrain-Aware Escape Landing Solver (7 angles, avoids enemies/towers/fountain/AoE, rewards cliffs/HG/trees!)
+function H.find_best_escape_point(me, mp, esc_pos, max_dist, now)
+	if not mp then return esc_pos end
+	H.refresh_pos_hazards(me, mp, now)
+	local fwd = H.get_forward(me)
+	local ex, ey, el = H.norm2d((esc_pos and esc_pos.x or mp.x) - mp.x, (esc_pos and esc_pos.y or mp.y) - mp.y)
+	if el < 5 then
+		if fwd then
+			local fx, fy, fl = H.norm2d(fwd.x, fwd.y)
+			if fl > 0.001 then ex, ey = fx, fy else ex, ey = 1, 0 end
+		else
+			ex, ey = 1, 0
+		end
+	end
+
+	local angles = { 0, 0.44, -0.44, 0.88, -0.88, 1.38, -1.38 }
+	local opts = { use_hg_fog = true, use_triangle = false, anti_cluster = true }
+	local best_pt, best_sc = nil, -1e9
+	local has_gn = GridNav and type(GridNav.IsTraversable) == "function"
+
+	for i = 1, #angles do
+		local a = angles[i]
+		local ca, sa = math.cos(a), math.sin(a)
+		local dx = ex * ca - ey * sa
+		local dy = ex * sa + ey * ca
+		local raw = Vector(mp.x + dx * max_dist, mp.y + dy * max_dist, H.ground_z(mp.x + dx * max_dist, mp.y + dy * max_dist, mp.z))
+		local cand = H.find_traversable_near(mp, raw, max_dist + 12)
+		if cand and H.dist2d(mp, cand) >= math.min(180, max_dist * 0.45) then
+			local sc = H.score_position(me, cand, nil, mp, esc_pos, now, opts)
+			-- Direction fidelity bonus (respects chosen Fountain / Cursor / Away escape axis)
+			sc = sc + math.cos(a) * 260
+			-- Cliff / wall / tree-line jump bonus (breaks line-of-sight & ditches melee chasers!)
+			if has_gn then
+				local mid = Vector((mp.x + cand.x) * 0.5, (mp.y + cand.y) * 0.5, mp.z)
+				if not GridNav.IsTraversable(mid) then
+					sc = sc + 185
+				end
+			end
+			-- Reward distance gained from closest visible enemy
+			local closest_ed = math.huge
+			for _, tr in pairs(state.enemies) do
+				if tr.alive and not tr.dormant and tr.pos then
+					local ed = H.dist2d(cand, tr.pos)
+					if ed < closest_ed then closest_ed = ed end
+				end
+			end
+			if closest_ed < math.huge then
+				sc = sc + math.min(closest_ed, 1200) * 0.25
+			end
+			if sc > best_sc then
+				best_sc = sc
+				best_pt = cand
+			end
+		end
+	end
+
+	return best_pt or H.find_traversable_near(mp, H.extend2d(mp, esc_pos, max_dist, fwd), max_dist + 12)
+end
+
+-- Live threat ETA scanner active even while Escape key is held (when Auto Dodge yields to Escape)
+function H.escape_imminent_threat_eta(me, mp, now)
+	if not mp then return math.huge, false end
+	if ui.dodge_anim and ui.dodge_anim:Get() then
+		H.scan_enemy_casts(me, mp, now)
+	end
+	local hull = (NPC.GetHullRadius(me) or 24) + 28
+	local min_eta = math.huge
+	local has_any = false
+
+	for h, pr in pairs(state.targeted_projs) do
+		if now > (pr.created_t + 6.0) or (pr.hit_at and (now - pr.hit_at) >= 0.12) then
+			state.targeted_projs[h] = nil
+		else
+			local eta = (pr.impact_t or now) - now
+			if eta >= -0.05 and eta <= 1.6 then
+				local relevant = (not pr.is_attack)
+				if not relevant then
+					local src = pr.source
+					local src_dmg = (src and Entity.IsNPC(src)) and (NPC.GetTrueMaximumDamage(src) or 80) or 100
+					relevant = Entity.GetHealth(me) <= (src_dmg * 1.45)
+				end
+				if relevant then
+					has_any = true
+					if eta < min_eta then min_eta = eta end
+				end
+			end
+		end
+	end
+
+	for h, lp in pairs(state.linear_projs) do
+		if now > (lp.created_t + lp.max_life + 0.3) then
+			state.linear_projs[h] = nil
+		else
+			local cur_pos = lp.live_pos or (lp.origin + lp.dir:Scaled(math.max(0, now - lp.created_t) * lp.speed))
+			local rem_dist = lp.dist - H.dist2d(lp.origin, cur_pos)
+			if rem_dist > 0 then
+				local end_pos = cur_pos + lp.dir:Scaled(rem_dist)
+				local perp_d, seg_t = H.point_to_segment_dist2d(mp, cur_pos, end_pos)
+				if perp_d <= (lp.radius + hull) then
+					local eta = (seg_t * rem_dist) / math.max(1, lp.speed)
+					if eta >= -0.04 and eta <= 1.2 then
+						has_any = true
+						if eta < min_eta then min_eta = eta end
+					end
+				end
+			end
+		end
+	end
+
+	for _, pc in pairs(state.phase_casts) do
+		if pc.unit and Entity.IsAlive(pc.unit) and not Entity.IsDormant(pc.unit) then
+			local up = Entity.GetAbsOrigin(pc.unit)
+			if up then
+				local eta = (pc.hit_time or now) - now
+				local angle_ok = (not pc.dir) or H.is_facing_pos(pc.unit, mp, 0.72)
+				if angle_ok and H.dist2d(mp, up) <= pc.radius and eta >= -0.05 and eta <= 1.2 then
+					has_any = true
+					if eta < min_eta then min_eta = eta end
+				end
+			end
+		end
+	end
+
+	for idx, at in pairs(state.anim_threats) do
+		if now > (at.hit_time + 0.15) or not at.unit or not Entity.IsAlive(at.unit) then
+			state.anim_threats[idx] = nil
+		elseif not Entity.IsDormant(at.unit) then
+			local up = Entity.GetAbsOrigin(at.unit)
+			if up then
+				local eta = (at.hit_time or now) - now
+				local angle_ok = (not at.dir) or H.is_facing_pos(at.unit, mp, 0.72)
+				if angle_ok and H.dist2d(mp, up) <= at.radius and eta >= -0.04 and eta <= 1.2 then
+					has_any = true
+					if eta < min_eta then min_eta = eta end
+				end
+			end
+		end
+	end
+
+	local my_mods = NPC.GetModifiers(me)
+	if my_mods then
+		for i = 1, #my_mods do
+			local m = my_mods[i]
+			local mn = Modifier.GetName(m)
+			if mn and K.DELAYED_DODGE_MODS[mn] then
+				local rem = (Modifier.GetDieTime(m) or 0) - now
+				local is_enemy_mod = true
+				if mn == "modifier_kunkka_x_marks_the_spot" then
+					local caster = Modifier.GetCaster and Modifier.GetCaster(m) or nil
+					if caster and Entity.IsSameTeam(me, caster) then is_enemy_mod = false end
+				end
+				if is_enemy_mod and rem > 0 and rem <= 1.5 then
+					has_any = true
+					if rem < min_eta then min_eta = rem end
+				end
+			end
+		end
+	end
+
+	return min_eta, has_any
+end
+
+-- Verifies that Ethereal Jaunt onto state.orb.pos actually improves safety (avoids enemy campers, towers, fountain & ground AoE!)
+function H.is_escape_orb_point_safe(me, mp, orb_pos, now)
+	if not mp or not orb_pos then return true, false end
+	H.refresh_pos_hazards(me, mp, now)
+	local my_team = Entity.GetTeamNum(me)
+	local enemy_fountain = (my_team == Enum.TeamNum.TEAM_RADIANT) and K.FOUNTAIN_DIRE or K.FOUNTAIN_RADIANT
+	if enemy_fountain and H.dist2d(orb_pos, enemy_fountain) <= 1350 then
+		return false, false
+	end
+
+	local towers = state.pos_towers or {}
+	local mp_under_tower, orb_under_tower = false, false
+	for i = 1, #towers do
+		if H.dist2d(mp, towers[i]) <= 820 then mp_under_tower = true end
+		if H.dist2d(orb_pos, towers[i]) <= 820 then orb_under_tower = true end
+	end
+	if orb_under_tower and not mp_under_tower then
+		return false, false
+	end
+
+	local hlist = state.hazard_zones_scan or {}
+	for i = 1, #hlist do
+		if hlist[i].pos and H.dist2d(orb_pos, hlist[i].pos) <= (hlist[i].r + 25) then
+			return false, false
+		end
+	end
+	for _, ph in pairs(state.particle_hazards or {}) do
+		if ph.pos and now <= (ph.expire_at or 0) and H.dist2d(orb_pos, ph.pos) <= (ph.r + 25) then
+			return false, false
+		end
+	end
+
+	local closest_me, closest_orb = math.huge, math.huge
+	for _, tr in pairs(state.enemies) do
+		if tr.alive and not tr.dormant and tr.pos then
+			local dm = H.dist2d(mp, tr.pos)
+			local dorb = H.dist2d(orb_pos, tr.pos)
+			if dm < closest_me then closest_me = dm end
+			if dorb < closest_orb then closest_orb = dorb end
+		end
+	end
+	local safe = (closest_orb >= 360) or (closest_orb > (closest_me + 180))
+	local clearly_better = (closest_orb > (closest_me + 240)) or (closest_orb >= 750)
+	return safe, clearly_better
+end
+
+-- Threat & Terrain-Aware Escape Illusory Orb (avoids enemies/towers/fountain/AoE, favors cliffs/trees!)
+function H.cast_smart_escape_orb(me, mp, esc_pos, fwd, now, allow_in_phase, closest_enemy, closest_tp)
+	local ok_o, orb_ent = H.can_cast_action(me, "orb", allow_in_phase == true)
+	if not ok_o or not orb_ent then return false end
+	H.refresh_pos_hazards(me, mp, now)
+
+	local base_pt = H.compute_smart_escape_orb_pos(me, mp, esc_pos, closest_enemy, closest_tp)
+	local bx, by, bl = H.norm2d(base_pt.x - mp.x, base_pt.y - mp.y)
+	if bl < 1 then
+		if fwd then
+			local fx, fy, fl = H.norm2d(fwd.x, fwd.y)
+			if fl > 0.001 then bx, by = fx, fy else bx, by = 1, 0 end
+		else
+			bx, by = 1, 0
+		end
+	end
+
+	local my_team = Entity.GetTeamNum(me)
+	local enemy_fountain = (my_team == Enum.TeamNum.TEAM_RADIANT) and K.FOUNTAIN_DIRE or K.FOUNTAIN_RADIANT
+	local towers = state.pos_towers or {}
+	local has_gn = GridNav and type(GridNav.IsTraversable) == "function"
+	local angles = { 0, 0.38, -0.38, 0.78, -0.78, 1.18, -1.18 }
+	local best_dx, best_dy = bx, by
+	local best_sc = -1e9
+
+	for i = 1, #angles do
+		local a = angles[i]
+		local ca, sa = math.cos(a), math.sin(a)
+		local dx = bx * ca - by * sa
+		local dy = bx * sa + by * ca
+		local sc = math.cos(a) * 260
+		local end_p = Vector(mp.x + dx * 1550, mp.y + dy * 1550, mp.z)
+		local mid_p = Vector(mp.x + dx * 700, mp.y + dy * 700, mp.z)
+
+		if enemy_fountain and (H.dist2d(end_p, enemy_fountain) <= 1350 or H.dist2d(mid_p, enemy_fountain) <= 1350) then
+			sc = sc - 1500
+		end
+		for ti = 1, #towers do
+			if H.dist2d(end_p, towers[ti]) <= 840 then sc = sc - 720 end
+			if H.dist2d(mid_p, towers[ti]) <= 760 then sc = sc - 320 end
+		end
+		for h, htr in pairs(state.enemies) do
+			if htr.alive and not htr.dormant and htr.pos then
+				local de = H.dist2d(end_p, htr.pos)
+				if de < 650 then sc = sc - (650 - de) * 1.4 end
+				local dm = H.dist2d(mid_p, htr.pos)
+				if dm < 460 then sc = sc - (460 - dm) * 0.9 end
+			end
+		end
+		-- Cliff / trees flight bonus: Orb flying over impassable terrain is much harder to chase!
+		if has_gn and not GridNav.IsTraversable(mid_p) and GridNav.IsTraversable(end_p) then
+			sc = sc + 210
+		end
+		if sc > best_sc then
+			best_sc = sc
+			best_dx, best_dy = dx, dy
+		end
+	end
+
+	local cast_pt = Vector(mp.x + best_dx * 1200, mp.y + best_dy * 1200, H.ground_z(mp.x + best_dx * 1200, mp.y + best_dy * 1200, mp.z))
+	local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, cast_pt, true)
+	if sent then
+		state.escape_orb_thrown_at = now
+		H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
+		return true
+	end
+	return false
+end
+
 function H.try_escape_fallen_sky(me, mp, esc_pos, fwd, allow_in_phase, now)
 	if not H.is_escape_item_enabled("fallen_sky") then return false end
 	if H.is_rooted_or_leashed(me) then return false end
@@ -5689,12 +5981,12 @@ function H.try_escape_fallen_sky(me, mp, esc_pos, fwd, allow_in_phase, now)
 	if not ok_fs or not fs then return false end
 	local f_range = H.spell_cast_range(me, fs, K.ITEMS.fallen_sky, "fallen_sky") - 25
 	if f_range < 400 then f_range = 1175 end
-	local fs_pt = H.find_traversable_near(mp, H.extend2d(mp, esc_pos, f_range, fwd), f_range + 10)
+	local fs_pt = H.find_best_escape_point(me, mp, esc_pos, f_range, now)
 	local sent, sent_ent, used_pos = H.cast_order(me, "fallen_sky", nil, fs_pt, true)
 	if sent then
 		state.escape_blinked_at = now
 		H.begin_pending_cast(me, "fallen_sky", sent_ent, nil, used_pos, now, false)
-		H.dbg("Escape: Fallen Sky leap!")
+		H.dbg("Escape: Threat-Aware Fallen Sky leap!")
 		return true
 	end
 	return false
@@ -5806,14 +6098,14 @@ function H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, c
 					elseif id == "disperser" then
 						fire = not NPC.HasModifier(me, "modifier_item_disperser_movespeed_buff")
 					elseif id == "manta" then
-						fire = danger_close or incoming or hp_pct <= 75 or (not state.orb and near_danger)
+						fire = danger_close or incoming or (near_danger and (hp_pct <= 75 or not state.orb))
 					elseif id == "lotus" then
-						fire = (near_danger or incoming or hp_pct <= 85)
+						fire = (near_danger or incoming)
 							and not NPC.HasModifier(me, "modifier_item_lotus_orb_active")
 					elseif id == "ghost" or id == "ethereal" then
-						fire = (not already_eth) and (near_danger or incoming or hp_pct <= 90 or not state.orb)
+						fire = (not already_eth) and (danger_close or incoming or (near_danger and hp_pct <= 80))
 					elseif id == "bkb" or id == "minotaur_horn" then
-						fire = (not debuff_imm) and (danger_close or incoming or (near_danger and hp_pct <= 75) or hp_pct <= 55)
+						fire = (not debuff_imm) and (danger_close or incoming or (near_danger and hp_pct <= 70))
 					elseif id == "glimmer" then
 						fire = (not invis) and not NPC.HasModifier(me, "modifier_item_glimmer_cape_fade")
 							and ((not state.orb) or (danger_close and hp_pct <= 45))
@@ -5845,19 +6137,23 @@ function H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, c
 end
 
 function H.run_escape(me, now)
-	-- NEVER cancel our own Escape Orb cast animation with Phase Shift!
+	-- NEVER cancel an in-flight Escape Orb / Blink / Jaunt / Dispel cast!
 	if H.tick_pending_cast(me, now) then return true end
 
 	local mp = Entity.GetAbsOrigin(me)
 	if not mp then return false end
 	local fwd = H.get_forward(me)
 	local esc_pos = H.get_escape_target_pos(me)
+	local ping = H.ping()
 	local phased = H.is_phased(me)
 	local phase_rem = phased and H.phase_remaining(me) or 0
 	local cycloned = H.is_self_cycloned(me)
 	local cyc_rem = cycloned and H.self_cyclone_remaining(me) or 0
 	local hp_pct = H.hp_pct(me)
 	local invis = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE)
+	local rooted_me = H.is_rooted_or_leashed(me)
+	local my_team = Entity.GetTeamNum(me)
+	local enemy_fountain = (my_team == Enum.TeamNum.TEAM_RADIANT) and K.FOUNTAIN_DIRE or K.FOUNTAIN_RADIANT
 
 	local ok_orb, orb = H.can_cast_action(me, "orb", false)
 	local ok_jaunt, jaunt = H.can_cast_action(me, "jaunt", true)
@@ -5867,18 +6163,27 @@ function H.run_escape(me, now)
 	local ok_ww = H.is_escape_item_enabled("wind_waker") and H.can_cast_action(me, "wind_waker", true)
 	local ok_eul = H.is_escape_item_enabled("eul") and H.can_cast_action(me, "eul", true)
 	local has_cyclone_ready = ok_ww or ok_eul
-	local ok_fs_any = H.is_escape_item_enabled("fallen_sky") and not H.is_rooted_or_leashed(me)
-		and H.can_cast_action(me, "fallen_sky", true)
+	local ok_fs_any = H.is_escape_item_enabled("fallen_sky") and (not rooted_me) and H.can_cast_action(me, "fallen_sky", true)
 
 	local blink_ent = select(1, H.get_action_entity(me, "blink"))
-	local blink_cd = blink_ent and Ability.GetCooldown(blink_ent) or 99
+	local blink_cd = blink_ent and (Ability.GetCooldown(blink_ent) or 99) or 99
+	local orb_ent_raw = select(1, H.get_action_entity(me, "orb"))
+	local orb_cd = orb_ent_raw and (Ability.GetCooldown(orb_ent_raw) or 99) or 99
+	local phase_ent_raw = select(1, H.get_action_entity(me, "phase"))
+	local phase_cd = phase_ent_raw and (Ability.GetCooldown(phase_ent_raw) or 99) or 99
+	local phase_dur = (phase_ent_raw and Ability.GetLevelSpecialValueFor(phase_ent_raw, "duration")) or 1.0
+	if phase_dur <= 0 then phase_dur = 1.0 end
+	local rift_ent_raw = rift or select(1, H.get_action_entity(me, "rift"))
+	local r_dist, r_rad = H.get_rift_stats(me, rift_ent_raw)
+	local rift_cd = rift_ent_raw and (Ability.GetCooldown(rift_ent_raw) or 99) or 99
+
 	local orb_rem = H.orb_remaining_time(now)
 	local orb_dist = (state.orb and state.orb.pos) and H.dist2d(mp, state.orb.pos) or 0
 	local orb_max_d = (state.orb and state.orb.max_dist) or 1950
 
 	local near_danger = false
 	local danger_close = false
-	local closest_enemy, closest_d = nil, math.huge
+	local closest_enemy, closest_tr, closest_d = nil, nil, math.huge
 	for h, tr in pairs(state.enemies) do
 		if tr.alive and not tr.dormant and tr.pos then
 			local ed = H.dist2d(mp, tr.pos)
@@ -5887,21 +6192,27 @@ function H.run_escape(me, now)
 			if ed < closest_d then
 				closest_d = ed
 				closest_enemy = h
+				closest_tr = tr
 			end
 		end
 	end
+	local closest_tp = closest_tr and closest_tr.pos or nil
+	local has_dot = H.has_any_mod(me, K.DOT_BLINK_MODS)
+	local imminent_eta, has_threat = H.escape_imminent_threat_eta(me, mp, now)
+	local hit_imminent = imminent_eta <= (0.22 + ping)
 
-	-- 0. While cycloned by Wind Waker / Eul: glide away & exit cleanly on landing!
+	-- 0. While cycloned by Wind Waker / Eul: steer toward scored safe cliff/tree escape point!
 	if cycloned then
 		if H.has_wind_waker_cyclone(me)
 			and cyc_rem > 0.12 and now - state.last_move_at >= 0.10 and H.queue_len() < 2 then
-			NPC.MoveTo(me, esc_pos, false, false, false, false, K.ORDER_ID, false)
+			local glide_pt = H.find_best_escape_point(me, mp, esc_pos, 650, now)
+			NPC.MoveTo(me, glide_pt or esc_pos, false, false, false, false, K.ORDER_ID, false)
 			state.last_move_at = now
 		end
 		return true
 	end
 
-	-- 0B. STEALTH PROTECTION (Silver Edge / Shadow Blade / Glimmer): NEVER break invisibility with spells or items while undetected!
+	-- 0B. STEALTH PROTECTION (Silver Edge / Shadow Blade / Glimmer): NEVER break undetected invisibility!
 	if (not phased) and H.is_stealth_protected(me, now) then
 		if now - state.last_move_at >= 0.10 and H.queue_len() < 2 then
 			NPC.MoveTo(me, esc_pos, false, false, false, false, K.ORDER_ID, false)
@@ -5910,82 +6221,122 @@ function H.run_escape(me, now)
 		return true
 	end
 
-	-- 1. Inside Phase Shift: Instant 0-turn Blink -> Fallen Sky -> timed Jaunt -> seamless Wind Waker / Eul / Orb bridge!
+	-- 1. INSIDE PHASE SHIFT: Dynamic Exit Planner (Instant Blink -> Safe Max-Range Jaunt -> Fallen Sky -> Smart Early Exit -> 0-Tick Bridge!)
 	if phased then
+		local blink_ready_in_phase = ui.escape_phase_blink:Get() and (not rooted_me)
+			and blink_ent ~= nil and blink_cd > 0.05 and blink_cd <= (phase_rem - 0.10)
+
+		-- 1A. Blink ready right now -> 0-turn Facing Blink under immediate danger/DoT, else Threat-Aware Cliff/Tree Blink!
 		if ui.escape_phase_blink:Get() and ok_blink and blink then
 			local b_range = H.spell_cast_range(me, blink, K.ITEMS.blink, "blink") - 25
 			local blink_pt = nil
-			local any_threat = danger_close
-				or (next(state.targeted_projs) ~= nil)
-				or (next(state.linear_projs) ~= nil)
-				or (next(state.phase_casts) ~= nil)
-				or (next(state.anim_threats) ~= nil)
-				or H.has_any_mod(me, K.DOT_BLINK_MODS)
-			if ui.escape_facing_blink:Get() and any_threat and fwd then
+			local need_zero_turn = ui.escape_facing_blink:Get() and fwd ~= nil
+				and (hit_imminent or has_dot or (danger_close and closest_d <= 550) or has_threat)
+			if need_zero_turn then
 				local bx, by = mp.x + fwd.x * b_range, mp.y + fwd.y * b_range
-				blink_pt = H.find_traversable_near(mp, Vector(bx, by, H.ground_z(bx, by, mp.z)), b_range + 10)
+				local f_cand = Vector(bx, by, H.ground_z(bx, by, mp.z))
+				local into_fountain = enemy_fountain ~= nil and H.dist2d(f_cand, enemy_fountain) <= 1350
+				if not into_fountain then
+					blink_pt = H.find_traversable_near(mp, f_cand, b_range + 10)
+				end
 			end
 			if not blink_pt then
-				blink_pt = H.find_traversable_near(mp, H.extend2d(mp, esc_pos, b_range, fwd), b_range + 10)
+				blink_pt = H.find_best_escape_point(me, mp, esc_pos, b_range, now)
 			end
 			local sent, sent_ent, used_pos = H.cast_order(me, "blink", nil, blink_pt, true)
 			if sent then
 				state.escape_blinked_at = now
 				H.begin_pending_cast(me, "blink", sent_ent, nil, used_pos, now, false)
-				H.dbg("Escape: Instant Phase-Shift Blink!")
+				H.dbg(need_zero_turn and "Escape: Zero-Turn Phase-Shift Blink!" or "Escape: Threat-Aware Phase-Shift Blink!")
 				return true
 			end
 		end
 
-		if ok_jaunt and jaunt and (state.orb or phase_rem <= 0.24) then
-			local wait_for_blink = ui.escape_phase_blink:Get() and blink_ent
-				and blink_cd > 0 and blink_cd < (phase_rem - 0.12)
-				and (not state.orb or orb_rem > 0.30)
+		-- 1B. Flying Orb -> 0-Tick Safe Ethereal Jaunt at max range / Orb expiry / end of Phase Shift
+		if ok_jaunt and jaunt and state.orb then
+			local wait_for_blink = blink_ready_in_phase and orb_rem > (0.30 + ping)
 			if not wait_for_blink then
-				local should_jaunt = (state.orb and (orb_rem <= 0.28 or orb_dist >= (orb_max_d - 180) or (phase_rem <= 0.24 and orb_dist >= 300)))
-					or ((not state.orb) and phase_rem <= 0.24)
-				if should_jaunt then
-					local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
+				local timing_ok = orb_rem <= (0.26 + ping)
+					or orb_dist >= (orb_max_d - 180)
+					or (phase_rem <= (0.20 + ping) and orb_dist >= 280)
+				if timing_ok then
+					local orb_safe = H.is_escape_orb_point_safe(me, mp, state.orb.pos, now)
+					if orb_safe or (hp_pct <= 25 and orb_dist >= 420) then
+						local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
+						if sent then
+							state.escape_jaunted_at = now
+							H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
+							H.dbg("Escape: Phase-Shift -> Safe Ethereal Jaunt!")
+							return true
+						end
+					end
+				end
+			end
+		end
+
+		-- 1C. Fallen Sky leap out of Phase Shift when Blink & Orb aren't taking us out
+		if ok_fs_any and (not ok_blink) and (not blink_ready_in_phase) and (not state.orb or phase_rem <= (0.22 + ping)) then
+			if H.try_escape_fallen_sky(me, mp, esc_pos, fwd, true, now) then
+				return true
+			end
+		end
+
+		-- 1D. SMART EARLY EXIT: NEVER sit motionless for 3 seconds with NO Orb & NO Blink coming up!
+		-- Once no immediate threat is hitting, immediately exit Phase Shift into Smart Escape Orb or Wind Waker glide!
+		local dodge_hold = (state.dodge_phase_until or 0) > now or (imminent_eta <= (0.26 + ping))
+		if (not state.orb) and (not blink_ready_in_phase) and (not dodge_hold) then
+			if H.cast_smart_escape_orb(me, mp, esc_pos, fwd, now, true, closest_enemy, closest_tp) then
+				H.dbg("Escape: Early Phase Exit -> Smart Escape Orb!")
+				return true
+			end
+			if ok_ww and (near_danger or has_threat or blink_cd <= 2.7 or orb_cd <= 2.7) then
+				local ok_c, cid = H.cast_self_cyclone(me, mp, now, true)
+				if ok_c then
+					H.dbg("Escape: Early Phase Exit -> Wind Waker Glide!")
+					return true
+				end
+			end
+			if (not near_danger) and (not has_threat) and (not has_dot) then
+				local ok_r_p, r_p = H.can_cast_action(me, "rift", true)
+				if ok_r_p and r_p and not rooted_me then
+					local jump_pt = H.find_best_escape_point(me, mp, esc_pos, r_dist - 10, now)
+					local sent, sent_ent, used_pos = H.cast_order(me, "rift", nil, jump_pt, true)
 					if sent then
-						H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
-						H.dbg("Escape: Phase-Shift Jaunt!")
+						H.begin_pending_cast(me, "rift", sent_ent, nil, used_pos, now, false)
+						H.dbg("Escape: Early Phase Exit -> Waning Rift!")
 						return true
 					end
 				end
 			end
 		end
 
-		-- Fallen Sky leap directly out of Phase Shift when Blink & Jaunt aren't taking us out
-		if ok_fs_any and not ok_blink and (not state.orb or phase_rem <= 0.24) then
-			local wait_for_blink = ui.escape_phase_blink:Get() and blink_ent and blink_cd > 0 and blink_cd < (phase_rem - 0.12)
-			if not wait_for_blink and H.try_escape_fallen_sky(me, mp, esc_pos, fwd, true, now) then
+		-- 1E. Seamless 0.00s End-of-Phase Gap Bridge (last 0.14s + ping)
+		if phase_rem <= (0.14 + ping) and (not ok_blink) and (not (ok_jaunt and state.orb)) then
+			if has_cyclone_ready and (danger_close or has_threat or blink_cd <= 2.7 or orb_cd <= 2.7) then
+				local ok_c, cid = H.cast_self_cyclone(me, mp, now, true)
+				if ok_c then
+					H.dbg("Escape: End-of-Phase -> 0-Tick Self " .. tostring(cid))
+					return true
+				end
+			end
+			if (not state.orb) and H.cast_smart_escape_orb(me, mp, esc_pos, fwd, now, true, closest_enemy, closest_tp) then
+				H.dbg("Escape: End-of-Phase -> Smart Escape Orb!")
 				return true
 			end
-		end
-
-		-- Seamless 0.00s gap bridge: under heavy threat prioritize 0-tick Wind Waker / Eul, otherwise cast Escape Orb!
-		if phase_rem <= 0.12 and not ok_blink and not (ok_jaunt and state.orb) then
-			if has_cyclone_ready and (danger_close or next(state.targeted_projs) ~= nil or next(state.phase_casts) ~= nil) then
-				local ok_c, cid = H.cast_self_cyclone(me, mp, now, true)
-				if ok_c then
-					H.dbg("Escape: Phase-Shift -> 0-Tick Self " .. tostring(cid))
+			local ok_r_p, r_p = H.can_cast_action(me, "rift", true)
+			if ok_r_p and r_p and not rooted_me then
+				local jump_pt = H.find_best_escape_point(me, mp, esc_pos, r_dist - 10, now)
+				local sent, sent_ent, used_pos = H.cast_order(me, "rift", nil, jump_pt, true)
+				if sent then
+					H.begin_pending_cast(me, "rift", sent_ent, nil, used_pos, now, false)
+					H.dbg("Escape: End-of-Phase -> Waning Rift Hop!")
 					return true
 				end
 			end
-			local ok_orb_p, orb_p = H.can_cast_action(me, "orb", true)
-			if (not state.orb) and ok_orb_p and orb_p then
-				local cast_pt = H.extend2d(mp, esc_pos, 1100, fwd)
-				local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, cast_pt, true)
-				if sent then
-					state.escape_orb_thrown_at = now
-					H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
-					H.dbg("Escape: Phase-Shift -> Escape Orb!")
-					return true
-				end
-			elseif has_cyclone_ready then
+			if has_cyclone_ready then
 				local ok_c, cid = H.cast_self_cyclone(me, mp, now, true)
 				if ok_c then
-					H.dbg("Escape: Phase-Shift -> Self " .. tostring(cid))
+					H.dbg("Escape: End-of-Phase -> Self " .. tostring(cid))
 					return true
 				end
 			end
@@ -5993,121 +6344,214 @@ function H.run_escape(me, now)
 		return true
 	end
 
-	-- 2. Dispel Silence, Root, or Leash IMMEDIATELY (Disperser -> Manta -> Lotus -> Wind Waker / Eul -> BKB / Minotaur Horn)
-	if NPC.IsSilenced(me) or H.is_rooted_or_leashed(me) then
+	-- 2. FRAME-0 DISPEL: Clear Silence, Root, or Leash immediately before mobility combos!
+	if NPC.IsSilenced(me) or rooted_me then
 		if H.try_escape_dispel(me, mp, near_danger, hp_pct, now) then
 			return true
 		end
 	end
 
-	-- 3. Direct Blink if ready right now and no escape Orb flying
-	if ok_blink and blink and not state.orb then
-		local b_range = H.spell_cast_range(me, blink, K.ITEMS.blink, "blink") - 25
-		local blink_pt = H.find_traversable_near(mp, H.extend2d(mp, esc_pos, b_range, fwd), b_range + 10)
-		local sent, sent_ent, used_pos = H.cast_order(me, "blink", nil, blink_pt, true)
-		if sent then
-			state.escape_blinked_at = now
-			H.begin_pending_cast(me, "blink", sent_ent, nil, used_pos, now, false)
-			H.dbg("Escape: Direct Blink")
-			return true
-		end
-	end
-
-	-- 3B. Direct Fallen Sky leap (1200+ range meteor escape, works even after taking damage!)
-	if ok_fs_any and not ok_blink and not state.orb then
-		if H.try_escape_fallen_sky(me, mp, esc_pos, fwd, false, now) then
-			return true
-		end
-	end
-
-	-- Right after a clean escape Blink/Fallen Sky with no enemies nearby, just run instead of wasting Phase Shift + Orb + items
-	if (now - state.escape_blinked_at) < 0.45 and not danger_close and not state.orb then
-		if now - state.last_move_at >= 0.12 and H.queue_len() < 2 then
+	-- 3. CLEAN POST-ESCAPE RESTRAINT: If we JUST escaped via Blink / Fallen Sky / Jaunt and are completely safe now,
+	--    simply run smoothly instead of wasting Phase Shift / Orb / BKB on empty air!
+	local recently_escaped = ((now - (state.escape_blinked_at or 0)) < 1.8) or ((now - (state.escape_jaunted_at or 0)) < 1.8)
+	if recently_escaped and (not near_danger) and (not has_threat) and (not has_dot) and (not state.orb) then
+		if now - state.last_move_at >= 0.10 and H.queue_len() < 2 then
 			NPC.MoveTo(me, esc_pos, false, false, false, false, K.ORDER_ID, false)
 			state.last_move_at = now
 		end
 		return true
 	end
 
-	-- 4. Phase Shift FIRST (dodge threats, wait out Blink CD, then follow up with Orb -> Ethereal Jaunt!)
-	if ok_phase and phase and not state.orb then
+	-- 4. COMBO A — FRAME-0 THREAT-AWARE BLINK / FALLEN SKY (ZERO walking before Blink!)
+	if ok_blink and blink and not state.orb then
+		local b_range = H.spell_cast_range(me, blink, K.ITEMS.blink, "blink") - 25
+		local blink_pt = H.find_best_escape_point(me, mp, esc_pos, b_range, now)
+		local turn_t = (blink_pt and NPC.GetTimeToFacePosition) and (NPC.GetTimeToFacePosition(me, blink_pt) or 0) or 0
+		-- If a spell/stun is hitting BEFORE Puck can finish turning to Blink, Phase Shift first or 0-turn Facing Blink!
+		if hit_imminent and turn_t >= math.max(0.02, imminent_eta - 0.04) then
+			if ui.escape_facing_blink:Get() and fwd then
+				local bx, by = mp.x + fwd.x * b_range, mp.y + fwd.y * b_range
+				local f_pt = Vector(bx, by, H.ground_z(bx, by, mp.z))
+				if not (enemy_fountain and H.dist2d(f_pt, enemy_fountain) <= 1350) then
+					local safe_f = H.find_traversable_near(mp, f_pt, b_range + 10)
+					local sent_f, ent_f, pos_f = H.cast_order(me, "blink", nil, safe_f, true)
+					if sent_f then
+						state.escape_blinked_at = now
+						H.begin_pending_cast(me, "blink", ent_f, nil, pos_f, now, false)
+						H.dbg("Escape: Frame-0 Facing Blink (dodging imminent hit)!")
+						return true
+					end
+				end
+			end
+			if ok_phase and phase then
+				local sent_p, ent_p = H.cast_order(me, "phase", nil, nil, true)
+				if sent_p then
+					H.begin_pending_cast(me, "phase", ent_p, nil, nil, now, false)
+					H.dbg("Escape: Imminent Hit -> Phase Shift -> Blink!")
+					return true
+				end
+			end
+		end
+		local sent, sent_ent, used_pos = H.cast_order(me, "blink", nil, blink_pt, true)
+		if sent then
+			state.escape_blinked_at = now
+			H.begin_pending_cast(me, "blink", sent_ent, nil, used_pos, now, false)
+			H.dbg("Escape: Frame-0 Threat-Aware Blink!")
+			return true
+		end
+	end
+
+	if ok_fs_any and (not ok_blink) and (not state.orb) then
+		if H.try_escape_fallen_sky(me, mp, esc_pos, fwd, false, now) then
+			return true
+		end
+	end
+
+	-- 5. FRAME-0 IMMINENT-THREAT DODGE: Dodge lethal / stun / skillshot arriving in <= 0.22s + ping!
+	if hit_imminent and ok_phase and phase then
 		local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
 		if sent then
 			H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
-			H.dbg("Escape: Phase Shift first")
+			H.dbg("Escape: Frame-0 Phase Shift Dodge (imminent hit)!")
 			return true
 		end
 	end
 
-	-- 5. Throw Escape Illusory Orb right after Phase Shift (or when Phase Shift is on CD)
-	if not state.orb and ok_orb and orb then
-		local cast_pt = H.extend2d(mp, esc_pos, 1100, fwd)
-		local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, cast_pt, true)
-		if sent then
-			state.escape_orb_thrown_at = now
-			H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
-			H.dbg("Escape: Casting Escape Orb")
-			return true
-		end
-	end
-
-	-- 6. Ethereal Jaunt onto flying Orb at max range (or panic-jaunt on critical HP)
-	if ok_jaunt and jaunt and state.orb then
-		local critical_panic_jaunt = (not ok_phase and not ok_blink and hp_pct <= 22 and danger_close and orb_dist >= 550)
-		if orb_rem <= 0.30 or orb_dist >= (orb_max_d - 200) or critical_panic_jaunt then
-			local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
+	-- 6. COMBO B — BLINK DAMAGE-CD RECOVERY BRIDGE (Blink CD <= Phase Shift duration!)
+	local blink_recoverable_in_phase = (not rooted_me) and blink_ent ~= nil
+		and blink_cd > 0.05 and blink_cd <= (phase_dur - 0.10)
+	if blink_recoverable_in_phase and ok_phase and phase and not state.orb then
+		-- If Blink still needs >=1.35s and Orb is ready & safe to cast first: Orb -> Immediate Phase Shift gives DOUBLE exit (0-turn Blink + Jaunt backup)!
+		if ok_orb and orb and blink_cd >= 1.35 and (imminent_eta > (0.28 + ping)) and hp_pct > 32
+			and ((not has_dot) or blink_cd <= (phase_dur - 0.30)) then
+			if H.cast_smart_escape_orb(me, mp, esc_pos, fwd, now, false, closest_enemy, closest_tp) then
+				H.dbg("Escape: Smart Pre-Phase Orb -> Blink CD Bridge!")
+				return true
+			end
+		elseif near_danger or has_threat or has_dot or hp_pct <= 60 then
+			local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
 			if sent then
-				H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
-				H.dbg("Escape: Ethereal Jaunt")
+				H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
+				H.dbg(string.format("Escape: Phase Shift Blink-CD Bridge (%.1fs)!", blink_cd))
 				return true
 			end
 		end
 	end
 
-	-- 7. Escape Mobility & Survival Items (Force Staff, Hurricane Pike, Disperser, Manta, Lotus, Ghost, Ethereal Blade, BKB, Minotaur Horn)
-	if (not ok_phase) or (state.orb ~= nil) then
+	-- 7. COMBO C — ANTI-CANCEL WANING RIFT (Melee disabler right in face <= r_rad - 30 -> Silence + Cliff Hop BEFORE Orb/Phase!)
+	local melee_unsilenced = closest_enemy ~= nil and closest_tr ~= nil
+		and closest_d <= (r_rad - 30)
+		and (not closest_tr.stunned) and (not closest_tr.is_hex) and (not closest_tr.silenced) and (not closest_tr.immune)
+	if melee_unsilenced and ok_rift and rift and (not rooted_me) and (not state.orb) and (not invis)
+		and hp_pct > 25 and imminent_eta > (0.24 + ping) then
+		local jump_pt = H.find_best_escape_point(me, mp, esc_pos, r_dist - 10, now)
+		local sent, sent_ent, used_pos = H.cast_order(me, "rift", nil, jump_pt, true)
+		if sent then
+			H.begin_pending_cast(me, "rift", sent_ent, nil, used_pos, now, false)
+			H.dbg("Escape: Anti-Cancel Waning Rift Silence + Cliff Hop!")
+			return true
+		end
+	end
+
+	-- 8. COMBO D — CLASSIC PRO ESCAPE: SMART ORB (FRAME 0) -> IMMEDIATE PHASE SHIFT -> MAX-RANGE SAFE JAUNT!
+	if (not state.orb) and ok_orb and orb then
+		if H.cast_smart_escape_orb(me, mp, esc_pos, fwd, now, false, closest_enemy, closest_tp) then
+			H.dbg("Escape: Frame-0 Smart Threat-Aware Orb!")
+			return true
+		end
+	end
+
+	if state.orb then
+		-- 8A. Orb is flying & we are in danger + Phase Shift ready -> IMMEDIATELY Phase Shift so Orb travels safely to max range!
+		if ok_phase and phase and orb_rem > (0.35 + ping)
+			and (danger_close or has_threat or has_dot or (near_danger and (hp_pct <= 70 or closest_d <= 850))) then
+			local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
+			if sent then
+				H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
+				H.dbg("Escape: Orb Flying -> Immediate Phase Shift!")
+				return true
+			end
+		end
+
+		-- 8B. Safe Max-Range Ethereal Jaunt (or panic Jaunt on critical HP when Phase/Blink are down)
+		if ok_jaunt and jaunt then
+			local critical_panic_jaunt = (not ok_phase) and (not ok_blink) and hp_pct <= 28 and danger_close and orb_dist >= 450
+			local max_reach_jaunt = (orb_rem <= (0.28 + ping)) or (orb_dist >= (orb_max_d - 200))
+			if max_reach_jaunt or critical_panic_jaunt then
+				local orb_safe, orb_better = H.is_escape_orb_point_safe(me, mp, state.orb.pos, now)
+				if orb_safe or (critical_panic_jaunt and orb_better) then
+					local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
+					if sent then
+						state.escape_jaunted_at = now
+						H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
+						H.dbg(critical_panic_jaunt and "Escape: Panic Safe Ethereal Jaunt!" or "Escape: Max-Range Safe Ethereal Jaunt!")
+						return true
+					end
+				end
+			end
+		end
+	end
+
+	-- 9. COMBO E — WIND WAKER / EUL COOLDOWN BRIDGE (Glides over cliffs/trees & ticks 2.5s off Blink / Orb / Phase CD!)
+	if has_cyclone_ready and (not ok_blink) and (not ok_fs_any) and (near_danger or has_threat or has_dot or hp_pct <= 55) then
+		local bridges_cd = (blink_cd <= 2.7) or (orb_cd <= 2.7) or (phase_cd <= 2.7)
+		local ww_orb_bridge = ok_ww and state.orb ~= nil and (not ok_phase) and orb_rem >= 1.15 and (danger_close or has_threat or hp_pct <= 50)
+		local ww_glide_bridge = ok_ww and (not state.orb) and (not ok_orb) and (bridges_cd or danger_close or has_threat or hp_pct <= 60)
+		local eul_cd_bridge = ok_eul and (not state.orb) and (not ok_orb) and (not ok_phase) and (bridges_cd or hp_pct <= 35 or has_threat)
+		if ww_orb_bridge or ww_glide_bridge or eul_cd_bridge then
+			local ok_c, cid = H.cast_self_cyclone(me, mp, now, true)
+			if ok_c then
+				H.dbg("Escape: Cooldown Bridge -> Self " .. tostring(cid) .. "!")
+				return true
+			end
+		end
+	end
+
+	-- 10. COMBO F — PHASE SHIFT STALL BRIDGE (When Blink & Orb are both on CD, stall for CD recovery or Wind Waker bridge!)
+	if ok_phase and phase and (not state.orb) and (near_danger or has_threat or has_dot or hp_pct <= 55) then
+		local recovers_tool = (blink_cd <= phase_dur + 0.15) or (orb_cd <= phase_dur + 0.15) or (rift_cd <= phase_dur + 0.15) or has_cyclone_ready
+		if recovers_tool or has_threat or danger_close or hp_pct <= 45 then
+			local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
+			if sent then
+				H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
+				H.dbg("Escape: Phase Shift Stall / CD Bridge!")
+				return true
+			end
+		end
+	end
+
+	-- 11. COMBO G — ESCAPE MOBILITY & SURVIVAL ITEMS (Force Staff, Hurricane Pike, Disperser, Manta, Lotus, Ghost, Ethereal, BKB, Minotaur Horn)
+	if (not ok_phase) or (state.orb ~= nil) or (not near_danger) then
 		if H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, closest_enemy, closest_d, hp_pct, false, now, false) then
 			return true
 		end
 	end
 
-	-- 8. Waning Rift hop toward escape direction (before Invis items so Rift never breaks your own Silver Edge / Shadow Blade / Glimmer!)
-	if ok_rift and rift and (not H.is_rooted_or_leashed(me)) and ((not ok_phase) or (state.orb ~= nil)) and (not invis or (danger_close and hp_pct <= 30)) then
-		local r_dist = H.get_rift_stats(me, rift)
-		local jump_pt = H.find_traversable_near(mp, H.extend2d(mp, esc_pos, r_dist - 10, fwd), r_dist)
+	-- 12. WANING RIFT CLIFF / TREE ESCAPE HOP (before Invis items so Rift never breaks your own invisibility!)
+	if ok_rift and rift and (not rooted_me) and (not invis or (danger_close and hp_pct <= 30)) then
+		local jump_pt = H.find_best_escape_point(me, mp, esc_pos, r_dist - 10, now)
 		local sent, sent_ent, used_pos = H.cast_order(me, "rift", nil, jump_pt, true)
 		if sent then
 			H.begin_pending_cast(me, "rift", sent_ent, nil, used_pos, now, false)
-			H.dbg("Escape: Waning Rift hop")
+			H.dbg("Escape: Threat-Aware Waning Rift Cliff Hop!")
 			return true
 		end
 	end
 
-	-- 8B. Invisibility Escape Items (Glimmer Cape / Silver Edge / Shadow Blade — popped AFTER Orb & Rift; Stealth Protection keeps invis unbroken!)
-	if (not ok_phase) or (state.orb ~= nil) then
+	-- 13. INVISIBILITY ESCAPE FINISHER (Glimmer Cape / Silver Edge / Shadow Blade — popped AFTER Orb & Rift; Stealth Protection keeps invis unbroken!)
+	if (near_danger or has_threat or hp_pct <= 55) and ((not ok_phase) or (state.orb ~= nil)) then
 		if H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, closest_enemy, closest_d, hp_pct, false, now, true) then
 			return true
 		end
 	end
 
-	-- 9. Self Wind Waker / Eul when Blink, Fallen Sky, Phase Shift & Orb are unavailable
-	if has_cyclone_ready and not ok_phase and not ok_blink and not ok_fs_any and not ok_orb and not state.orb
-		and (ok_ww or near_danger or next(state.targeted_projs) ~= nil or hp_pct <= 75) then
-		local ok_c, cid = H.cast_self_cyclone(me, mp, now, true)
-		if ok_c then
-			H.dbg("Escape: Self " .. tostring(cid))
-			return true
-		end
-	end
-
-	-- 10. Move toward escape direction (also turns Puck toward esc_pos for Force Staff / Pike!)
+	-- 14. SMOOTH MOVEMENT TOWARD ESCAPE DIRECTION (also aligns facing for Force Staff / Pike)
 	if now - state.last_move_at >= 0.10 and H.queue_len() < 2 then
 		NPC.MoveTo(me, esc_pos, false, false, false, false, K.ORDER_ID, false)
 		state.last_move_at = now
 	end
 	return true
 end
-
 -- ============================================================================
 -- Fountain-Jaunt Engine (Zero-Turn Orb -> Instant TP -> Bottle -> Guaranteed Jaunt!)
 -- ============================================================================
@@ -10299,7 +10743,9 @@ function H.reset_state()
 	state.particle_hazards = {}
 	state.reincarnations = {}
 	state.escape_blinked_at = 0
+	state.escape_jaunted_at = 0
 	state.escape_invis_at = 0
+	state.was_in_escape = false
 	state.fountain_jaunt = nil
 	state.fountain_cache = nil
 	state.dodge_phase_until = 0
@@ -11762,6 +12208,7 @@ function script.OnUpdate()
 		state.fountain_jaunt = nil
 		state.was_in_combo = false
 		state.was_in_poke = false
+		state.was_in_escape = false
 		H.reset_combo_transient()
 		return
 	end
@@ -11814,6 +12261,22 @@ function script.OnUpdate()
 	elseif (not poke_down) and state.was_in_poke then
 		state.was_in_poke = false
 		state.poke_rifted_at = 0
+	end
+	if escape_down and not state.was_in_escape then
+		state.fountain_jaunt = nil
+		state.pending_linken = nil
+		state.escape_blinked_at = 0
+		state.escape_jaunted_at = 0
+		-- Cancel stale offensive pending cast immediately so Escape responds on Frame 0!
+		if state.pending_cast then
+			local pid = state.pending_cast.id
+			if pid ~= "orb" and pid ~= "jaunt" and pid ~= "phase" and pid ~= "blink" and pid ~= "wind_waker" and pid ~= "eul" and pid ~= "fallen_sky" then
+				state.pending_cast = nil
+			end
+		end
+		state.was_in_escape = true
+	elseif (not escape_down) and state.was_in_escape then
+		state.was_in_escape = false
 	end
 	if escape_down then
 		state.fountain_jaunt = nil
