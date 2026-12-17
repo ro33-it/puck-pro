@@ -1,4 +1,4 @@
--- Puck Pro v3.7.3 for Umbrella API v2.0
+-- Puck Pro v3.7.4 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.7.3",
+		pkp_upd_status_lbl = "v3.7.4",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -465,7 +465,7 @@ local localization = qLocalization.new({
 		pkp_dir_cursor = "Toward Cursor",
 		pkp_dir_away = "Away From Enemies",
 		pkp_escape_items = "Escape Items",
-		pkp_escape_items_tip = "Core Puck escape items (Fallen Sky, Wind Waker, Eul, Force Staff, Hurricane Pike, Manta, Disperser, Lotus, Glimmer, Silver Edge, Shadow Blade, Ghost, Ethereal Blade, BKB, Minotaur Horn). Drag to prioritize.",
+		pkp_escape_items_tip = "Core Puck escape items (Fallen Sky, Wind Waker, Eul, Caduceus, Force Staff, Hurricane Pike, Manta, Disperser, Lotus, Glimmer, Silver Edge, Shadow Blade, Crella's Crozier, Ghost, Ethereal Blade, BKB, Minotaur Horn). Drag to prioritize.",
 		pkp_escape_phase_blink = "Instant Phase-Shift Blink",
 		pkp_escape_phase_blink_tip = "Automatically Blink out of Phase Shift the moment Blink Dagger is ready.",
 		pkp_escape_facing_blink = "Zero-Turn Facing Blink",
@@ -630,7 +630,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.7.3",
+		pkp_upd_status_lbl = "v3.7.4",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -793,7 +793,7 @@ local localization = qLocalization.new({
 		pkp_dir_cursor = "К курсору",
 		pkp_dir_away = "От врагов",
 		pkp_escape_items = "Предметы для эскейпа",
-		pkp_escape_items_tip = "Актуальные предметы эскейпа для Puck (Fallen Sky, Wind Waker, Eul, Force Staff, Hurricane Pike, Manta, Disperser, Lotus, Glimmer, Silver Edge, Shadow Blade, Ghost, Ethereal Blade, BKB, Minotaur Horn). Перетаскивайте для приоритета.",
+		pkp_escape_items_tip = "Актуальные предметы эскейпа для Puck (Fallen Sky, Wind Waker, Eul, Caduceus, Force Staff, Hurricane Pike, Manta, Disperser, Lotus, Glimmer, Silver Edge, Shadow Blade, Crella's Crozier, Ghost, Ethereal Blade, BKB, Minotaur Horn). Перетаскивайте для приоритета.",
 		pkp_escape_phase_blink = "Мгновенный Blink из Phase Shift",
 		pkp_escape_phase_blink_tip = "Мгновенно блинкаться из Phase Shift сразу при готовности Blink Dagger.",
 		pkp_escape_facing_blink = "Blink по взгляду (без поворота)",
@@ -949,7 +949,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.7.3",
+	VERSION = "v3.7.4",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -963,17 +963,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Исправлено использование всех 15 предметов в побеге (H.run_escape и H.try_escape_utility_item): (1) убран логический тупик по ok_phase (шаги 10-13), из-за которого при готовом Phase Shift полностью пропускались Force Staff, Hurricane Pike, Disperser, Manta, Lotus, Ghost, Ethereal Blade, BKB, Minotaur Horn, Glimmer, Silver Edge и Shadow Blade; (2) возвращено стабильное срабатывание всех предметов побега при погоне из тумана войны (>1150u -> расширено до 1350u) и при тесте в Demo Hero",
-			"(3) Сокращена блокировка после Blink / Jaunt с 1.8с до 0.35с, чтобы удержание Escape не отключало дожим Force Staff / Disperser / Wind Waker / инвиза; (4) летящая атакующая или ручная Орба больше не блокирует мгновенный Blink и Fallen Sky в побеге; (5) добавлен додж мгновенной угрозы через Wind Waker / Eul при КД Phase Shift, фикс обновления снарядов в H.escape_imminent_threat_eta (не зависают на 6с) и silver_edge в K.INSTANT_SELF_ITEMS",
-			"Полная проверка всего скрипта: (6) синхронизировано окно ре-энгиджа под конец BKB (0.14с + ping) в H.combo_cast_coil и H.combo_cast_rift с H.run_combo_pro; (7) Poke Combo больше не тратит Blink в активный BKB или циклон; (8) в H.reset_state добавлена очистка item_cast_cd, cached_extra_units и manual_orb_dir, а также nil-защита mp в Post-Jaunt Wind Waker",
+			"В «Предметы для эскейпа» добавлены Caduceus и Crella's Crozier: (1) Caduceus толкает Пака по взгляду на 600u с мгновенным хилом 200 HP и +20% MS (учтена проверка Leash и разворот под Force, не перебивается Eul); (2) Crella's Crozier (Rite of Rumusque) даёт бесплотность на 4с + кражу скорости передвижения и хила в радиусе 900u",
+			"Уточнены параметры предметов по игре: дальность Caduceus 550 (мгновенный Force без скорости снаряда, также добавлен в Авто-разрыв Dream Coil и анализатор вражеских эскейпов), радиус Crella's Crozier 900",
 		},
 		en = {
-			"Fixed all 15 Escape Items in H.run_escape & H.try_escape_utility_item: (1) removed the ok_phase deadlock (Steps 10-13) that skipped Force Staff, Hurricane Pike, Disperser, Manta, Lotus, Ghost, Ethereal Blade, BKB, Minotaur Horn, Glimmer, Silver Edge & Shadow Blade whenever Phase Shift was off CD; (2) restored reliable Escape Item activation against fog chasers (expanded near_danger to 1350u) and in Demo Hero",
-			"(3) Reduced post-Blink / post-Jaunt lockout from 1.8s to 0.35s so holding Escape smoothly chains Force Staff / Disperser / Wind Waker / invis items; (4) offensive/manual Orbs flying toward enemies no longer block frame-0 Blink & Fallen Sky escape; (5) added Wind Waker / Eul imminent-hit dodge when Phase Shift is on CD, live targeted projectile advancing in H.escape_imminent_threat_eta, and silver_edge in K.INSTANT_SELF_ITEMS",
-			"Full script audit fixes: (6) synced BKB-expiry re-engage window (0.14s + ping) inside H.combo_cast_coil & H.combo_cast_rift with H.run_combo_pro; (7) Poke Combo no longer Blinks into active BKB or cyclone; (8) added item_cast_cd, cached_extra_units & manual_orb_dir cleanup to H.reset_state plus mp nil guard in Post-Jaunt Wind Waker",
+			"Added Caduceus & Crella's Crozier to Escape Items: (1) Caduceus self-casts Force (600u push + 200 HP heal + 20% MS buff with Leash & facing guards, respected by Eul bridge); (2) Crella's Crozier (Rite of Rumusque) triggers 4s ethereal form + 900u MS & heal steal when escaping",
+			"Updated exact in-game item stats: Caduceus cast range 550 (instant Force, removed projectile speed, added to Auto Coil Break & enemy escape detection), Crella's Crozier radius 900",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.7.4",
+			ru = {
+				"В «Предметы для эскейпа» добавлены Caduceus и Crella's Crozier: (1) Caduceus толкает Пака по взгляду на 600u с мгновенным хилом 200 HP и +20% MS (учтена проверка Leash и разворот под Force, не перебивается Eul); (2) Crella's Crozier (Rite of Rumusque) даёт бесплотность на 4с + кражу скорости передвижения и хила в радиусе 900u",
+				"Уточнены параметры предметов по игре: дальность Caduceus 550 (мгновенный Force без скорости снаряда, также добавлен в Авто-разрыв Dream Coil и анализатор вражеских эскейпов), радиус Crella's Crozier 900",
+			},
+			en = {
+				"Added Caduceus & Crella's Crozier to Escape Items: (1) Caduceus self-casts Force (600u push + 200 HP heal + 20% MS buff with Leash & facing guards, respected by Eul bridge); (2) Crella's Crozier (Rite of Rumusque) triggers 4s ethereal form + 900u MS & heal steal when escaping",
+				"Updated exact in-game item stats: Caduceus cast range 550 (instant Force, removed projectile speed, added to Auto Coil Break & enemy escape detection), Crella's Crozier radius 900",
+			},
+		},
 		{
 			ver = "v3.7.3",
 			ru = {
@@ -1576,7 +1585,7 @@ local K = {
 		orchid = { menu = "Orchid", names = { "item_orchid" }, target = "enemy", range = 900, delay = 0.02, icon = "panorama/images/items/orchid_png.vtex_c" },
 		nullifier = { menu = "Nullifier", names = { "item_nullifier" }, target = "enemy", range = 900, delay = 0.15, pierce = true, icon = "panorama/images/items/nullifier_png.vtex_c" },
 		ethereal = { menu = "Ethereal Blade", names = { "item_ethereal_blade" }, target = "enemy", range = 800, delay = 0.18, icon = "panorama/images/items/ethereal_blade_png.vtex_c" },
-		crellas_crozier = { menu = "Crella's Crozier", names = { "item_crellas_crozier" }, target = "none", range = 850, delay = 0.02, icon = "panorama/images/items/crellas_crozier_png.vtex_c" },
+		crellas_crozier = { menu = "Crella's Crozier", names = { "item_crellas_crozier" }, target = "none", range = 900, delay = 0.02, icon = "panorama/images/items/crellas_crozier_png.vtex_c" },
 		dagon = { menu = "Dagon", names = { "item_dagon_5", "item_dagon_4", "item_dagon_3", "item_dagon_2", "item_dagon" }, target = "enemy", range = 640, delay = 0.02, icon = "panorama/images/items/dagon_5_png.vtex_c" },
 		shiva = { menu = "Shiva's Guard", names = { "item_shivas_guard" }, target = "none", range = 840, delay = 0.05, icon = "panorama/images/items/shivas_guard_png.vtex_c" },
 		veil = { menu = "Veil of Discord", names = { "item_veil_of_discord" }, target = "none", range = 900, delay = 0.02, icon = "panorama/images/items/veil_of_discord_png.vtex_c" },
@@ -1592,7 +1601,7 @@ local K = {
 		starforge = { menu = "Starforge", names = { "item_starforge" }, target = "point", range = 600, aoe_edge = 260, delay = 2.50, icon = "panorama/images/items/starforge_png.vtex_c" },
 		meteor_hammer = { menu = "Meteor Hammer", names = { "item_meteor_hammer" }, target = "point", range = 600, aoe_edge = 260, delay = 2.50, icon = "panorama/images/items/meteor_hammer_png.vtex_c" },
 		skypiercer = { menu = "Skypiercer", names = { "item_skypiercer" }, target = "enemy", range = 500, delay = 0.02, icon = "panorama/images/items/skypiercer_png.vtex_c" },
-		caduceus = { menu = "Caduceus", names = { "item_caduceus" }, target = "enemy", range = 850, delay = 0.02, icon = "panorama/images/items/caduceus_png.vtex_c" },
+		caduceus = { menu = "Caduceus", names = { "item_caduceus" }, target = "enemy", range = 550, delay = 0.02, icon = "panorama/images/items/caduceus_png.vtex_c" },
 		diffusal = { menu = "Diffusal Blade", names = { "item_diffusal_blade" }, target = "enemy", range = 600, delay = 0.02, icon = "panorama/images/items/diffusal_blade_png.vtex_c" },
 		disperser = { menu = "Disperser", names = { "item_disperser" }, target = "enemy", range = 600, delay = 0.02, icon = "panorama/images/items/disperser_png.vtex_c" },
 		halberd = { menu = "Heaven's Halberd", names = { "item_heavens_halberd" }, target = "enemy", range = 500, delay = 0.02, icon = "panorama/images/items/heavens_halberd_png.vtex_c" },
@@ -1643,9 +1652,9 @@ local K = {
 	NEUTRAL_OFF_ORDER = { "fallen_sky", "jidi_pollen_bag", "crippling_crossbow", "brick", "heavy_blade", "demonicon", "riftshadow_prism", "kobold_cup" },
 	NEUTRAL_DEF_ORDER = { "minotaur_horn", "psychic_headband", "idol_of_screeauk", "ash_legion_shield", "metamorphic_mandible", "seeds_of_serenity", "polliwog_charm", "mana_draught", "flicker" },
 	ESCAPE_ITEMS_ORDER = {
-		"fallen_sky", "wind_waker", "eul", "force_staff", "hurricane_pike",
+		"fallen_sky", "wind_waker", "eul", "caduceus", "force_staff", "hurricane_pike",
 		"manta", "disperser", "lotus", "glimmer", "silver_edge", "shadow_blade",
-		"ghost", "ethereal", "bkb", "minotaur_horn",
+		"crellas_crozier", "ghost", "ethereal", "bkb", "minotaur_horn",
 	},
 	LINK_ORDER = {
 		"force_staff", "caduceus", "hurricane_pike", "atos", "eul", "wind_waker",
@@ -1914,7 +1923,6 @@ local K = {
 		nullifier = 1100,
 		ethereal = 1100,
 		skypiercer = 1400,
-		caduceus = 1200,
 		harpoon = 1400,
 	},
 
@@ -4923,12 +4931,12 @@ function H.analyze_combat_situation(me, target, tr, tp, dist, now)
 				end
 			elseif nm == "item_blink" or nm == "item_swift_blink" or nm == "item_arcane_blink" or nm == "item_overwhelming_blink" then
 				if ready then sit.has_escape = true end
-			elseif nm == "item_force_staff" or nm == "item_hurricane_pike" then
+			elseif nm == "item_force_staff" or nm == "item_hurricane_pike" or nm == "item_caduceus" then
 				if ready then
 					sit.has_escape = true
 					sit.needs_nullifier = true
 				end
-			elseif nm == "item_ghost" or nm == "item_ethereal_blade" or nm == "item_glimmer_cape"
+			elseif nm == "item_ghost" or nm == "item_ethereal_blade" or nm == "item_crellas_crozier" or nm == "item_glimmer_cape"
 				or nm == "item_aeon_disk" or nm == "item_crimson_guard" or nm == "item_solar_crest" or nm == "item_pavise" then
 				if ready then sit.needs_nullifier = true end
 			elseif nm == "item_satanic" or nm == "item_heart" or nm == "item_bloodstone" then
@@ -6089,7 +6097,7 @@ function H.is_stealth_protected(me, now)
 	return not revealed
 end
 
--- Core 15 Puck Escape Items (invis_pass=false runs mobility/survival BEFORE Waning Rift; invis_pass=true pops Glimmer/Silver Edge/Shadow Blade AFTER Rift/Orb so nothing breaks invis!)
+-- Core 17 Puck Escape Items (invis_pass=false runs mobility/survival BEFORE Waning Rift; invis_pass=true pops Glimmer/Silver Edge/Shadow Blade AFTER Rift/Orb so nothing breaks invis!)
 function H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, closest_enemy, closest_d, hp_pct, allow_in_phase, now, invis_pass, has_threat, has_dot)
 	local invis = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_INVISIBLE)
 	local debuff_imm = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE)
@@ -6110,7 +6118,7 @@ function H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, c
 					local fire = false
 					local tgt = me
 					local pos = mp
-					if id == "force_staff" then
+					if id == "force_staff" or id == "caduceus" then
 						if (not allow_in_phase) and (not H.is_leashed(me)) and H.is_facing_pos(me, esc_pos, 0.35) then
 							fire = true
 						end
@@ -6133,7 +6141,7 @@ function H.try_escape_utility_item(me, mp, esc_pos, near_danger, danger_close, c
 					elseif id == "lotus" then
 						fire = (near_danger or incoming or has_dot or hp_pct <= 85 or (not escape_orb_active))
 							and not NPC.HasModifier(me, "modifier_item_lotus_orb_active")
-					elseif id == "ghost" or id == "ethereal" then
+					elseif id == "crellas_crozier" or id == "ghost" or id == "ethereal" then
 						fire = (not already_eth) and (near_danger or incoming or hp_pct <= 90 or (not escape_orb_active))
 					elseif id == "bkb" or id == "minotaur_horn" then
 						fire = (not debuff_imm) and (danger_close or incoming or has_dot or (near_danger and hp_pct <= 80) or hp_pct <= 60)
@@ -6560,7 +6568,8 @@ function H.run_escape(me, now)
 		local ww_orb_bridge = ok_ww and state.orb ~= nil and (not ok_phase) and orb_rem >= 1.15 and (danger_close or has_threat or hp_pct <= 60)
 		local ww_escape = ok_ww and (not state.orb) and (not ok_orb)
 		local force_turning = (not hit_imminent) and hp_pct > 35 and (not H.is_leashed(me)) and (not H.is_facing_pos(me, esc_pos, 0.35))
-			and ((H.is_escape_item_enabled("force_staff") and H.can_cast_action(me, "force_staff", false))
+			and ((H.is_escape_item_enabled("caduceus") and H.can_cast_action(me, "caduceus", false))
+				or (H.is_escape_item_enabled("force_staff") and H.can_cast_action(me, "force_staff", false))
 				or (H.is_escape_item_enabled("hurricane_pike") and H.can_cast_action(me, "hurricane_pike", false)))
 		local eul_escape = ok_eul and (not force_turning) and (not state.orb) and (not ok_orb) and (not ok_phase)
 			and (near_danger or has_threat or has_dot or bridges_cd or hp_pct <= 75)
@@ -9824,7 +9833,7 @@ function H.run_auto_coil_break(me, now)
 	local anchor = (state.coil_cast_pos and (now - (state.coil_cast_at or 0)) <= 7.0) and state.coil_cast_pos or nil
 	if not anchor then return false end
 
-	local tools = { "force_staff", "hurricane_pike", "psychic_headband", "harpoon" }
+	local tools = { "caduceus", "force_staff", "hurricane_pike", "psychic_headband", "harpoon" }
 	for h, tr in pairs(state.enemies) do
 		if tr.alive and not tr.dormant and tr.is_coiled and tr.pos and H.is_real_enemy_hero(h)
 			and H.dist2d(anchor, tr.pos) <= 650
@@ -9848,7 +9857,7 @@ function H.run_auto_coil_break(me, now)
 					local r = H.spell_cast_range(me, ent, def, id)
 					if d_me <= (r + 10) then
 						local will_break = false
-						if id == "force_staff" then
+						if id == "force_staff" or id == "caduceus" then
 							local efwd = H.get_forward(h)
 							if efwd then
 								local end_p = Vector(tr.pos.x + efwd.x * 600, tr.pos.y + efwd.y * 600, tr.pos.z)

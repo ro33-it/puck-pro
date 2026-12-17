@@ -1,3 +1,11 @@
+[v3.7.4]
+ru:
+- В «Предметы для эскейпа» добавлены Caduceus и Crella's Crozier: (1) Caduceus толкает Пака по взгляду на 600u с мгновенным хилом 200 HP и +20% MS (учтена проверка Leash и разворот под Force, не перебивается Eul); (2) Crella's Crozier (Rite of Rumusque) даёт бесплотность на 4с + кражу скорости передвижения и хила в радиусе 900u
+- Уточнены параметры предметов по игре: дальность Caduceus 550 (мгновенный Force без скорости снаряда, также добавлен в Авто-разрыв Dream Coil и анализатор вражеских эскейпов), радиус Crella's Crozier 900
+en:
+- Added Caduceus & Crella's Crozier to Escape Items: (1) Caduceus self-casts Force (600u push + 200 HP heal + 20% MS buff with Leash & facing guards, respected by Eul bridge); (2) Crella's Crozier (Rite of Rumusque) triggers 4s ethereal form + 900u MS & heal steal when escaping
+- Updated exact in-game item stats: Caduceus cast range 550 (instant Force, removed projectile speed, added to Auto Coil Break & enemy escape detection), Crella's Crozier radius 900
+
 [v3.7.3]
 ru:
 - Исправлено использование всех 15 предметов в побеге (H.run_escape и H.try_escape_utility_item): (1) убран логический тупик по ok_phase (шаги 10-13), из-за которого при готовом Phase Shift полностью пропускались Force Staff, Hurricane Pike, Disperser, Manta, Lotus, Ghost, Ethereal Blade, BKB, Minotaur Horn, Glimmer, Silver Edge и Shadow Blade; (2) возвращено стабильное срабатывание всех предметов побега при погоне из тумана войны (>1150u -> расширено до 1350u) и при тесте в Demo Hero
