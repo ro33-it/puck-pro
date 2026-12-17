@@ -1,4 +1,4 @@
--- Puck Pro v3.7.4 for Umbrella API v2.0
+-- Puck Pro v3.7.6 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.7.4",
+		pkp_upd_status_lbl = "v3.7.6",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -630,7 +630,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.7.4",
+		pkp_upd_status_lbl = "v3.7.6",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -949,7 +949,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.7.4",
+	VERSION = "v3.7.6",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -963,15 +963,43 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"В «Предметы для эскейпа» добавлены Caduceus и Crella's Crozier: (1) Caduceus толкает Пака по взгляду на 600u с мгновенным хилом 200 HP и +20% MS (учтена проверка Leash и разворот под Force, не перебивается Eul); (2) Crella's Crozier (Rite of Rumusque) даёт бесплотность на 4с + кражу скорости передвижения и хила в радиусе 900u",
-			"Уточнены параметры предметов по игре: дальность Caduceus 550 (мгновенный Force без скорости снаряда, также добавлен в Авто-разрыв Dream Coil и анализатор вражеских эскейпов), радиус Crella's Crozier 900",
+			"Исправлен выход из Phase Shift через Blink / Illusory Orb / Waning Rift / Wind Waker / Eul (адаптивный авто-STOP при включённой опции Dota 2 «Для прерывания способностей требуется остановка») + убран ложный MoveTo сразу после нажатия Phase Shift (tick_pending_cast теперь ждёт реального modifier_puck_phase_shift)",
+			"Исправлен двойной каст Curveball Illusory Orb под Humanizer: разнесены VECTOR_TARGET_POSITION и CAST_POSITION на 2 тика (H.tick_pending_vec_orb), чтобы Humanizer больше не менял их местами и орба всегда улетала с 1-й попытки",
+			"Убран спам Ethereal Jaunt в Orb Helper (проверка pending_cast, кулдаун 0.14с, строгая проверка Ability.IsActivated после 0.40с и сброс state.orb при деактивации Jaunt) и спам Auto Dodge [Phase Shift] по 4 тика подряд",
 		},
 		en = {
-			"Added Caduceus & Crella's Crozier to Escape Items: (1) Caduceus self-casts Force (600u push + 200 HP heal + 20% MS buff with Leash & facing guards, respected by Eul bridge); (2) Crella's Crozier (Rite of Rumusque) triggers 4s ethereal form + 900u MS & heal steal when escaping",
-			"Updated exact in-game item stats: Caduceus cast range 550 (instant Force, removed projectile speed, added to Auto Coil Break & enemy escape detection), Crella's Crozier radius 900",
+			"Fixed Phase Shift exits via Blink / Illusory Orb / Waning Rift / Wind Waker / Eul (adaptive auto-STOP when Dota 2 'Channelled Abilities Require Hold/Stop' is enabled) + eliminated stray MoveTo right after casting Phase Shift (tick_pending_cast now waits for real modifier_puck_phase_shift)",
+			"Fixed Curveball Illusory Orb double-casting under Humanizer: split VECTOR_TARGET_POSITION and CAST_POSITION across 2 ticks (H.tick_pending_vec_orb) so Humanizer never reorders them and Orb fires cleanly on attempt #1",
+			"Fixed Ethereal Jaunt spam in Orb Helper (pending_cast guard, 0.14s anti-spam cooldown, strict Ability.IsActivated check after 0.40s & immediate state.orb cleanup) and 4-tick Auto Dodge [Phase Shift] spam",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.7.6",
+			ru = {
+				"Исправлен выход из Phase Shift через Blink / Illusory Orb / Waning Rift / Wind Waker / Eul (адаптивный авто-STOP при включённой опции Dota 2 «Для прерывания способностей требуется остановка») + убран ложный MoveTo сразу после нажатия Phase Shift (tick_pending_cast теперь ждёт реального modifier_puck_phase_shift)",
+				"Исправлен двойной каст Curveball Illusory Orb под Humanizer: разнесены VECTOR_TARGET_POSITION и CAST_POSITION на 2 тика (H.tick_pending_vec_orb), чтобы Humanizer больше не менял их местами и орба всегда улетала с 1-й попытки",
+				"Убран спам Ethereal Jaunt в Orb Helper (проверка pending_cast, кулдаун 0.14с, строгая проверка Ability.IsActivated после 0.40с и сброс state.orb при деактивации Jaunt) и спам Auto Dodge [Phase Shift] по 4 тика подряд",
+			},
+			en = {
+				"Fixed Phase Shift exits via Blink / Illusory Orb / Waning Rift / Wind Waker / Eul (adaptive auto-STOP when Dota 2 'Channelled Abilities Require Hold/Stop' is enabled) + eliminated stray MoveTo right after casting Phase Shift (tick_pending_cast now waits for real modifier_puck_phase_shift)",
+				"Fixed Curveball Illusory Orb double-casting under Humanizer: split VECTOR_TARGET_POSITION and CAST_POSITION across 2 ticks (H.tick_pending_vec_orb) so Humanizer never reorders them and Orb fires cleanly on attempt #1",
+				"Fixed Ethereal Jaunt spam in Orb Helper (pending_cast guard, 0.14s anti-spam cooldown, strict Ability.IsActivated check after 0.40s & immediate state.orb cleanup) and 4-tick Auto Dodge [Phase Shift] spam",
+			},
+		},
+		{
+			ver = "v3.7.5",
+			ru = {
+				"Crella's Crozier перенесён из атакующих предметов в Защитные / на себя (DEF_ORDER): больше НЕ прожимается в начале комбо и Poke Combo как Veil (не вешает на Пака бесплотность и +30% маг. урона во время прокаста) — работает как защитный сейв по аналогии с Ghost Scepter с защитой Аганим Dream Coil",
+				"Исправлен сброс галочек и порядка в «Предметы для эскейпа» (ui.escape_items): Caduceus и Crella's Crozier перенесены в конец списка ESCAPE_ITEMS_ORDER (не сдвигают сохранённый порядок старых 15 предметов) и добавлена одноразовая авто-миграция конфига при загрузке",
+				"Надёжный детект новых предметов (Caduceus и Crella's Crozier) в H.get_action_entity, HUD-индикаторах и анализаторе боя по алиасам и подстроке (item_crellas_crozier / crella / crozier, item_caduceus / caduceus) + исправлен второй возврат cid в Post-Jaunt Wind Waker (H.run_combo)",
+			},
+			en = {
+				"Moved Crella's Crozier from Offensive to Defensive / Self Items (DEF_ORDER): no longer fires as an offensive amp in Combo / Poke Combo (no accidental self-ethereal & +30% incoming magic damage mid-burst) — now triggers strictly as a defensive survival item like Ghost Scepter while respecting Aghanim's Scepter Dream Coil",
+				"Fixed Escape Items (ui.escape_items) checkbox/order reset: moved Caduceus & Crella's Crozier to the end of ESCAPE_ITEMS_ORDER so saved order for the original 15 items never shifts, plus a one-time persisted config migration on startup",
+				"Hardened internal item ID matching for Caduceus & Crella's Crozier across H.get_action_entity, HUD inventory badges, and enemy analyzer (multi-alias + substring fallback) + fixed dropped cid second return in Post-Jaunt Wind Waker (H.run_combo)",
+			},
+		},
 		{
 			ver = "v3.7.4",
 			ru = {
@@ -1585,7 +1613,7 @@ local K = {
 		orchid = { menu = "Orchid", names = { "item_orchid" }, target = "enemy", range = 900, delay = 0.02, icon = "panorama/images/items/orchid_png.vtex_c" },
 		nullifier = { menu = "Nullifier", names = { "item_nullifier" }, target = "enemy", range = 900, delay = 0.15, pierce = true, icon = "panorama/images/items/nullifier_png.vtex_c" },
 		ethereal = { menu = "Ethereal Blade", names = { "item_ethereal_blade" }, target = "enemy", range = 800, delay = 0.18, icon = "panorama/images/items/ethereal_blade_png.vtex_c" },
-		crellas_crozier = { menu = "Crella's Crozier", names = { "item_crellas_crozier" }, target = "none", range = 900, delay = 0.02, icon = "panorama/images/items/crellas_crozier_png.vtex_c" },
+		crellas_crozier = { menu = "Crella's Crozier", names = { "item_crellas_crozier", "item_crella_crozier", "item_crozier" }, match_pats = { "crella", "crozier" }, target = "none", range = 900, delay = 0.02, icon = "panorama/images/items/crellas_crozier_png.vtex_c" },
 		dagon = { menu = "Dagon", names = { "item_dagon_5", "item_dagon_4", "item_dagon_3", "item_dagon_2", "item_dagon" }, target = "enemy", range = 640, delay = 0.02, icon = "panorama/images/items/dagon_5_png.vtex_c" },
 		shiva = { menu = "Shiva's Guard", names = { "item_shivas_guard" }, target = "none", range = 840, delay = 0.05, icon = "panorama/images/items/shivas_guard_png.vtex_c" },
 		veil = { menu = "Veil of Discord", names = { "item_veil_of_discord" }, target = "none", range = 900, delay = 0.02, icon = "panorama/images/items/veil_of_discord_png.vtex_c" },
@@ -1601,7 +1629,7 @@ local K = {
 		starforge = { menu = "Starforge", names = { "item_starforge" }, target = "point", range = 600, aoe_edge = 260, delay = 2.50, icon = "panorama/images/items/starforge_png.vtex_c" },
 		meteor_hammer = { menu = "Meteor Hammer", names = { "item_meteor_hammer" }, target = "point", range = 600, aoe_edge = 260, delay = 2.50, icon = "panorama/images/items/meteor_hammer_png.vtex_c" },
 		skypiercer = { menu = "Skypiercer", names = { "item_skypiercer" }, target = "enemy", range = 500, delay = 0.02, icon = "panorama/images/items/skypiercer_png.vtex_c" },
-		caduceus = { menu = "Caduceus", names = { "item_caduceus" }, target = "enemy", range = 550, delay = 0.02, icon = "panorama/images/items/caduceus_png.vtex_c" },
+		caduceus = { menu = "Caduceus", names = { "item_caduceus", "item_staff_of_caduceus" }, match_pats = { "caduceus" }, target = "enemy", range = 550, delay = 0.02, icon = "panorama/images/items/caduceus_png.vtex_c" },
 		diffusal = { menu = "Diffusal Blade", names = { "item_diffusal_blade" }, target = "enemy", range = 600, delay = 0.02, icon = "panorama/images/items/diffusal_blade_png.vtex_c" },
 		disperser = { menu = "Disperser", names = { "item_disperser" }, target = "enemy", range = 600, delay = 0.02, icon = "panorama/images/items/disperser_png.vtex_c" },
 		halberd = { menu = "Heaven's Halberd", names = { "item_heavens_halberd" }, target = "enemy", range = 500, delay = 0.02, icon = "panorama/images/items/heavens_halberd_png.vtex_c" },
@@ -1643,18 +1671,18 @@ local K = {
 	},
 
 	OFF_ORDER = {
-		"hex", "abyssal", "bloodthorn", "orchid", "nullifier", "shiva", "veil", "crellas_crozier",
+		"hex", "abyssal", "bloodthorn", "orchid", "nullifier", "shiva", "veil",
 		"ethereal", "dagon", "gleipnir", "atos", "eul", "wind_waker",
 		"vessel", "urn", "essence_distiller", "bloodslinger", "starforge", "meteor_hammer",
 		"skypiercer", "caduceus", "diffusal", "disperser", "halberd", "harpoon", "refresher", "blood_grenade",
 	},
-	DEF_ORDER = { "bkb", "lotus", "glimmer", "ghost", "bloodstone", "blade_mail", "manta", "pipe", "crimson", "solar", "mjollnir" },
+	DEF_ORDER = { "bkb", "lotus", "glimmer", "ghost", "bloodstone", "blade_mail", "manta", "pipe", "crimson", "solar", "mjollnir", "crellas_crozier" },
 	NEUTRAL_OFF_ORDER = { "fallen_sky", "jidi_pollen_bag", "crippling_crossbow", "brick", "heavy_blade", "demonicon", "riftshadow_prism", "kobold_cup" },
 	NEUTRAL_DEF_ORDER = { "minotaur_horn", "psychic_headband", "idol_of_screeauk", "ash_legion_shield", "metamorphic_mandible", "seeds_of_serenity", "polliwog_charm", "mana_draught", "flicker" },
 	ESCAPE_ITEMS_ORDER = {
-		"fallen_sky", "wind_waker", "eul", "caduceus", "force_staff", "hurricane_pike",
+		"fallen_sky", "wind_waker", "eul", "force_staff", "hurricane_pike",
 		"manta", "disperser", "lotus", "glimmer", "silver_edge", "shadow_blade",
-		"crellas_crozier", "ghost", "ethereal", "bkb", "minotaur_horn",
+		"ghost", "ethereal", "bkb", "minotaur_horn", "caduceus", "crellas_crozier",
 	},
 	LINK_ORDER = {
 		"force_staff", "caduceus", "hurricane_pike", "atos", "eul", "wind_waker",
@@ -2123,7 +2151,6 @@ local K = {
 		orchid = true,
 		nullifier = true,
 		ethereal = true,
-		crellas_crozier = true,
 		dagon = true,
 		shiva = true,
 		veil = true,
@@ -2792,8 +2819,11 @@ local state = {
 	cached_extra_at = 0,
 	manual_orb_cast_at = 0,
 	manual_orb_dir = nil,
-	pending_cast = nil, -- { id, ent, cd, started_at, until_at, target, pos, start_pos, is_chan, saw_channel }
+	pending_cast = nil, -- { id, ent, cd, started_at, until_at, target, pos, start_pos, is_chan, saw_channel, from_phase }
+	pending_vec_orb = nil, -- { ent, cast_pos, fast, started_at, send_at, expire_at }
 	pending_linken = nil, -- { ent, cd, target, is_proj, started_at, until_at }
+	phase_needs_stop = false,
+	last_jaunt_cast_at = 0,
 	last_self_item_at = 0,
 	last_neutral_save_at = 0,
 	last_manual_t = 0,
@@ -3318,7 +3348,7 @@ function H.is_hud_item_enabled(id, kind)
 		return ui.neutrals_enable:Get() and (ui.neutral_off:Get(def.menu) or ui.neutral_def:Get(def.menu))
 	elseif kind == "def" or id == "bkb" or id == "lotus" or id == "glimmer" or id == "ghost"
 		or id == "bloodstone" or id == "blade_mail" or id == "manta" or id == "pipe"
-		or id == "crimson" or id == "solar" or id == "mjollnir" then
+		or id == "crimson" or id == "solar" or id == "mjollnir" or id == "crellas_crozier" then
 		return ui.items_enable:Get() and ui.self_items:Get(def.menu)
 	end
 	return ui.items_enable:Get() and ui.items:Get(def.menu)
@@ -3384,7 +3414,21 @@ function H.get_action_entity(me, id)
 				return it, def, id
 			end
 		end
-		-- Fallback for neutral slot 16 (and active inventory slots 0..5) if NPC.GetItem misses a neutral
+		-- Substring fallback across active inventory slots 0..5 (handles Valve internal ID variants for new 7.42a items!)
+		if def.match_pats then
+			for slot = 0, 5 do
+				local it = NPC.GetItemByIndex(me, slot)
+				if it and Item.IsItemEnabled(it) then
+					local nn = (Ability.GetName(it) or ""):lower()
+					for pi = 1, #def.match_pats do
+						if nn:find(def.match_pats[pi], 1, true) then
+							return it, def, id
+						end
+					end
+				end
+			end
+		end
+		-- Fallback for neutral slot 16 if NPC.GetItem misses a neutral
 		if def.neutral then
 			local neu = NPC.GetItemByIndex(me, 16)
 			if neu and Item.IsItemEnabled(neu) then
@@ -3448,7 +3492,9 @@ function H.can_cast_action(me, id, allow_in_phase)
 		if id == "jaunt" and H.is_rooted_or_leashed(me) then return false, ent, def end
 		if id ~= "jaunt" and Ability.IsHidden(ent) then return false, ent, def end
 		if id == "jaunt" then
-			local active_j = Ability.IsActivated(ent) or (state.orb ~= nil and (now - state.orb.cast_time) >= 0.06)
+			if (now - (state.last_jaunt_cast_at or 0)) < 0.14 then return false, ent, def end
+			local orb_age = state.orb and (now - (state.orb.cast_time or now)) or 99
+			local active_j = Ability.IsActivated(ent) or (state.orb ~= nil and orb_age >= 0.06 and orb_age <= 0.40)
 			if not active_j then return false, ent, def end
 		else
 			if not Ability.IsActivated(ent) then return false, ent, def end
@@ -4246,6 +4292,42 @@ end
 -- ============================================================================
 -- Unified Bulletproof Cast Engine (Zero Behavior-Bitmask Drops + Fast Chaining)
 -- ============================================================================
+function H.break_phase_for_cast(me)
+	if not me or not H.is_phased(me) then return false end
+	local pl = Players.GetLocal()
+	if not pl then return false end
+	Player.PrepareUnitOrders(pl, Enum.UnitOrder.DOTA_UNIT_ORDER_STOP, nil, Vector(0, 0, 0), nil, Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, me, false, false, false, true, K.ORDER_ID, false)
+	return true
+end
+
+function H.tick_pending_vec_orb(me, now)
+	local pv = state.pending_vec_orb
+	if not pv then return false end
+	if (not pv.ent) or (not Entity.IsAbility(pv.ent)) or now >= pv.expire_at
+		or H.is_hard_disabled(me, H.is_phased(me)) or NPC.IsSilenced(me) then
+		state.pending_vec_orb = nil
+		return false
+	end
+	local ready = (now >= pv.send_at) or ((now - pv.started_at) >= 0.035 and H.queue_len() == 0)
+	if not ready then
+		return true
+	end
+	local pl = Players.GetLocal()
+	state.pending_vec_orb = nil
+	if pl and pv.cast_pos then
+		if state.phase_needs_stop and H.is_phased(me) then
+			H.break_phase_for_cast(me)
+		end
+		Player.PrepareUnitOrders(pl, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, pv.cast_pos, pv.ent, Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, me, false, true, false, pv.fast == true, K.ORDER_ID, false)
+		state.last_orb_cast_at = now
+		if state.pending_cast and state.pending_cast.id == "orb" then
+			state.pending_cast.started_at = now
+			state.pending_cast.until_at = now + math.min(0.36, math.max(0.18, H.ping() + 0.16))
+		end
+	end
+	return true
+end
+
 function H.cast_order(me, id, target, pos, fast, vec_end)
 	local ef = (fast == true)
 	local max_q = ef and 7 or 5
@@ -4256,6 +4338,10 @@ function H.cast_order(me, id, target, pos, fast, vec_end)
 	local now = H.now()
 	local fwd = H.get_forward(me)
 
+	if state.phase_needs_stop and H.is_phased(me) and id ~= "jaunt" and id ~= "phase" then
+		H.break_phase_for_cast(me)
+	end
+
 	if def.target == "self" then
 		Ability.CastTarget(ent, me, false, false, ef, K.ORDER_ID)
 		state.item_cast_cd[ent] = now + 0.16
@@ -4264,7 +4350,12 @@ function H.cast_order(me, id, target, pos, fast, vec_end)
 		Ability.CastNoTarget(ent, false, false, ef, K.ORDER_ID)
 		if id == "refresher" then
 			state.item_cast_cd = {}
-		elseif id ~= "phase" and id ~= "jaunt" then
+		elseif id == "phase" then
+			state.item_cast_cd[ent] = now + 0.18
+		elseif id == "jaunt" then
+			state.last_jaunt_cast_at = now
+			state.item_cast_cd[ent] = now + 0.14
+		else
 			state.item_cast_cd[ent] = now + 0.16
 		end
 		return true, ent, Entity.GetAbsOrigin(me)
@@ -4316,13 +4407,20 @@ function H.cast_order(me, id, target, pos, fast, vec_end)
 			end
 		end
 
-		-- Vector-Target Illusory Orb (Curveball Facet: real curved vector end support!)
+		-- Vector-Target Illusory Orb (Curveball Facet: 2-tick staggered send so Humanizer NEVER reorders CAST_POSITION ahead of VECTOR_TARGET_POSITION!)
 		if id == "orb" and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING) then
 			local pl = Players.GetLocal()
 			if pl and mp then
 				local end_p = vec_end and H.copy_vec(vec_end) or H.extend2d(mp, cast_pos, H.dist2d(mp, cast_pos) + 450, fwd)
 				Player.PrepareUnitOrders(pl, Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION, nil, end_p, ent, Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, me, false, true, false, ef, K.ORDER_ID, false)
-				Player.PrepareUnitOrders(pl, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, cast_pos, ent, Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, me, false, true, false, ef, K.ORDER_ID, false)
+				state.pending_vec_orb = {
+					ent = ent,
+					cast_pos = H.copy_vec(cast_pos),
+					fast = ef,
+					started_at = now,
+					send_at = now + 0.045,
+					expire_at = now + 0.35,
+				}
 				state.last_orb_cast_at = now
 				state.manual_orb_cast_at = 0
 				state.manual_orb_dir = nil
@@ -4373,6 +4471,8 @@ function H.begin_pending_cast(me, id, ent, target, pos, now, engaged)
 	local wait_cap
 	if id == "jaunt" then
 		wait_cap = math.min(0.18, 0.05 + H.ping())
+	elseif id == "phase" then
+		wait_cap = math.min(0.28, math.max(0.16, H.ping() + 0.14))
 	elseif is_chan then
 		wait_cap = 0.65
 	elseif is_item_non_chan then
@@ -4411,11 +4511,14 @@ function H.begin_pending_cast(me, id, ent, target, pos, now, engaged)
 		start_pos = H.copy_vec(Entity.GetAbsOrigin(me)),
 		is_chan = is_chan,
 		saw_channel = false,
+		from_phase = H.is_phased(me),
 	}
 end
 
 -- Returns true if still waiting for an in-flight cast / castpoint / channel
 function H.tick_pending_cast(me, now)
+	-- Finish 2-tick Curveball Illusory Orb (VECTOR_TARGET_POSITION -> CAST_POSITION) before anything else!
+	if H.tick_pending_vec_orb(me, now) then return true end
 	-- Check Linken breaker wait first (projectile-aware + ally Linken buff aware + Entity.IsAbility safe)
 	if state.pending_linken then
 		local pl = state.pending_linken
@@ -4481,6 +4584,15 @@ function H.tick_pending_cast(me, now)
 		return true
 	end
 
+	-- Special completion check for Phase Shift: NEVER exit early on CD/SecondsSinceLastUse before modifier_puck_phase_shift arrives (prevents stray MoveTo cancelling Phase Shift!)
+	if pc.id == "phase" then
+		if H.is_phased(me) or now >= pc.until_at then
+			state.pending_cast = nil
+			return false
+		end
+		return true
+	end
+
 	-- Special completion check for Blink (also works in Free Spells mode via position jump!)
 	local blink_moved = (pc.id == "blink") and pc.start_pos and Entity.GetAbsOrigin(me) and H.dist2d(Entity.GetAbsOrigin(me), pc.start_pos) > 120
 	local sec_used = (valid_ent and Ability.SecondsSinceLastUse) and (Ability.SecondsSinceLastUse(ent) or -1) or -1
@@ -4488,7 +4600,6 @@ function H.tick_pending_cast(me, now)
 		or (Ability.GetCooldown(ent) > pc.cd + 0.01)
 		or (sec_used >= 0 and sec_used <= 0.25 and (now - pc.started_at) >= 0.03)
 		or blink_moved
-		or (pc.id == "phase" and H.is_phased(me))
 		or ((pc.id == "eul" or pc.id == "wind_waker") and H.same_entity(pc.target, me) and H.is_self_cycloned(me))
 		or (pc.id == "orb" and state.orb ~= nil and (now - pc.started_at) >= 0.06)
 	if fired then
@@ -4546,6 +4657,13 @@ function H.tick_pending_cast(me, now)
 	end
 
 	if now >= pc.until_at then
+		-- Auto-detect Dota 2 "Channelled Abilities Require Hold/Stop": if an exit cast from Phase Shift timed out while still phased, enable auto STOP and break Phase Shift now!
+		if pc.from_phase and pc.id ~= "jaunt" and pc.id ~= "phase" and H.is_phased(me) then
+			state.phase_needs_stop = true
+			if valid_ent and state.item_cast_cd then state.item_cast_cd[ent] = nil end
+			H.break_phase_for_cast(me)
+			H.dbg("Phase Shift exit blocked (Channelled Requires Stop) -> auto STOP enabled!")
+		end
 		-- Seed Orb on timeout ONLY if Orb actually launched (Jaunt active or CD jumped) — prevents phantom state.orb when stunned/silenced!
 		if pc.id == "orb" and not state.orb then
 			local jaunt_ent = H.get_action_entity(me, "jaunt")
@@ -4733,9 +4851,12 @@ function H.try_self_items(me, now, allow_in_phase, in_combo, post_phase_trigger)
 						and nearby > 0
 						and ((in_combo and (closest_d <= 850 or nearby >= 2 or enemy_attacking_me or incoming_threat or hp_pct <= bkb_hp_thr + 25))
 							or ((not in_combo) and (hp_pct <= bkb_hp_thr or ((incoming_threat or enemy_attacking_me) and hp_pct <= bkb_hp_thr + 30))))
-				elseif id == "ghost" then
+				elseif id == "ghost" or id == "crellas_crozier" then
 					local scepter_shooting = H.is_scepter_coil_live(me, now) and hp_pct > bkb_hp_thr
-					fire = (not scepter_shooting) and (not NPC.HasModifier(me, "modifier_ghost_state"))
+					local already_eth = NPC.HasModifier(me, "modifier_ghost_state")
+						or NPC.HasModifier(me, "modifier_item_ethereal_blade_ethereal")
+						or NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE)
+					fire = (not scepter_shooting) and (not already_eth)
 						and nearby > 0
 						and ((in_combo and (hp_pct <= bkb_hp_thr + 15 or (enemy_attacking_me and closest_d <= 650)))
 							or ((not in_combo) and (hp_pct <= bkb_hp_thr or (enemy_attacking_me and closest_d <= 650 and hp_pct <= bkb_hp_thr + 25))))
@@ -4931,12 +5052,12 @@ function H.analyze_combat_situation(me, target, tr, tp, dist, now)
 				end
 			elseif nm == "item_blink" or nm == "item_swift_blink" or nm == "item_arcane_blink" or nm == "item_overwhelming_blink" then
 				if ready then sit.has_escape = true end
-			elseif nm == "item_force_staff" or nm == "item_hurricane_pike" or nm == "item_caduceus" then
+			elseif nm == "item_force_staff" or nm == "item_hurricane_pike" or nm == "item_caduceus" or nm:find("caduceus", 1, true) then
 				if ready then
 					sit.has_escape = true
 					sit.needs_nullifier = true
 				end
-			elseif nm == "item_ghost" or nm == "item_ethereal_blade" or nm == "item_crellas_crozier" or nm == "item_glimmer_cape"
+			elseif nm == "item_ghost" or nm == "item_ethereal_blade" or nm == "item_crellas_crozier" or nm:find("crella", 1, true) or nm:find("crozier", 1, true) or nm == "item_glimmer_cape"
 				or nm == "item_aeon_disk" or nm == "item_crimson_guard" or nm == "item_solar_crest" or nm == "item_pavise" then
 				if ready then sit.needs_nullifier = true end
 			elseif nm == "item_satanic" or nm == "item_heart" or nm == "item_bloodstone" then
@@ -5132,8 +5253,8 @@ function H.pick_smart_item(me, target, dist, tr, now, pre_spell_only, allow_in_p
 									if air_rem > 0.35 or dist > shiva_gate then
 										item_ok = false
 									end
-								elseif id == "crellas_crozier" or id == "veil" then
-									local veil_deb = (id == "veil") and (not tr.dormant) and NPC.HasModifier(target, "modifier_item_veil_of_discord_debuff")
+								elseif id == "veil" then
+									local veil_deb = (not tr.dormant) and NPC.HasModifier(target, "modifier_item_veil_of_discord_debuff")
 									if air_rem > 0.35 or dist > (r - 15) or veil_deb then
 										item_ok = false
 									end
@@ -5186,7 +5307,7 @@ function H.pick_smart_item(me, target, dist, tr, now, pre_spell_only, allow_in_p
 											score = score + 450
 										end
 										if sit.is_clustered then
-											if id == "shiva" or id == "veil" or id == "crellas_crozier" then score = score + 340
+											if id == "shiva" or id == "veil" then score = score + 340
 											elseif id == "gleipnir" then score = score + 210 end
 										end
 										if sit.is_carry_threat and eff_hard_rem <= 0.25 and id == "halberd" then
@@ -5520,8 +5641,9 @@ function H.update_orb_tracker(me, now)
 
 		local elapsed = now - state.orb.cast_time
 		local max_life = state.orb.max_life or (is_vec_orb and (state.orb.is_fountain_jaunt and 4.95 or 3.60) or 2.6)
-		-- Never drop tracked Orb while Ethereal Jaunt is still active (Curveball Fountain-Jaunt can live up to ~5.2s!)
-		if (elapsed > (max_life + (state.orb.is_curveball and 1.1 or 0.35)) and not jaunt_active)
+		-- Drop tracked Orb cleanly once Ethereal Jaunt deactivates (>=0.45s after launch), never while Jaunt is still active!
+		if (elapsed >= 0.45 and jaunt ~= nil and not jaunt_active)
+			or (elapsed > (max_life + (state.orb.is_curveball and 1.1 or 0.35)) and not jaunt_active)
 			or (elapsed > 0.95 and not jaunt_active and not found)
 			or elapsed > 5.8 then
 			state.orb = nil
@@ -5685,6 +5807,7 @@ function H.cast_self_cyclone(me, mp, now, check_escape_ui, force_eul)
 	if (not check_escape_ui) or H.is_escape_item_enabled("wind_waker") then
 		local ok_ww, ww = H.can_cast_action(me, "wind_waker", true)
 		if ok_ww and ww and H.queue_len() < 6 then
+			if state.phase_needs_stop and H.is_phased(me) then H.break_phase_for_cast(me) end
 			Ability.CastTarget(ww, me, false, false, true, K.ORDER_ID)
 			state.item_cast_cd[ww] = now + 0.16
 			H.begin_pending_cast(me, "wind_waker", ww, me, mp, now, false)
@@ -5698,6 +5821,7 @@ function H.cast_self_cyclone(me, mp, now, check_escape_ui, force_eul)
 			if (not force_eul) and ui.eul_anti_setup and ui.eul_anti_setup:Get() and H.hp_pct(me) > 25 and H.has_enemy_setup_stun(me, mp) then
 				return false, nil
 			end
+			if state.phase_needs_stop and H.is_phased(me) then H.break_phase_for_cast(me) end
 			Ability.CastTarget(eul, me, false, false, true, K.ORDER_ID)
 			state.item_cast_cd[eul] = now + 0.16
 			H.begin_pending_cast(me, "eul", eul, me, mp, now, false)
@@ -7779,12 +7903,12 @@ function H.combo_handle_phase(me, target, now)
 	return false, true
 end
 
--- Fire all ready 0-tick NO_TARGET amps (Shiva, Veil, Crella's Crozier) in a single tick with ZERO stall!
+-- Fire all ready 0-tick NO_TARGET amps (Shiva, Veil) in a single tick with ZERO stall!
 function H.combo_fire_instant_amps(ctx)
 	if not ui.items_enable:Get() or not ctx.target or not ctx.tr then return 0 end
 	if ctx.tr.invuln or ctx.tr.out_of_game or ctx.tr.immune or ctx.air_rem > 0.35 then return 0 end
 	local fired = 0
-	local ids = { "shiva", "veil", "crellas_crozier" }
+	local ids = { "shiva", "veil" }
 	for i = 1, #ids do
 		local id = ids[i]
 		local def = K.ITEMS[id]
@@ -8407,10 +8531,6 @@ function H.run_poke_combo(me, target, now)
 			local ok_vl, vl_ent = H.can_cast_action(me, "veil", false)
 			if ok_vl and vl_ent then H.cast_order(me, "veil", nil, nil, true) end
 		end
-		if H.is_hud_item_enabled("crellas_crozier", "off") and dist <= 830 then
-			local ok_cr, cr_ent = H.can_cast_action(me, "crellas_crozier", false)
-			if ok_cr and cr_ent then H.cast_order(me, "crellas_crozier", nil, nil, true) end
-		end
 		local rooted_me = H.is_rooted_or_leashed(me)
 		local r_reach = rooted_me and (r_rad - 25) or (r_dist + r_rad - 35)
 		if ok_rift and rift and dist <= r_reach then
@@ -8780,7 +8900,10 @@ function H.run_combo(me, target, now)
 	-- 5B. IMMEDIATE Post-Jaunt Wind Waker / Eul in Main Combo (fires the exact frame Ethereal Jaunt lands!)
 	if ui.elusive_use_windwaker:Get() and (state.ww_after_jaunt_until or 0) > now and (not state.orb) and not H.is_phased(me) then
 		local mp_j = Entity.GetAbsOrigin(me)
-		local ok_c, cid = mp_j and H.cast_self_cyclone(me, mp_j, now, false) or false, nil
+		local ok_c, cid = false, nil
+		if mp_j then
+			ok_c, cid = H.cast_self_cyclone(me, mp_j, now, false)
+		end
 		if ok_c then
 			state.ww_after_jaunt_until = 0
 			state.safe_casts = 0
@@ -9172,9 +9295,10 @@ end
 function H.trigger_dodge(me, mp, eta, pad, reason, allow_eul_backup, now)
 	local ok_p, phase = H.can_cast_action(me, "phase", false)
 	if ok_p and phase and H.queue_len() < 6 then
-		local sent = H.cast_order(me, "phase", nil, nil, true)
+		local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
 		if sent then
-			state.pending_cast = nil
+			state.pending_vec_orb = nil
+			H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
 			state.dodge_phase_until = now + math.max(pad or 0.22, math.max(0, eta) + 0.18)
 			H.dbg("Auto Dodge [Phase Shift]: " .. tostring(reason))
 			return true
@@ -9340,12 +9464,17 @@ function H.run_auto_dodge(me, in_active_action, now)
 				if in_active_action then
 					state.dodge_release_until = now + 0.20
 				elseif not NPC.IsAttacking(me) then
+					if state.phase_needs_stop then H.break_phase_for_cast(me) end
 					local cp = Input.GetWorldCursorPos()
 					if cp then NPC.MoveTo(me, cp, false, false, false, true, K.ORDER_ID, false) end
 				end
 			end
 		end
 		return false
+	end
+
+	if state.pending_cast and state.pending_cast.id == "phase" and now < state.pending_cast.until_at then
+		return true
 	end
 
 	if not ui.auto_dodge:Get() or H.is_self_cycloned(me) then return false end
@@ -9698,6 +9827,7 @@ end
 
 function H.run_orb_helper(me, now)
 	if state.fountain_jaunt ~= nil then return false end
+	if H.tick_pending_cast(me, now) then return false end
 	if H.is_stealth_protected(me, now) then return false end
 	if H.is_phased(me) and (state.dodge_phase_until or 0) > now then return false end
 	if not state.orb then return false end
@@ -10261,7 +10391,18 @@ function R.draw_inventory_badges(me, scr, now)
 		for slot = 0, 5 do
 			local it = NPC.GetItemByIndex(me, slot)
 			if it then
-				local info = K.HUD_ITEM_MAP[Ability.GetName(it)]
+				local iname = Ability.GetName(it) or ""
+				local info = K.HUD_ITEM_MAP[iname]
+				if not info and iname ~= "" then
+					local low = iname:lower()
+					if low:find("crella", 1, true) or low:find("crozier", 1, true) then
+						info = { id = "crellas_crozier", def = K.ITEMS.crellas_crozier, kind = "def" }
+						K.HUD_ITEM_MAP[iname] = info
+					elseif low:find("caduceus", 1, true) then
+						info = { id = "caduceus", def = K.ITEMS.caduceus, kind = "off" }
+						K.HUD_ITEM_MAP[iname] = info
+					end
+				end
 				if info then
 					nc[slot] = { info = info, on = H.is_hud_item_enabled(info.id, info.kind) }
 				end
@@ -10767,7 +10908,10 @@ function H.reset_state()
 	state.manual_orb_cast_at = 0
 	state.manual_orb_dir = nil
 	state.pending_cast = nil
+	state.pending_vec_orb = nil
 	state.pending_linken = nil
+	state.phase_needs_stop = false
+	state.last_jaunt_cast_at = 0
 	state.last_self_item_at = 0
 	state.last_neutral_save_at = 0
 	state.last_manual_t = 0
@@ -10991,6 +11135,25 @@ function H.upd_kv_set(key, val)
 	if Config and type(Config.WriteString) == "function" then
 		Config.WriteString(K.DB_KEY, key, val == nil and "" or tostring(val))
 	end
+end
+
+-- One-time config migration so newly added Escape Items (Caduceus, Crella's Crozier) enable cleanly
+-- without wiping user preferences and recover automatically if an older Umbrella MultiSelect save cleared flags.
+function H.migrate_escape_items_once()
+	if not ui.escape_items then return end
+	local done = tostring(H.upd_kv_get("esc_mig_375", "") or "")
+	if done == "1" then return end
+	local enabled = ui.escape_items:ListEnabled() or {}
+	if #enabled == 0 then
+		for _, id in ipairs(K.ESCAPE_ITEMS_ORDER) do
+			local d = K.ITEMS[id]
+			if d then ui.escape_items:Set(d.menu, true) end
+		end
+	else
+		ui.escape_items:Set(K.ITEMS.caduceus.menu, true)
+		ui.escape_items:Set(K.ITEMS.crellas_crozier.menu, true)
+	end
+	H.upd_kv_set("esc_mig_375", "1")
 end
 
 function H.upd_can_open(path)
@@ -12264,6 +12427,7 @@ function script.OnUpdate()
 	-- Death cleanup (clears stale pending casts, Linken waits, locked target, Orb & phase timers)
 	if not Entity.IsAlive(me) then
 		state.pending_cast = nil
+		state.pending_vec_orb = nil
 		state.pending_linken = nil
 		state.locked_target = nil
 		state.preview_target = nil
@@ -12293,6 +12457,7 @@ function script.OnUpdate()
 
 	H.update_enemies(me, now)
 	H.update_orb_tracker(me, now)
+	H.tick_pending_vec_orb(me, now)
 
 	local input_blocked = Input.IsInputCaptured()
 	local combo_down = (not input_blocked) and ui.combo_key:IsDown()
@@ -12480,6 +12645,12 @@ function script.OnPrepareUnitOrders(data)
 		or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET
 		or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET then
 		state.last_manual_t = now
+
+		if ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET
+			and data.ability and Entity.IsAbility(data.ability)
+			and Ability.GetName(data.ability) == K.SPELLS.jaunt.ability then
+			state.last_jaunt_cast_at = now
+		end
 
 		if ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION
 			and data.ability and Entity.IsAbility(data.ability) and data.position then
@@ -12741,5 +12912,7 @@ function script.OnParticleCreate(data)
 		state.particle_hazards[key] = { pos = H.copy_vec(pos), r = matched.r, expire_at = now + matched.dur }
 	end
 end
+
+pcall(H.migrate_escape_items_once)
 
 return script
