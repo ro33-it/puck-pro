@@ -1,4 +1,4 @@
--- Puck Pro v3.7.7 for Umbrella API v2.0
+-- Puck Pro v3.7.8 for Umbrella API v2.0
 -- Menu path: Heroes -> Hero List -> Puck Pro
 -- Pro Safe/Damage Combo (with Post-Jaunt Wind Waker/Eul), Fountain-Jaunt Refill, Priority Item Engine, 0-Tick Dodger & Escape Engine
 
@@ -302,7 +302,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Ask me",
 		pkp_upd_m_auto = "Auto",
 		pkp_upd_m_off = "Off",
-		pkp_upd_status_lbl = "v3.7.7",
+		pkp_upd_status_lbl = "v3.7.8",
 		pkp_upd_check = "Check / Update",
 		pkp_upd_check_tip = "Check GitHub for a newer version and open the update card if available.",
 		pkp_upd_changelog = "What's New",
@@ -630,7 +630,7 @@ local localization = qLocalization.new({
 		pkp_upd_m_ask = "Спрашивать",
 		pkp_upd_m_auto = "Авто",
 		pkp_upd_m_off = "Выкл",
-		pkp_upd_status_lbl = "v3.7.7",
+		pkp_upd_status_lbl = "v3.7.8",
 		pkp_upd_check = "Проверить / Обновить",
 		pkp_upd_check_tip = "Проверить новую версию на GitHub и открыть карточку обновления.",
 		pkp_upd_changelog = "Что нового",
@@ -949,7 +949,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.7.7",
+	VERSION = "v3.7.8",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -963,17 +963,30 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Разделены combo_orb_thrown_at и escape_orb_thrown_at (взаимный сброс флагов во всех запусках орбы + учёт combo_orb_thrown_at в OnLinearProjectileCreate): комбо-орба больше не маскируется под эскейп-орбу, не блокирует Frame-0 Blink / Fallen Sky при нажатии Escape, не триггерит Auto Jaunt в Orb Helper и не подхватывается Poke Combo",
-			"Убрана блокировка script.OnUpdate в H.run_auto_dodge при ожидании Phase Shift (return false вместо return true) с защитой от перезаписи pending_cast в try_self_items, try_neutral_saves и run_auto_wand_faerie",
-			"Подключена галочка Phase Shift в ui.combo_abilities (отключение в комбо не даёт Auto Dodge уводить Пака в фазу во время Combo / Coil / Poke), исправлено условие раннего выхода в шаге 1D эскейпа (Waning Rift и сейв/инвиз-предметы работают и под угрозой, если Орба/Блинк не откатываются в фазе) и убрана зависимость Auto Coil Break от ui.linkens / ui.escape_items / HUD-фильтров",
+			"Связка elusive_phase_stall теперь работает и при удержании клавиши Combo / Coil Combo (шаг 7H-3 и выход из Phase Shift в шаге 5 H.run_combo), а scepter_coil_first запускает Dream Coil с Аганимом до очереди предметов (уступая только Hex/Abyssal против готовых BKB/Manta)",
+			"Исправлены flank_refresher (не сбрасывается на одном кадре тумана или дистанции 1450–1950u, ждёт завершения Jaunt) и reengage_timer для Aegis/WK Reincarnation (кастует Dream Coil / Waning Rift в 0-й тик при удержании Combo даже при наличии другой живой цели рядом)",
+			"Добавлен троттленный отладочный трекинг (H.dbg_throttled под Debug Log) для pos_hg_fog, Trees.InRadius (диагностика ошибок/отсутствия API), pos_anti_cluster_rift, pos_threat_spacing, triangle_kite, eul_anti_setup, BKB-expiry [BKB_END] и [SCEPTER_FIRST]",
 		},
 		en = {
-			"Separated combo_orb_thrown_at and escape_orb_thrown_at (mutual reset across all Orb launchers + added combo_orb_thrown_at to OnLinearProjectileCreate): regular Combo Orbs no longer impersonate Escape Orbs, never block Frame-0 Escape Blink / Fallen Sky, never trigger Orb Helper Escape Auto-Jaunt, and are never hijacked by Poke Combo",
-			"Removed script.OnUpdate lockout inside H.run_auto_dodge while pending_cast.id == 'phase' (returns false instead of true), with pending-phase guards in try_self_items, try_neutral_saves & run_auto_wand_faerie to protect incoming Phase Shift",
-			"Wired the Phase Shift checkbox in ui.combo_abilities (unchecking skips Phase Shift inside Auto Dodge during Combo / Coil / Poke while keeping Eul/Wind Waker backup), fixed Escape Step 1D early-exit condition (Rift + escape/invis items now trigger under threat unless Orb/Blink come off CD inside Phase Shift), and decoupled Auto Coil Break from ui.linkens / ui.escape_items / HUD toggles",
+			"elusive_phase_stall now works while holding Combo / Coil Combo (Step 7H-3 and end-of-Phase exit in Step 5 of H.run_combo), and scepter_coil_first fires Aghanim's Scepter Dream Coil ahead of offensive pre-spell items (yielding only to Hex/Abyssal vs ready BKB/Manta)",
+			"Fixed flank_refresher (no longer cancels on a single fog frame or 1450-1950u gap, waits cleanly for Jaunt settle) and Aegis/WK Reincarnation reengage_timer (fires frame-0 Dream Coil / Waning Rift while holding Combo even if another live enemy is nearby)",
+			"Added throttled Debug Log telemetry (H.dbg_throttled) for pos_hg_fog, Trees.InRadius (API availability/error check), pos_anti_cluster_rift, pos_threat_spacing, triangle_kite, eul_anti_setup, [BKB_END] expiry, and [SCEPTER_FIRST]",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.7.8",
+			ru = {
+				"Связка elusive_phase_stall теперь работает и при удержании клавиши Combo / Coil Combo (шаг 7H-3 и выход из Phase Shift в шаге 5 H.run_combo), а scepter_coil_first запускает Dream Coil с Аганимом до очереди предметов (уступая только Hex/Abyssal против готовых BKB/Manta)",
+				"Исправлены flank_refresher (не сбрасывается на одном кадре тумана или дистанции 1450–1950u, ждёт завершения Jaunt) и reengage_timer для Aegis/WK Reincarnation (кастует Dream Coil / Waning Rift в 0-й тик при удержании Combo даже при наличии другой живой цели рядом)",
+				"Добавлен троттленный отладочный трекинг (H.dbg_throttled под Debug Log) для pos_hg_fog, Trees.InRadius (диагностика ошибок/отсутствия API), pos_anti_cluster_rift, pos_threat_spacing, triangle_kite, eul_anti_setup, BKB-expiry [BKB_END] и [SCEPTER_FIRST]",
+			},
+			en = {
+				"elusive_phase_stall now works while holding Combo / Coil Combo (Step 7H-3 and end-of-Phase exit in Step 5 of H.run_combo), and scepter_coil_first fires Aghanim's Scepter Dream Coil ahead of offensive pre-spell items (yielding only to Hex/Abyssal vs ready BKB/Manta)",
+				"Fixed flank_refresher (no longer cancels on a single fog frame or 1450-1950u gap, waits cleanly for Jaunt settle) and Aegis/WK Reincarnation reengage_timer (fires frame-0 Dream Coil / Waning Rift while holding Combo even if another live enemy is nearby)",
+				"Added throttled Debug Log telemetry (H.dbg_throttled) for pos_hg_fog, Trees.InRadius (API availability/error check), pos_anti_cluster_rift, pos_threat_spacing, triangle_kite, eul_anti_setup, [BKB_END] expiry, and [SCEPTER_FIRST]",
+			},
+		},
 		{
 			ver = "v3.7.7",
 			ru = {
@@ -2903,6 +2916,7 @@ local state = {
 	wave_cache_towers = {},
 	wave_cache_at = 0,
 	auto_coil_pending_until = 0,
+	dbg_cd = {},
 	upd = {
 		st = "idle",
 		latest = nil,
@@ -2987,6 +3001,28 @@ function H.dbg(msg)
 	if ui.debug and ui.debug:Get() and Log and type(Log.Write) == "function" then
 		Log.Write("[puck_pro] " .. tostring(msg))
 	end
+end
+
+function H.dbg_throttled(key, interval, msg)
+	if not (ui.debug and ui.debug:Get() and Log and type(Log.Write) == "function") then return end
+	local t = H.now()
+	if (t - (state.dbg_cd[key] or -999)) >= (interval or 0.5) then
+		state.dbg_cd[key] = t
+		Log.Write("[puck_pro] " .. tostring(msg))
+	end
+end
+
+function H.format_pos_tags(tags)
+	if not tags then return "" end
+	local parts = {}
+	if tags.hg then parts[#parts + 1] = "HG" end
+	if tags.trees then parts[#parts + 1] = "TREES" end
+	if tags.wall then parts[#parts + 1] = "WALL" end
+	if tags.anti_cluster then parts[#parts + 1] = "ANTI_CLUSTER" end
+	if tags.triangle then parts[#parts + 1] = "TRIANGLE" end
+	if tags.spacing then parts[#parts + 1] = "SPACING" end
+	if tags.hazard then parts[#parts + 1] = "HAZARD_AVOID" end
+	return table.concat(parts, "+")
 end
 
 function H.now()
@@ -5833,6 +5869,7 @@ function H.cast_self_cyclone(me, mp, now, check_escape_ui, force_eul)
 		if ok_eul and eul and H.queue_len() < 6 then
 			-- Anti-Setup Eul Guard: skip stationary self-Eul if nearby enemies have ready setup stuns (unless critical HP <= 25% or forced dodge)
 			if (not force_eul) and ui.eul_anti_setup and ui.eul_anti_setup:Get() and H.hp_pct(me) > 25 and H.has_enemy_setup_stun(me, mp) then
+				H.dbg_throttled("eul_anti_setup", 0.6, "Anti-Setup Eul Guard: skipped stationary self-Eul (enemy stun ready)")
 				return false, nil
 			end
 			if state.phase_needs_stop and H.is_phased(me) then H.break_phase_for_cast(me) end
@@ -7441,9 +7478,17 @@ function H.get_adaptive_spacing(me, target, tr, tp, base_dist, max_dist)
 		end
 	end
 	if max_threat > 0 then
-		return math.min(cap, math.max(d, max_threat))
+		local res = math.min(cap, math.max(d, max_threat))
+		if math.abs(res - d) >= 5 then
+			H.dbg_throttled("spacing_away", 0.6, string.format("Pos [Spacing]: Melee threat keep %.0fu", res))
+		end
+		return res
 	elseif want_close > 0 then
-		return math.min(d, want_close)
+		local res = math.min(d, want_close)
+		if math.abs(res - d) >= 5 then
+			H.dbg_throttled("spacing_close", 0.6, string.format("Pos [Spacing]: Close-in %.0fu", res))
+		end
+		return res
 	end
 	return d
 end
@@ -7458,6 +7503,16 @@ end
 function H.score_position(me, pt, target, tp, esc_pos, now, opts)
 	if not pt then return -1e9 end
 	opts = opts or {}
+	local tags = opts.out_tags
+	if tags then
+		tags.hg = false
+		tags.trees = false
+		tags.wall = false
+		tags.hazard = false
+		tags.spacing = false
+		tags.anti_cluster = false
+		tags.triangle = false
+	end
 	local score = 0
 	local my_team = Entity.GetTeamNum(me)
 	local enemy_fountain = (my_team == Enum.TeamNum.TEAM_RADIANT) and K.FOUNTAIN_DIRE or K.FOUNTAIN_RADIANT
@@ -7480,11 +7535,13 @@ function H.score_position(me, pt, target, tp, esc_pos, now, opts)
 		local hz = hlist[i]
 		if hz.pos and H.dist2d(pt, hz.pos) <= (hz.r + 45) then
 			score = score - 680
+			if tags then tags.hazard = true end
 		end
 	end
 	for _, ph in pairs(state.particle_hazards or {}) do
 		if ph.pos and now <= (ph.expire_at or 0) and H.dist2d(pt, ph.pos) <= (ph.r + 45) then
 			score = score - 680
+			if tags then tags.hazard = true end
 		end
 	end
 
@@ -7500,9 +7557,11 @@ function H.score_position(me, pt, target, tp, esc_pos, now, opts)
 					and ed < htr.melee_threat_r then
 					local weight = (h == target and opts.ignore_target_threat) and 0.35 or 1.0
 					score = score - (520 + (htr.melee_threat_r - ed) * 0.85) * weight
+					if tags then tags.spacing = true end
 				end
 				if anti_cluster and h ~= target and ed < 560 then
 					score = score - (560 - ed) * 0.95
+					if tags then tags.anti_cluster = true end
 				end
 			end
 		end
@@ -7514,19 +7573,28 @@ function H.score_position(me, pt, target, tp, esc_pos, now, opts)
 		local dz = pz - (tp.z or pz)
 		if dz >= 60 then
 			score = score + 260
+			if tags then tags.hg = true end
 		elseif dz <= -60 then
 			score = score - 95
 		end
 		if Trees and type(Trees.InRadius) == "function" then
 			local ok_t, tlist = pcall(Trees.InRadius, pt, 240, true)
-			if ok_t and type(tlist) == "table" and #tlist >= 2 then
-				score = score + 145
+			if ok_t and type(tlist) == "table" then
+				if #tlist >= 2 then
+					score = score + 145
+					if tags then tags.trees = true end
+				end
+			elseif not ok_t then
+				H.dbg_throttled("trees_api_err", 10.0, "Pos [HG/Fog]: Trees.InRadius error: " .. tostring(tlist))
 			end
+		else
+			H.dbg_throttled("trees_api_miss", 15.0, "Pos [HG/Fog]: Trees.InRadius unavailable in API")
 		end
 		if GridNav and type(GridNav.IsTraversable) == "function" then
 			local mid = Vector((pt.x + tp.x) * 0.5, (pt.y + tp.y) * 0.5, pz)
 			if not GridNav.IsTraversable(mid) then
 				score = score + 95
+				if tags then tags.wall = true end
 			end
 		end
 	end
@@ -7539,6 +7607,7 @@ function H.score_position(me, pt, target, tp, esc_pos, now, opts)
 		if diff > math.pi then diff = (math.pi * 2) - diff end
 		if diff >= 1.55 and diff <= 2.65 then
 			score = score + 230
+			if tags then tags.triangle = true end
 		elseif diff < 0.70 then
 			score = score - 150
 		end
@@ -7560,7 +7629,9 @@ function H.find_best_blink_pos(me, mp, target, tr, pred_tp, desired_off, b_range
 	local base_ang = H.atan2(mp.y - pred_tp.y, mp.x - pred_tp.x)
 	local best_pt, best_sc = nil, -1e9
 	local step = (math.pi * 2) / 12
-	local opts = { use_hg_fog = true, use_triangle = (use_triangle == true), anti_cluster = true }
+	local dbg_on = (ui.debug and ui.debug:Get()) == true
+	local best_tag_str = ""
+	local opts = { use_hg_fog = true, use_triangle = (use_triangle == true), anti_cluster = true, out_tags = dbg_on and {} or nil }
 
 	for i = 0, 11 do
 		local ang = base_ang + i * step
@@ -7577,11 +7648,15 @@ function H.find_best_blink_pos(me, mp, target, tr, pred_tp, desired_off, b_range
 				if sc > best_sc then
 					best_sc = sc
 					best_pt = cand
+					if dbg_on then best_tag_str = H.format_pos_tags(opts.out_tags) end
 				end
 			end
 		end
 	end
 
+	if best_pt and dbg_on and best_tag_str ~= "" then
+		H.dbg_throttled("pos_blink", 0.5, "Pos [Blink]: " .. best_tag_str)
+	end
 	if not best_pt then
 		local pred_d = H.dist2d(mp, pred_tp)
 		local jump_d = math.min(math.max(0, pred_d - off), max_b)
@@ -7656,7 +7731,9 @@ function H.combo_safe_flank_pos(me, mp, tp, esc_pos, desired_dist, target)
 		local base_ang = H.atan2(mp.y - tp.y, mp.x - tp.x)
 		local best_pt, best_sc = nil, -1e9
 		local step = (math.pi * 2) / 8
-		local opts = { use_hg_fog = true, use_triangle = true, anti_cluster = true }
+		local dbg_on = (ui.debug and ui.debug:Get()) == true
+		local best_tag_str = ""
+		local opts = { use_hg_fog = true, use_triangle = true, anti_cluster = true, out_tags = dbg_on and {} or nil }
 		for i = 0, 7 do
 			local ang = base_ang + i * step
 			local cx = tp.x + math.cos(ang) * d_want
@@ -7667,10 +7744,16 @@ function H.combo_safe_flank_pos(me, mp, tp, esc_pos, desired_dist, target)
 				if sc > best_sc then
 					best_sc = sc
 					best_pt = cand
+					if dbg_on then best_tag_str = H.format_pos_tags(opts.out_tags) end
 				end
 			end
 		end
-		if best_pt then return best_pt end
+		if best_pt then
+			if dbg_on and best_tag_str ~= "" then
+				H.dbg_throttled("pos_flank", 0.6, "Pos [Flank]: " .. best_tag_str)
+			end
+			return best_pt
+		end
 	end
 
 	local ax, ay, al = H.norm2d(mp.x - tp.x, mp.y - tp.y)
@@ -8084,7 +8167,8 @@ function H.combo_cast_coil(ctx)
 		state.coil_cast_at = ctx.now
 		H.begin_pending_cast(ctx.me, "coil", sent_ent, ctx.target, used_pos, ctx.now, true)
 		H.combo_mark_safe_cast(ctx.now, "coil")
-		H.dbg("Combo: Dream Coil x" .. hit_count .. " [" .. (ctx.sit and ctx.sit.label or "STD") .. "]")
+		local extra_c = (bkb_expiring and " [BKB_END]" or "") .. ((ctx.has_scepter and ui.scepter_coil_first:Get()) and " [SCEPTER_FIRST]" or "")
+		H.dbg("Combo: Dream Coil x" .. hit_count .. " [" .. (ctx.sit and ctx.sit.label or "STD") .. "]" .. extra_c)
 		return true
 	end
 	return false
@@ -8137,7 +8221,9 @@ function H.combo_cast_rift(ctx)
 			or { 0, 0.45, -0.45, 0.90, -0.90 }
 		local fracs = use_smart_hop and { 1.0, 0.58 } or { 1.0, 0.78, 0.56, 0.34 }
 		local max_hop = math.max(50, ctx.r_dist - 10)
-		local hop_opts = { use_hg_fog = true, use_triangle = false, anti_cluster = (ui.pos_anti_cluster_rift and ui.pos_anti_cluster_rift:Get()), ignore_target_threat = false }
+		local dbg_on = use_smart_hop and (ui.debug and ui.debug:Get()) == true
+		local best_tag_str = ""
+		local hop_opts = { use_hg_fog = true, use_triangle = false, anti_cluster = (ui.pos_anti_cluster_rift and ui.pos_anti_cluster_rift:Get()), ignore_target_threat = false, out_tags = dbg_on and {} or nil }
 		for _, ang in ipairs(angles) do
 			local ca, sa = math.cos(ang), math.sin(ang)
 			local rx, ry = ax * ca - ay * sa, ax * sa + ay * ca
@@ -8155,11 +8241,15 @@ function H.combo_cast_rift(ctx)
 							if sc > best_score then
 								best_score = sc
 								best_pt = cand
+								if dbg_on then best_tag_str = H.format_pos_tags(hop_opts.out_tags) end
 							end
 						end
 					end
 				end
 			end
+		end
+		if best_pt and dbg_on and best_tag_str ~= "" then
+			H.dbg_throttled("pos_rift", 0.5, "Pos [Rift]: " .. best_tag_str)
 		end
 		if best_pt then
 			cast_pt = best_pt
@@ -8191,7 +8281,7 @@ function H.combo_cast_rift(ctx)
 	if sent then
 		H.begin_pending_cast(ctx.me, "rift", sent_ent, ctx.target, used_pos, ctx.now, true)
 		H.combo_mark_safe_cast(ctx.now, "rift")
-		H.dbg(ui.safe_rift_hop:Get() and "Combo: Back-Hop Waning Rift" or "Combo: Waning Rift")
+		H.dbg((ui.safe_rift_hop:Get() and "Combo: Back-Hop Waning Rift" or "Combo: Waning Rift") .. (bkb_expiring and " [BKB_END]" or ""))
 		return true
 	end
 	return false
@@ -8330,7 +8420,7 @@ function H.try_off_target_control(ctx)
 end
 
 -- Feature 9: Aegis / Wraith King Reincarnation Re-Engage Window (holds flank spacing & fires frame-0 Coil + Rift!)
-function H.handle_reincarnation_window(me, now)
+function H.handle_reincarnation_window(me, now, cast_only)
 	if not ui.reengage_timer or not ui.reengage_timer:Get() then return false end
 	local mp = Entity.GetAbsOrigin(me)
 	if not mp then return false end
@@ -8391,9 +8481,14 @@ function H.handle_reincarnation_window(me, now)
 				end
 			end
 		end
-		return true
+		return (cast_only ~= true)
 	end
 
+	if cast_only then
+		return false
+	end
+
+	H.dbg_throttled("reinc_hold", 1.0, string.format("Re-Engage Timer: holding flank (%.2fs)", best_rem))
 	if now - state.last_move_at >= 0.14 and H.queue_len() < 2 then
 		local hold_pt = H.combo_safe_flank_pos(me, mp, rpos, esc_pos, 560, best_rec.unit)
 		if hold_pt and H.dist2d(mp, hold_pt) >= 75 then
@@ -8734,6 +8829,7 @@ function H.run_combo_pro(ctx)
 			if hold_pt then
 				NPC.MoveTo(ctx.me, hold_pt, false, false, false, false, K.ORDER_ID, false)
 				state.last_move_at = ctx.now
+				H.dbg_throttled("bkb_kite", 0.6, string.format("Re-Engage Timer: kiting enemy BKB (%.2fs)", math.max(0, (ctx.tr.bkb_end or 0) - ctx.now)))
 				H.control_units(ctx.me, ctx.target, ctx.now)
 				return
 			end
@@ -8759,9 +8855,33 @@ function H.run_combo_pro(ctx)
 			if H.combo_cast_rift(ctx) then return end
 		end
 	end
+	-- 7B-0. Scepter Coil-First Priority: fire Dream Coil before pre-spell items (Orchid/Ethereal/etc.),
+	-- yielding only to Hex/Abyssal in range when an unlocked target has ready BKB/Manta!
+	if scepter_coil_now then
+		local need_hex_vs_bkb = false
+		if (not ctx.target_locked) and (not sit.is_channeling) and sit.has_bkb_or_manta then
+			local h_ids = { "hex", "abyssal" }
+			for hi = 1, #h_ids do
+				local hid = h_ids[hi]
+				if H.is_hud_item_enabled(hid, "off") and not (state.safe_used and state.safe_used[hid]) then
+					local ok_h, hent = H.can_cast_action(ctx.me, hid, ctx.break_phase)
+					if ok_h and hent and not H.shield_blocks_action(ctx.me, hid, hent, K.ITEMS[hid], ctx.target, ctx.tr, ctx.now) then
+						if ctx.dist <= (H.spell_cast_range(ctx.me, hent, K.ITEMS[hid], hid) + 15) then
+							need_hex_vs_bkb = true
+							break
+						end
+					end
+				end
+			end
+		end
+		if not need_hex_vs_bkb then
+			if H.combo_cast_coil(ctx) then return end
+		end
+	end
+
 	if H.combo_cast_item_pass(ctx, true, false) then return end
 
-	-- 7C. Scepter Coil-First Priority (fires Coil immediately before Rift/Ethereal/Orb!)
+	-- 7C. Scepter Coil-First fallback (fires Coil right after Hex/Abyssal anti-BKB opener, before Rift/Ethereal/Orb!)
 	if scepter_coil_now then
 		if H.combo_cast_coil(ctx) then return end
 	end
@@ -8850,11 +8970,25 @@ function H.run_combo_pro(ctx)
 		if H.combo_cast_reposition_blink(ctx, false, false) then return end
 	end
 
-	-- 7H-3. Direct Self Wind Waker / Eul during Scepter Coil (>=1.5s remaining) when no Orb/Blink reposition is taking us out
+	-- 7H-3. Scepter Coil Phase Shift -> Self Wind Waker / Eul while holding Combo (respects elusive_phase_stall!)
 	local ww_ready = use_ww and (H.can_cast_action(ctx.me, "wind_waker", true) or H.can_cast_action(ctx.me, "eul", true))
 	local under_threat_ww = ctx.nearby_enemies >= 2 or ctx.incoming_threat or ctx.enemy_attacking_near or (ctx.closest_enemy_d <= 540 and ctx.hard_rem <= 0.25)
 	local want_direct_self_ww = (not state.orb) and (not ctx.ok_blink) and ww_ready and ctx.scepter_coil_active and under_threat_ww
 	if want_direct_self_ww and (not H.combo_dagon_waiting(ctx)) and not H.is_phased(ctx.me) then
+		local phase_not_used = ((state.coil_cast_at or 0) > 0 and (state.auto_scepter_phase_at or 0) < (state.coil_cast_at or 0))
+			or ((state.coil_cast_at or 0) == 0 and (ctx.now - (state.auto_scepter_phase_at or 0)) >= 7.0)
+		if ui.elusive_phase_stall:Get() and ui.combo_abilities:Get(K.SPELLS.phase.menu) and phase_not_used then
+			local ok_p, phase = H.can_cast_action(ctx.me, "phase", false)
+			if ok_p and phase then
+				local sent_p, ent_p = H.cast_order(ctx.me, "phase", nil, nil, true)
+				if sent_p then
+					state.auto_scepter_phase_at = ctx.now
+					H.begin_pending_cast(ctx.me, "phase", ent_p, nil, nil, ctx.now, false)
+					H.dbg("Combo: Scepter Coil -> Phase Shift (then Wind Waker / Eul)!")
+					return
+				end
+			end
+		end
 		local ok_c, cid = H.cast_self_cyclone(ctx.me, ctx.mp, ctx.now, false)
 		if ok_c then
 			state.ww_after_jaunt_until = 0
@@ -8925,9 +9059,24 @@ function H.run_combo(me, target, now)
 		return
 	end
 
-	-- 5. Active Phase Shift controller (holds during active dodge Phase Shift and respects keep_phase)
+	-- 5. Active Phase Shift controller (holds during active dodge Phase Shift, chains Scepter Coil -> Wind Waker/Eul at phase end)
 	local phase_handled, break_phase = H.combo_handle_phase(me, target, now)
-	if phase_handled then return end
+	if phase_handled then
+		if ui.elusive_use_windwaker:Get() and H.is_phased(me) and H.phase_remaining(me) <= (0.18 + H.ping())
+			and H.is_scepter_coil_live(me, now) then
+			local mp_p = Entity.GetAbsOrigin(me)
+			if mp_p then
+				local ok_c, cid = H.cast_self_cyclone(me, mp_p, now, false)
+				if ok_c then
+					state.ww_after_jaunt_until = 0
+					state.safe_casts = 0
+					state.safe_used = {}
+					H.dbg("Combo: Scepter Coil Phase Shift -> Self " .. tostring(cid) .. "!")
+				end
+			end
+		end
+		return
+	end
 
 	-- 5B. IMMEDIATE Post-Jaunt Wind Waker / Eul in Main Combo (fires the exact frame Ethereal Jaunt lands!)
 	if ui.elusive_use_windwaker:Get() and (state.ww_after_jaunt_until or 0) > now and (not state.orb) and not H.is_phased(me) then
@@ -8948,7 +9097,7 @@ function H.run_combo(me, target, now)
 		end
 	end
 
-	-- 5C. IMMEDIATE Flank Refresher right after landing on safe flank (verifies live target <=1450u & mana budget!)
+	-- 5C. IMMEDIATE Flank Refresher right after landing on safe flank (allows brief fog & <=1950u refreshed Blink+Coil range!)
 	if (state.refresher_after_flank_until or 0) > now and not H.is_phased(me) then
 		local tr_r = target and state.enemies[target] or nil
 		local tp_r = (target and tr_r) and H.target_pos(target, tr_r) or nil
@@ -8958,8 +9107,17 @@ function H.run_combo(me, target, now)
 		local ref_cost = (ref_ent and Ability.GetManaCost(ref_ent)) or 325
 		if ref_cost <= 0 and ref_ent and Ability.GetName(ref_ent) ~= "item_refresher_shard" then ref_cost = 325 end
 		local can_afford = NPC.GetMana(me) >= (ref_cost + 200)
-		if ok_ref and ref_ent and can_afford and target and tr_r and tr_r.alive and not tr_r.dormant
-			and Entity.GetHealth(target) > 260 and d_r <= 1450 then
+		local fog_lim = math.max(0.6, ui.fog_combo_time:Get() or 0)
+		local fog_ok = tr_r ~= nil and ((not tr_r.dormant) or ((now - (tr_r.last_seen or 0)) <= fog_lim))
+		local hard_abort = (not ok_ref) or (not ref_ent) or (not can_afford)
+			or (tr_r ~= nil and not tr_r.alive)
+			or (tr_r ~= nil and not tr_r.dormant and Entity.GetHealth(target) <= 260)
+			or (tr_r ~= nil and not fog_ok)
+			or (tp_r ~= nil and d_r > 1950)
+		if hard_abort then
+			state.refresher_after_flank_until = 0
+			H.dbg(string.format("Flank Refresher: cancelled (ok=%s mana=%s fog=%s d=%.0f)", tostring(ok_ref), tostring(can_afford), tostring(fog_ok), d_r < 99999 and d_r or -1))
+		elseif target and tr_r and fog_ok and d_r <= 1950 then
 			local sent_r, ent_r = H.cast_order(me, "refresher", nil, nil, true)
 			if sent_r then
 				state.refresher_after_flank_until = 0
@@ -8970,8 +9128,6 @@ function H.run_combo(me, target, now)
 				H.dbg("Flank Refresher: Popped Refresher from safe flank -> Round 2!")
 				return
 			end
-		else
-			state.refresher_after_flank_until = 0
 		end
 	end
 
@@ -8983,10 +9139,13 @@ function H.run_combo(me, target, now)
 	local tr = target and state.enemies[target] or nil
 	local tp = (target and tr) and H.target_pos(target, tr) or nil
 	if not target or not tr or not tp then
-		if H.handle_reincarnation_window(me, now) then return end
+		if H.handle_reincarnation_window(me, now, false) then return end
 		H.try_attack_or_move(me, nil, nil, now, break_phase, false)
 		return
 	end
+
+	-- 7B. Frame-0 Aegis / Reincarnation Coil/Rift even when another live enemy is nearby!
+	if H.handle_reincarnation_window(me, now, true) then return end
 
 	-- 8. Build unified live combat context & run Unified Pro Combo!
 	local ctx = H.combo_build_ctx(me, target, now, break_phase)
@@ -11003,6 +11162,7 @@ function H.reset_state()
 	state.wave_cache_towers = {}
 	state.wave_cache_at = 0
 	state.auto_coil_pending_until = 0
+	state.dbg_cd = {}
 	R.inv_badge_cache_at = -1
 end
 

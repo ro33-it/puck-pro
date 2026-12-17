@@ -1,3 +1,13 @@
+[v3.7.8]
+ru:
+- Связка elusive_phase_stall теперь работает и при удержании клавиши Combo / Coil Combo (шаг 7H-3 и выход из Phase Shift в шаге 5 H.run_combo), а scepter_coil_first запускает Dream Coil с Аганимом до очереди предметов (уступая только Hex/Abyssal против готовых BKB/Manta)
+- Исправлены flank_refresher (не сбрасывается на одном кадре тумана или дистанции 1450–1950u, ждёт завершения Jaunt) и reengage_timer для Aegis/WK Reincarnation (кастует Dream Coil / Waning Rift в 0-й тик при удержании Combo даже при наличии другой живой цели рядом)
+- Добавлен троттленный отладочный трекинг (H.dbg_throttled под Debug Log) для pos_hg_fog, Trees.InRadius (диагностика ошибок/отсутствия API), pos_anti_cluster_rift, pos_threat_spacing, triangle_kite, eul_anti_setup, BKB-expiry [BKB_END] и [SCEPTER_FIRST]
+en:
+- elusive_phase_stall now works while holding Combo / Coil Combo (Step 7H-3 and end-of-Phase exit in Step 5 of H.run_combo), and scepter_coil_first fires Aghanim's Scepter Dream Coil ahead of offensive pre-spell items (yielding only to Hex/Abyssal vs ready BKB/Manta)
+- Fixed flank_refresher (no longer cancels on a single fog frame or 1450-1950u gap, waits cleanly for Jaunt settle) and Aegis/WK Reincarnation reengage_timer (fires frame-0 Dream Coil / Waning Rift while holding Combo even if another live enemy is nearby)
+- Added throttled Debug Log telemetry (H.dbg_throttled) for pos_hg_fog, Trees.InRadius (API availability/error check), pos_anti_cluster_rift, pos_threat_spacing, triangle_kite, eul_anti_setup, [BKB_END] expiry, and [SCEPTER_FIRST]
+
 [v3.7.7]
 ru:
 - Разделены combo_orb_thrown_at и escape_orb_thrown_at (взаимный сброс флагов во всех запусках орбы + учёт combo_orb_thrown_at в OnLinearProjectileCreate): комбо-орба больше не маскируется под эскейп-орбу, не блокирует Frame-0 Blink / Fallen Sky при нажатии Escape, не триггерит Auto Jaunt в Orb Helper и не подхватывается Poke Combo
