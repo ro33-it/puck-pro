@@ -1,3 +1,8 @@
+[v3.8.8]
+ru:
+- Автоматическое отключение биндов Puck Pro (ui.combo_key, ui.coil_key, ui.escape_key, ui.fountain_jaunt_key, ui.wave_clear_key) в refresh_disabled() и OnUpdate при игре на другом герое (отличном от npc_dota_hero_puck); в меню и при выборе Puck бинды снова активны
+en:
+- Automatically disables Puck Pro keybinds (ui.combo_key, ui.coil_key, ui.escape_key, ui.fountain_jaunt_key, ui.wave_clear_key) in refresh_disabled() and OnUpdate when the local in-game hero is not npc_dota_hero_puck; restores them in the main menu and on Puck
 [v3.8.7]
 ru:
 - Добавлено крупное красное уведомление на пол-экрана «ВЫКЛЮЧИ ОСНОВНОЙ СКРИПТ!» (R.draw_builtin_warning + H.check_builtin_puck_conflict), если одновременно с Puck Pro включён стандартный скрипт Puck в Umbrella

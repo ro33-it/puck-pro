@@ -961,7 +961,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.7",
+	VERSION = "v3.8.8",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -975,15 +975,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Добавлен крупный красный баннер на пол-экрана «ВЫКЛЮЧИ ОСНОВНОЙ СКРИПТ!» (R.draw_builtin_warning + H.check_builtin_puck_conflict), если одновременно с Puck Pro включён встроенный скрипт Puck в Umbrella",
-			"Удалён режим «Харасс без ульта (Poke Combo)» и бинд ui.poke_key из меню и обработчика комбо",
+			"Автоматическое отключение биндов Puck Pro (ui.combo_key, ui.coil_key, ui.escape_key, ui.fountain_jaunt_key, ui.wave_clear_key) в refresh_disabled() и OnUpdate, когда в матче выбран любой герой кроме Puck (K.HERO_NAME); в главном меню и при игре на Puck бинды снова активны",
 		},
 		en = {
-			"Added a half-screen red warning banner (R.draw_builtin_warning + H.check_builtin_puck_conflict) whenever Umbrella's built-in Puck script is enabled alongside Puck Pro",
-			"Removed the unused Poke / Harass Combo (No Coil) mode and ui.poke_key bind from the menu and combat loop",
+			"Automatically disables Puck Pro keybinds (ui.combo_key, ui.coil_key, ui.escape_key, ui.fountain_jaunt_key, ui.wave_clear_key) via refresh_disabled() and OnUpdate when the local in-game hero does not match K.HERO_NAME (npc_dota_hero_puck); restores them in the main menu and on Puck",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.8",
+			ru = {
+				"Автоматическое отключение биндов Puck Pro (ui.combo_key, ui.coil_key, ui.escape_key, ui.fountain_jaunt_key, ui.wave_clear_key) в refresh_disabled() и OnUpdate, когда в матче выбран любой герой кроме Puck (K.HERO_NAME); в главном меню и при игре на Puck бинды снова активны",
+			},
+			en = {
+				"Automatically disables Puck Pro keybinds (ui.combo_key, ui.coil_key, ui.escape_key, ui.fountain_jaunt_key, ui.wave_clear_key) via refresh_disabled() and OnUpdate when the local in-game hero does not match K.HERO_NAME (npc_dota_hero_puck); restores them in the main menu and on Puck",
+			},
+		},
 		{
 			ver = "v3.8.7",
 			ru = {
@@ -2983,8 +2990,21 @@ do
 	ui.inv_ctrl_toggle = g_hud:Switch("pkp_inv_ctrl_toggle", false, "\u{f023}")
 	ui.inv_ctrl_toggle:ToolTip("pkp_inv_ctrl_toggle_tip")
 
+	local function is_hero_ok_for_binds()
+		if Engine and type(Engine.IsInGame) == "function" and Engine.IsInGame()
+			and Heroes and type(Heroes.GetLocal) == "function" then
+			local me = Heroes.GetLocal()
+			if me and Entity and type(Entity.IsEntity) == "function" and Entity.IsEntity(me)
+				and NPC and type(NPC.GetUnitName) == "function" then
+				return NPC.GetUnitName(me) == K.HERO_NAME
+			end
+		end
+		return true
+	end
+
 	local function refresh_disabled()
 		local on = ui.enable:Get()
+		local binds_on = on and is_hero_ok_for_binds()
 		local items_on = on and ui.items_enable:Get()
 		local neu_on = on and ui.neutrals_enable:Get()
 		local coil_on = on and ui.auto_coil:Get()
@@ -2998,8 +3018,8 @@ do
 		ui.manual_pause:Disabled(not on)
 		ui.fog_combo_time:Disabled(not on)
 		ui.keep_phase:Disabled(not on)
-		ui.combo_key:Disabled(not on)
-		ui.coil_key:Disabled(not on)
+		ui.combo_key:Disabled(not binds_on)
+		ui.coil_key:Disabled(not binds_on)
 		ui.full_dmg_eblade_first:Disabled(not on)
 		ui.scepter_coil_first:Disabled(not on)
 		ui.scepter_block_eblade:Disabled(not on)
@@ -3048,9 +3068,9 @@ do
 		ui.neutral_off:Disabled(not neu_on)
 		ui.neutral_def:Disabled(not neu_on)
 
-		ui.escape_key:Disabled(not on)
-		ui.fountain_jaunt_key:Disabled(not on)
-		ui.wave_clear_key:Disabled(not on)
+		ui.escape_key:Disabled(not binds_on)
+		ui.fountain_jaunt_key:Disabled(not binds_on)
+		ui.wave_clear_key:Disabled(not binds_on)
 		ui.escape_dir:Disabled(not on)
 		ui.escape_items:Disabled(not on)
 		ui.escape_phase_blink:Disabled(not on)
@@ -3211,6 +3231,7 @@ local state = {
 	builtin_puck_widget = nil,
 	builtin_puck_conflict = false,
 	builtin_puck_chk_at = -99,
+	last_binds_hero_ok = nil,
 	last_orb_vec_end = nil,
 	refresher_after_flank_until = 0,
 	off_target_cc_at = 0,
@@ -13754,9 +13775,17 @@ function script.OnUnitInventoryUpdated()
 end
 
 function script.OnUpdate()
+	local in_game = Engine.IsInGame()
+	local me = in_game and Heroes.GetLocal() or nil
+	local hero_ok = (not in_game) or (not me) or H.is_puck(me)
+	if state.last_binds_hero_ok ~= hero_ok then
+		state.last_binds_hero_ok = hero_ok
+		if ui.refresh_disabled then
+			ui.refresh_disabled()
+		end
+	end
 	if not ui.enable:Get() then return end
-	if not Engine.IsInGame() then return end
-	local me = Heroes.GetLocal()
+	if not in_game then return end
 	if not me or not H.is_puck(me) then return end
 
 	-- Death cleanup (clears stale pending casts, Linken waits, locked target, Orb & phase timers)
