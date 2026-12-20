@@ -1,3 +1,12 @@
+[v3.8.1]
+ru:
+- Расширен радиус доджа Bex Engorge (bex_engorge: 470u в скане каста и 420u в частицах), чтобы ловить каст на дистанции 420–470u с учётом AoE-бонусов
+- Устранён двойной ордер Phase Shift на Active Bex Shriek (защитный интервал 0.35с в H.trigger_dodge) и добавлена дедупликация повторных частиц (в т.ч. bex_cosmic_horrors в окне 0.40с без подмены на позицию кастера + защита от radius/color CP1 в OnParticleUpdate)
+- Добавлены недостающие паттерны имён частиц в K.LINEAR_PROJ_RADIUS: silence_wave (волна Drow Ranger drow_silence_wave.vpcf → 260u), multishot, crypt_swarm и pudge_meathook
+en:
+- Expanded Bex Engorge dodge radius (bex_engorge: 470u in cast scan and 420u in particle patterns) to catch 420-470u casts reliably
+- Eliminated double Phase Shift order spam on Active Bex Shriek (0.35s guard in H.trigger_dodge) and added particle deduplication (0.40s window for bex_cosmic_horrors without falling back to caster origin + radius/color CP1 guard in OnParticleUpdate)
+- Added missing projectile particle patterns to K.LINEAR_PROJ_RADIUS: silence_wave (Drow Ranger drow_silence_wave.vpcf -> 260u), multishot, crypt_swarm, and pudge_meathook
 [v3.8.0]
 ru:
 - Усилен Auto Phase Shift Dodger с полной поддержкой нового героя Bex (npc_dota_hero_bex), а также Largo, Kez, Ringmaster и Dawnbreaker: добавлены касты (Cosmic Horrors с отложенным прилётом, Shriek с широким конусом и удержанием в фазе при канале, Howling Mass, Engorge, Tendril / Tendril Strike) и паттерны модификаторов/частиц (включая мгновенный захват Eldritch Grasp)

@@ -949,7 +949,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.0",
+	VERSION = "v3.8.1",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -963,17 +963,30 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Усилен Auto Phase Shift Dodger с полной поддержкой нового героя Bex (npc_dota_hero_bex), а также Largo, Kez, Ringmaster и Dawnbreaker: добавлены касты (Cosmic Horrors с отложенным прилётом, Shriek с широким конусом и удержанием в фазе при канале, Howling Mass, Engorge, Tendril / Tendril Strike) и паттерны модификаторов/частиц (включая мгновенный захват Eldritch Grasp)",
-			"Добавлен динамический классификатор неизвестных вражеских скиллов (H.classify_enemy_cast) с чёрным списком K.NON_DODGE_ENEMY_CASTS и кэшированием, скан саммонов/вардов (npc_dota_bex_tendril, Stone Form, нейтралы) и адаптивный угол доджа (H.cast_angle_ok) для широких AoE и конусов",
-			"Добавлены коллбэки OnProjectileLoc (навесные AoE-снаряды), OnModifierCreate (мгновенные захваты/дебаффы и ауры с 0 cast point) и OnParticleUpdate (уточнение точки взрыва), а также перенесена проверка K.PARTICLE_DODGE_PATTERNS независимо от настроек позиционирования и расширены радиусы линейных волн (K.LINEAR_PROJ_RADIUS)",
+			"Расширен радиус доджа Bex Engorge (bex_engorge: 470u в скане каста и 420u в частицах), чтобы ловить каст на дистанции 420–470u с учётом AoE-бонусов",
+			"Устранён двойной ордер Phase Shift на Active Bex Shriek (защитный интервал 0.35с в H.trigger_dodge) и добавлена дедупликация повторных частиц (в т.ч. bex_cosmic_horrors в окне 0.40с без подмены на позицию кастера + cp 0/1/2 в OnParticleUpdate)",
+			"Добавлены недостающие паттерны имён частиц в K.LINEAR_PROJ_RADIUS: silence_wave (волна Drow Ranger drow_silence_wave.vpcf → 260u), multishot, crypt_swarm и pudge_meathook",
 		},
 		en = {
-			"Upgraded Auto Phase Shift Dodger with full support for new hero Bex (npc_dota_hero_bex) plus Largo, Kez, Ringmaster, and Dawnbreaker: explicit casts (Cosmic Horrors delayed landing, Shriek wide cone & channel hold, Howling Mass, Engorge, Tendril / Tendril Strike) and modifier/particle patterns (including instant Eldritch Grasp latch)",
-			"Added dynamic unknown-spell classifier (H.classify_enemy_cast) with K.NON_DODGE_ENEMY_CASTS blacklist and memoization, non-hero summon/ward cast scanning (npc_dota_bex_tendril, Stone Form, neutrals), and distance-adaptive facing check (H.cast_angle_ok) for wide AoEs and cones",
-			"Added OnProjectileLoc (lobbed ground projectiles), OnModifierCreate (instant-latch debuffs & zero-cast-point enemy auras), and OnParticleUpdate (live impact position updates); decoupled K.PARTICLE_DODGE_PATTERNS from positioning toggles and added wide linear wave radii (K.LINEAR_PROJ_RADIUS)",
+			"Expanded Bex Engorge dodge radius (bex_engorge: 470u in cast scan and 420u in particle patterns) to catch 420-470u casts reliably",
+			"Eliminated double Phase Shift order spam on Active Bex Shriek (0.35s guard in H.trigger_dodge) and added particle deduplication (0.40s window for bex_cosmic_horrors without falling back to caster origin + controlPoint 0/1/2 in OnParticleUpdate)",
+			"Added missing projectile particle patterns to K.LINEAR_PROJ_RADIUS: silence_wave (Drow Ranger drow_silence_wave.vpcf -> 260u), multishot, crypt_swarm, and pudge_meathook",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.1",
+			ru = {
+				"Расширен радиус доджа Bex Engorge (bex_engorge: 470u в скане каста и 420u в частицах), чтобы ловить каст на дистанции 420–470u с учётом AoE-бонусов",
+				"Устранён двойной ордер Phase Shift на Active Bex Shriek (защитный интервал 0.35с в H.trigger_dodge) и добавлена дедупликация повторных частиц (в т.ч. bex_cosmic_horrors в окне 0.40с без подмены на позицию кастера + cp 0/1/2 в OnParticleUpdate)",
+				"Добавлены недостающие паттерны имён частиц в K.LINEAR_PROJ_RADIUS: silence_wave (волна Drow Ranger drow_silence_wave.vpcf → 260u), multishot, crypt_swarm и pudge_meathook",
+			},
+			en = {
+				"Expanded Bex Engorge dodge radius (bex_engorge: 470u in cast scan and 420u in particle patterns) to catch 420-470u casts reliably",
+				"Eliminated double Phase Shift order spam on Active Bex Shriek (0.35s guard in H.trigger_dodge) and added particle deduplication (0.40s window for bex_cosmic_horrors without falling back to caster origin + controlPoint 0/1/2 in OnParticleUpdate)",
+				"Added missing projectile particle patterns to K.LINEAR_PROJ_RADIUS: silence_wave (Drow Ranger drow_silence_wave.vpcf -> 260u), multishot, crypt_swarm, and pudge_meathook",
+			},
+		},
 		{
 			ver = "v3.8.0",
 			ru = {
@@ -2031,7 +2044,7 @@ local K = {
 		bex_cosmic_horrors = { r = 1120, dir = true, min_cos = 0.45, delay = 0.72, aoe_r = 320 },
 		bex_shriek = { r = 1180, dir = true, min_cos = 0.42, hold_dur = 0.55 },
 		bex_howling_mass = { r = 420, dir = false },
-		bex_engorge = { r = 415, dir = false, hold_dur = 0.38 },
+		bex_engorge = { r = 470, dir = false, hold_dur = 0.38 },
 		bex_tendril = { r = 960, dir = true, min_cos = 0.45 },
 		bex_tendril_strike = { r = 860, dir = true, min_cos = 0.45 },
 		-- Largo (npc_dota_hero_largo, HeroID 155)
@@ -2067,7 +2080,10 @@ local K = {
 		{ pat = "shockwave", r = 220 },
 		{ pat = "dragon_slave", r = 220 },
 		{ pat = "carrion_swarm", r = 260 },
+		{ pat = "crypt_swarm", r = 260 },
 		{ pat = "wave_of_silence", r = 260 },
+		{ pat = "silence_wave", r = 260 },
+		{ pat = "multishot", r = 115 },
 		{ pat = "tornado", r = 215 },
 		{ pat = "ghostship", r = 380 },
 		{ pat = "macropyre", r = 240 },
@@ -2076,6 +2092,7 @@ local K = {
 		{ pat = "fissure", r = 210 },
 		{ pat = "impale", r = 155 },
 		{ pat = "meat_hook", r = 140 },
+		{ pat = "pudge_meathook", r = 140 },
 		{ pat = "arrow", r = 140 },
 		{ pat = "spear", r = 140 },
 		{ pat = "powershot", r = 145 },
@@ -2086,11 +2103,11 @@ local K = {
 
 	-- Delayed ground-AoE warning particles that trigger Auto Phase Shift right before impact
 	PARTICLE_DODGE_PATTERNS = {
-		{ pat = "bex_cosmic_horror", r = 320, delay = 0.72, name = "bex_cosmic_horrors" },
-		{ pat = "bex_horrors", r = 320, delay = 0.72, name = "bex_cosmic_horrors" },
+		{ pat = "bex_cosmic_horror", r = 320, delay = 0.72, name = "bex_cosmic_horrors", skip_entity_pos = true },
+		{ pat = "bex_horrors", r = 320, delay = 0.72, name = "bex_cosmic_horrors", skip_entity_pos = true },
 		{ pat = "bex_shriek_radial", r = 560, delay = 0.25, name = "bex_shriek_radial" },
 		{ pat = "bex_tendril_strike", r = 210, delay = 0.30, name = "bex_tendril_strike" },
-		{ pat = "bex_engorge", r = 390, delay = 0.26, name = "bex_engorge" },
+		{ pat = "bex_engorge", r = 420, delay = 0.24, name = "bex_engorge" },
 		{ pat = "largo_frogstomp", r = 380, delay = 0.48, name = "largo_frogstomp" },
 		{ pat = "invoker_sun_strike_team", r = 210, delay = 1.65, name = "invoker_sun_strike" },
 		{ pat = "kunkka_spell_torrent_bubbles", r = 260, delay = 1.55, name = "kunkka_torrent" },
@@ -3095,6 +3112,7 @@ local state = {
 	dodge_release_until = 0,
 	post_phase_fast_until = 0,
 	last_dodge_tick = 0,
+	last_dodge_phase_at = 0,
 	targeted_projs = {},
 	linear_projs = {},
 	loc_projs = {},
@@ -10054,11 +10072,12 @@ function H.scan_enemy_casts(me, mp, now)
 end
 
 function H.trigger_dodge(me, mp, eta, pad, reason, allow_eul_backup, now, allow_phase)
-	if allow_phase ~= false then
+	if allow_phase ~= false and (now - (state.last_dodge_phase_at or 0)) >= 0.35 then
 		local ok_p, phase = H.can_cast_action(me, "phase", false)
 		if ok_p and phase and H.queue_len() < 6 then
 			local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
 			if sent then
+				state.last_dodge_phase_at = now
 				state.pending_vec_orb = nil
 				H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
 				state.dodge_phase_until = now + math.max(pad or 0.22, math.max(0, eta) + 0.18)
@@ -11843,6 +11862,7 @@ function H.reset_state()
 	state.dodge_release_until = 0
 	state.post_phase_fast_until = 0
 	state.last_dodge_tick = 0
+	state.last_dodge_phase_at = 0
 	state.targeted_projs = {}
 	state.linear_projs = {}
 	state.loc_projs = {}
@@ -13323,6 +13343,7 @@ function script.OnUpdate()
 		state.eblade_flight = nil
 		state.dodge_phase_until = 0
 		state.dodge_release_until = 0
+		state.last_dodge_phase_at = 0
 		state.loc_projs = {}
 		state.delayed_impacts = {}
 		state.particle_dodges = {}
@@ -13889,6 +13910,7 @@ function script.OnModifierDestroy(npc, mod)
 		local now = H.now()
 		state.dodge_phase_until = 0
 		state.dodge_release_until = 0
+		state.last_dodge_phase_at = 0
 		-- Zero-tick post-Phase-Shift defensive burst: reset throttles and pop defensive items immediately!
 		state.last_self_item_at = 0
 		state.last_neutral_save_at = 0
@@ -13939,10 +13961,11 @@ function script.OnParticleCreate(data)
 	if data.entity and Entity.IsEntity(data.entity) and Entity.IsSameTeam(me, data.entity) then return end
 	if data.entityForModifiers and Entity.IsEntity(data.entityForModifiers) and Entity.IsSameTeam(me, data.entityForModifiers) then return end
 
-	local pos = data.position
-		or (data.entity and Entity.IsEntity(data.entity) and Entity.GetAbsOrigin(data.entity))
+	local raw_pos = data.position
+	local ent_pos = (data.entity and Entity.IsEntity(data.entity) and Entity.GetAbsOrigin(data.entity))
 		or (data.entityForModifiers and Entity.IsEntity(data.entityForModifiers) and Entity.GetAbsOrigin(data.entityForModifiers))
 		or nil
+	local pos = raw_pos or ent_pos
 	local now = H.now()
 
 	if matched_hz and pos then
@@ -13961,27 +13984,37 @@ function script.OnParticleCreate(data)
 	end
 
 	if matched_dg then
+		local dname = matched_dg.name or matched_dg.pat
+		local dpos = matched_dg.skip_entity_pos and raw_pos or pos
+		local valid_pos = (dpos and (math.abs(dpos.x) > 1 or math.abs(dpos.y) > 1)) and H.copy_vec(dpos) or nil
 		local dcnt = 0
+		local recent_dup = nil
 		for k, v in pairs(state.particle_dodges) do
 			if now > ((v.hit_time or 0) + 0.16) then
 				state.particle_dodges[k] = nil
 			else
 				dcnt = dcnt + 1
+				if v.name == dname and (now - (v.created_t or 0)) <= 0.40 then
+					recent_dup = v
+				end
 			end
 		end
-		if dcnt < 24 then
-			local valid_pos = (pos and (math.abs(pos.x) > 1 or math.abs(pos.y) > 1)) and H.copy_vec(pos) or nil
+		if recent_dup then
+			if (not recent_dup.pos) and valid_pos then
+				recent_dup.pos = valid_pos
+			end
+		elseif dcnt < 24 then
 			local key = data.index or ("pd_" .. matched_dg.pat .. "_" .. tostring(now))
 			state.particle_dodges[key] = {
 				pos = valid_pos,
 				r = matched_dg.r,
-				name = matched_dg.name or matched_dg.pat,
+				name = dname,
 				created_t = now,
 				hit_time = now + (matched_dg.delay or 0.45),
 			}
 			if valid_pos then
-				H.dbg_throttled("dodge_prt_" .. tostring(matched_dg.name or matched_dg.pat), 0.4,
-					"Dodger particle: " .. tostring(matched_dg.name or matched_dg.pat) .. " eta=" .. string.format("%.2fs", matched_dg.delay or 0.45))
+				H.dbg_throttled("dodge_prt_" .. tostring(dname), 0.45,
+					"Dodger particle: " .. tostring(dname) .. " eta=" .. string.format("%.2fs", matched_dg.delay or 0.45))
 			end
 		end
 	end
@@ -13990,10 +14023,14 @@ end
 function script.OnParticleUpdate(data)
 	if not data or not data.index then return end
 	local pd = state.particle_dodges[data.index]
-	if not pd then return end
+	if not pd or pd.pos then return end
 	if data.controlPoint ~= 0 and data.controlPoint ~= 1 then return end
 	local p = data.position
 	if not p or (math.abs(p.x) < 1 and math.abs(p.y) < 1) then return end
+	-- Reject radius/color control points on CP1 (e.g. Vector(320, 0, 0))
+	if data.controlPoint == 1 and (math.abs(p.y) < 5 or (math.abs(p.x) < 400 and math.abs(p.y) < 400)) then
+		return
+	end
 	pd.pos = H.copy_vec(p)
 end
 
