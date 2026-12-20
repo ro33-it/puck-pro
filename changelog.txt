@@ -1,3 +1,10 @@
+[v3.8.7]
+ru:
+- Добавлено крупное красное уведомление на пол-экрана «ВЫКЛЮЧИ ОСНОВНОЙ СКРИПТ!» (R.draw_builtin_warning + H.check_builtin_puck_conflict), если одновременно с Puck Pro включён стандартный скрипт Puck в Umbrella
+- Убран пункт «Харасс без ульта (Poke Combo)» и бинд ui.poke_key из меню и кода
+en:
+- Added a half-screen red warning banner (R.draw_builtin_warning + H.check_builtin_puck_conflict) whenever Umbrella's built-in Puck script is enabled alongside Puck Pro
+- Removed Poke / Harass Combo (No Coil) and ui.poke_key bind from the menu and script logic
 [v3.8.6]
 ru:
 - Полная поддержка настройки Доты «Прерывание способностей клавишей H/S» (dota_player_channel_requires_halt): скрипт напрямую читает ConVar с 0-й секунды (H.needs_stop_to_break_phase) и жмёт S (DOTA_UNIT_ORDER_STOP) перед выходом из Phase Shift

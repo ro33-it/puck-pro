@@ -360,10 +360,8 @@ local localization = qLocalization.new({
 		pkp_bind_coil = "Puck Pro: Dream Coil Combo",
 		pkp_coil_cursor_lock = "Dream Coil Key: Aim at Cursor Target",
 		pkp_coil_cursor_lock_tip = "When holding the Dream Coil Combo key, force Dream Coil to catch the enemy hero closest to your mouse cursor (still catching nearby allies around them) instead of jumping to another group.",
-
-		pkp_poke_key = "Poke / Harass Combo (No Coil)",
-		pkp_poke_key_tip = "Hold: launches a safe retreat Orb -> threat-aware Blink in -> Shiva/Veil + Waning Rift + Dagon -> instant Ethereal Jaunt out (never spends Dream Coil or Refresher).",
-		pkp_bind_poke = "Puck Pro: Poke Combo",
+		pkp_builtin_warn = "DISABLE BUILT-IN PUCK SCRIPT!",
+		pkp_builtin_warn_sub = "Turn off default Puck: Heroes -> Hero List -> Puck -> Main Settings -> Enable",
 		pkp_pos_threat_blink = "Threat-Aware Blink Landing",
 		pkp_pos_threat_blink_tip = "Evaluates 12 landing spots around the target and avoids enemy clusters, melee disablers, enemy towers, and ground AoE hazards (Macropyre, Acid Spray, Static Storm, Arena).",
 		pkp_pos_hg_fog = "High Ground & Fog / Tree Abuse",
@@ -696,10 +694,8 @@ local localization = qLocalization.new({
 		pkp_bind_coil = "Puck Pro: Прокаст через Dream Coil",
 		pkp_coil_cursor_lock = "Coil по цели под курсором",
 		pkp_coil_cursor_lock_tip = "При удержании клавиши Прокаста через Dream Coil ульта гарантированно цепляет врага ближе к вашему курсору (со смещением на соседних врагов рядом с ним), вместо того чтобы улетать в другую группу героев.",
-
-		pkp_poke_key = "Харасс без ульта (Poke Combo)",
-		pkp_poke_key_tip = "Удерживайте: сейв-орба назад -> безопасный Blink -> Shiva/Veil + Waning Rift + Dagon -> мгновенный Ethereal Jaunt обратно (не тратит Dream Coil и Refresher).",
-		pkp_bind_poke = "Puck Pro: Харасс (Poke)",
+		pkp_builtin_warn = "ВЫКЛЮЧИ ОСНОВНОЙ СКРИПТ!",
+		pkp_builtin_warn_sub = "Отключите стандартный Puck: Heroes -> Hero List -> Puck -> Main Settings -> Enable",
 		pkp_pos_threat_blink = "Умная точка приземления Blink",
 		pkp_pos_threat_blink_tip = "Перебирает 12 точек вокруг цели и обходит скопления врагов, мили-дизейблеров, вражеские вышки и опасные AoE на земле (Macropyre, Acid Spray, Static Storm, Arena).",
 		pkp_pos_hg_fog = "Абуз хайграунда и тумана / деревьев",
@@ -965,7 +961,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.6",
+	VERSION = "v3.8.7",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -979,15 +975,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Полная поддержка настройки Доты «Прерывание способностей клавишей H/S» (dota_player_channel_requires_halt): скрипт заранее читает ConVar и автоматически нажимает S (DOTA_UNIT_ORDER_STOP) перед любым выходом из Phase Shift",
-			"Убрано исключение для Ethereal Jaunt (id ~= 'jaunt') при выходе из Phase Shift — теперь в эскейпе и комбо Пак мгновенно срывает Phase Shift через S и без задержки улетает на сферу (а также на Blink, Orb, Waning Rift, Wind Waker и атаку/движение)",
+			"Добавлен крупный красный баннер на пол-экрана «ВЫКЛЮЧИ ОСНОВНОЙ СКРИПТ!» (R.draw_builtin_warning + H.check_builtin_puck_conflict), если одновременно с Puck Pro включён встроенный скрипт Puck в Umbrella",
+			"Удалён режим «Харасс без ульта (Poke Combo)» и бинд ui.poke_key из меню и обработчика комбо",
 		},
 		en = {
-			"Full support for Dota 2 'Channeled Abilities Require Hold/Stop' (dota_player_channel_requires_halt): reads ConVar proactively from frame 0 and sends Stop (S) before breaking Phase Shift instead of waiting for a failed cast timeout",
-			"Removed the id ~= 'jaunt' exclusion when breaking Phase Shift — Escape and Combo now reliably send Stop (S) before Ethereal Jaunt, Orb, Blink, Waning Rift, Wind Waker, and move/attack breaks",
+			"Added a half-screen red warning banner (R.draw_builtin_warning + H.check_builtin_puck_conflict) whenever Umbrella's built-in Puck script is enabled alongside Puck Pro",
+			"Removed the unused Poke / Harass Combo (No Coil) mode and ui.poke_key bind from the menu and combat loop",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.7",
+			ru = {
+				"Добавлен крупный красный баннер на пол-экрана «ВЫКЛЮЧИ ОСНОВНОЙ СКРИПТ!» (R.draw_builtin_warning + H.check_builtin_puck_conflict), если одновременно с Puck Pro включён встроенный скрипт Puck в Umbrella",
+				"Удалён режим «Харасс без ульта (Poke Combo)» и бинд ui.poke_key из меню и обработчика комбо",
+			},
+			en = {
+				"Added a half-screen red warning banner (R.draw_builtin_warning + H.check_builtin_puck_conflict) whenever Umbrella's built-in Puck script is enabled alongside Puck Pro",
+				"Removed the unused Poke / Harass Combo (No Coil) mode and ui.poke_key bind from the menu and combat loop",
+			},
+		},
 		{
 			ver = "v3.8.6",
 			ru = {
@@ -2610,10 +2617,6 @@ do
 	ui.coil_cursor_lock = g_combo:Switch("pkp_coil_cursor_lock", true, "\u{f245}")
 	ui.coil_cursor_lock:ToolTip("pkp_coil_cursor_lock_tip")
 
-	ui.poke_key = g_combo:Bind("pkp_poke_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.orb.icon)
-	ui.poke_key:ToolTip("pkp_poke_key_tip")
-	ui.poke_key:Properties(L("pkp_bind_poke"))
-
 	ui.combo_abilities = g_combo:MultiSelect("pkp_combo_abilities", {
 		{ K.SPELLS.orb.menu, K.SPELLS.orb.icon, true },
 		{ K.SPELLS.rift.menu, K.SPELLS.rift.icon, true },
@@ -2997,7 +3000,6 @@ do
 		ui.keep_phase:Disabled(not on)
 		ui.combo_key:Disabled(not on)
 		ui.coil_key:Disabled(not on)
-		ui.poke_key:Disabled(not on)
 		ui.full_dmg_eblade_first:Disabled(not on)
 		ui.scepter_coil_first:Disabled(not on)
 		ui.scepter_block_eblade:Disabled(not on)
@@ -3205,10 +3207,10 @@ local state = {
 	combo_orb_thrown_at = 0,
 	escape_orb_thrown_at = 0,
 	wave_clear_orb_thrown_at = 0,
-	poke_orb_thrown_at = 0,
-	poke_rifted_at = 0,
-	was_in_poke = false,
 	last_orb_is_curved = false,
+	builtin_puck_widget = nil,
+	builtin_puck_conflict = false,
+	builtin_puck_chk_at = -99,
 	last_orb_vec_end = nil,
 	refresher_after_flank_until = 0,
 	off_target_cc_at = 0,
@@ -5027,9 +5029,8 @@ function H.tick_pending_cast(me, now)
 				end
 				local is_fj = state.fountain_jaunt ~= nil
 				local is_wave_o = (now - (state.wave_clear_orb_thrown_at or 0)) <= 0.85
-				local is_poke_o = (not is_wave_o) and ((now - (state.poke_orb_thrown_at or 0)) <= 0.85)
-				local is_combo_orb = (not is_fj) and (not is_wave_o) and (not is_poke_o) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
-				local is_esc = (not is_fj) and (not is_wave_o) and (not is_poke_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.85)
+				local is_combo_orb = (not is_fj) and (not is_wave_o) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
+				local is_esc = (not is_fj) and (not is_wave_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.85)
 				local is_vec_o = valid_ent and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 				local is_curved = is_vec_o and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
 				local raw_life = is_curved and (is_fj and 4.95 or 3.60) or (orb_max / orb_speed)
@@ -5046,7 +5047,6 @@ function H.tick_pending_cast(me, now)
 					max_life = raw_life,
 					is_escape = is_esc,
 					is_wave_clear = is_wave_o,
-					is_poke = is_poke_o,
 					is_combo = is_combo_orb,
 					is_fountain_jaunt = is_fj,
 				}
@@ -5088,9 +5088,8 @@ function H.tick_pending_cast(me, now)
 				end
 				local is_fj = state.fountain_jaunt ~= nil
 				local is_wave_o = (now - (state.wave_clear_orb_thrown_at or 0)) <= 0.85
-				local is_poke_o = (not is_wave_o) and ((now - (state.poke_orb_thrown_at or 0)) <= 0.85)
-				local is_combo_orb = (not is_fj) and (not is_wave_o) and (not is_poke_o) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
-				local is_esc = (not is_fj) and (not is_wave_o) and (not is_poke_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.75)
+				local is_combo_orb = (not is_fj) and (not is_wave_o) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
+				local is_esc = (not is_fj) and (not is_wave_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.75)
 				local is_vec_o = valid_ent and H.has_behavior(ent, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 				local is_curved = is_vec_o and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
 				local raw_life = is_curved and (is_fj and 4.95 or 3.60) or (orb_max / orb_speed)
@@ -5107,7 +5106,6 @@ function H.tick_pending_cast(me, now)
 					max_life = raw_life,
 					is_escape = is_esc,
 					is_wave_clear = is_wave_o,
-					is_poke = is_poke_o,
 					is_combo = is_combo_orb,
 					is_fountain_jaunt = is_fj,
 				}
@@ -5978,11 +5976,10 @@ function H.update_orb_tracker(me, now)
 			end
 			local is_fj = state.fountain_jaunt ~= nil
 			local is_wave_o = (now - (state.wave_clear_orb_thrown_at or 0)) <= 0.85
-			local is_poke_o = (not is_wave_o) and ((now - (state.poke_orb_thrown_at or 0)) <= 0.85)
-			local is_combo_orb = (not is_fj) and (not is_wave_o) and (not is_poke_o) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
-			local is_esc = (not is_fj) and (not is_wave_o) and (not is_poke_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.85)
+			local is_combo_orb = (not is_fj) and (not is_wave_o) and ((now - (state.combo_orb_thrown_at or 0)) <= 0.85)
+			local is_esc = (not is_fj) and (not is_wave_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.85)
 			local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 0.65
-			local is_manual_orb = (manual_fired or not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o) and (not is_poke_o)
+			local is_manual_orb = (manual_fired or not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o)
 			local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
 			local life_est = is_curved and (is_fj and 4.95 or 3.60) or (orb_max / orb_speed)
 			state.orb = {
@@ -5998,7 +5995,6 @@ function H.update_orb_tracker(me, now)
 				max_life = life_est,
 				is_escape = is_esc,
 				is_wave_clear = is_wave_o,
-				is_poke = is_poke_o,
 				is_combo = is_combo_orb,
 				is_fountain_jaunt = is_fj,
 				is_manual = is_manual_orb,
@@ -6075,11 +6071,10 @@ function H.update_orb_tracker(me, now)
 				local traveled = lp.start_position and lp.position and H.dist2d(lp.start_position, lp.position) or 0
 				local is_fj = state.fountain_jaunt ~= nil
 				local is_wave_o = (now - (state.wave_clear_orb_thrown_at or 0)) <= 1.2
-				local is_poke_o = (not is_wave_o) and ((now - (state.poke_orb_thrown_at or 0)) <= 1.2)
-				local is_combo_orb = (not is_fj) and (not is_wave_o) and (not is_poke_o) and ((now - (state.combo_orb_thrown_at or 0)) <= 1.2)
-				local is_esc = (not is_fj) and (not is_wave_o) and (not is_poke_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.85)
+				local is_combo_orb = (not is_fj) and (not is_wave_o) and ((now - (state.combo_orb_thrown_at or 0)) <= 1.2)
+				local is_esc = (not is_fj) and (not is_wave_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.85)
 				local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 1.2
-				local is_manual_orb = (not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o) and (not is_poke_o)
+				local is_manual_orb = (not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o)
 				local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 1.2)
 				local rl = is_curved and (is_fj and 4.95 or 3.60) or (dist / spd)
 				state.orb = {
@@ -6095,7 +6090,6 @@ function H.update_orb_tracker(me, now)
 					max_life = rl,
 					is_escape = is_esc,
 					is_wave_clear = is_wave_o,
-					is_poke = is_poke_o,
 					is_combo = is_combo_orb,
 					is_fountain_jaunt = is_fj,
 					is_manual = is_manual_orb,
@@ -6610,7 +6604,6 @@ function H.cast_smart_escape_orb(me, mp, esc_pos, fwd, now, allow_in_phase, clos
 	if sent then
 		state.escape_orb_thrown_at = now
 		state.combo_orb_thrown_at = 0
-		state.poke_orb_thrown_at = 0
 		state.wave_clear_orb_thrown_at = 0
 		H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
 		return true
@@ -8769,7 +8762,6 @@ function H.combo_cast_pro_orb(ctx, emergency)
 			state.combo_orb_thrown_at = ctx.now
 			state.escape_orb_thrown_at = 0
 		end
-		state.poke_orb_thrown_at = 0
 		state.wave_clear_orb_thrown_at = 0
 		if (not emergency) and ctx.tp and (vec_end or used_pos) then
 			H.record_flank_angle(ctx.target, ctx.tp, vec_end or used_pos)
@@ -8963,204 +8955,8 @@ function H.handle_reincarnation_window(me, now, cast_only)
 	return true
 end
 
--- Feature 10: Poke / Harass Combo (No Dream Coil, No Refresher: Retreat Orb -> Safe Blink -> Shiva/Veil + Rift + Dagon -> Instant Jaunt!)
-function H.run_poke_combo(me, target, now)
-	if H.tick_pending_cast(me, now) then return end
-	local mp = Entity.GetAbsOrigin(me)
-	if not mp then return end
-	local esc_pos = H.get_escape_target_pos(me)
-	local fwd = H.get_forward(me)
-
-	if H.is_self_cycloned(me) then
-		if H.has_wind_waker_cyclone(me) and H.self_cyclone_remaining(me) > 0.10 and now - state.last_move_at >= 0.10 and H.queue_len() < 2 then
-			NPC.MoveTo(me, esc_pos, false, false, false, false, K.ORDER_ID, false)
-			state.last_move_at = now
-		end
-		return
-	end
-	if H.is_hero_channelling(me) or H.is_hard_disabled(me, H.is_phased(me)) then return end
-	if not H.is_phased(me) then
-		if H.try_self_items(me, now, false, true) then return end
-		if H.try_neutral_saves(me, true, now, false) then return end
-	end
-
-	H.refresh_pos_hazards(me, mp, now)
-	local ok_orb, orb = H.can_cast_action(me, "orb", false)
-	local ok_jaunt, jaunt = H.can_cast_action(me, "jaunt", true)
-	local ok_rift, rift = H.can_cast_action(me, "rift", false)
-	local ok_blink, blink = H.can_cast_action(me, "blink", false)
-	local r_dist, r_rad = H.get_rift_stats(me, rift or H.get_action_entity(me, "rift"))
-	local b_range = (blink and H.get_blink_max_range(me, blink)) or 0
-	local orb_rem = H.orb_remaining_time(now)
-	local orb_dist = (state.orb and state.orb.pos) and H.dist2d(mp, state.orb.pos) or 0
-
-	local poke_orb_flying = state.orb ~= nil and state.orb.is_poke == true
-	local orb_safe_to_jaunt = false
-	if poke_orb_flying and state.orb.pos then
-		local clear_tower = true
-		local towers = state.pos_towers or {}
-		for i = 1, #towers do
-			if H.dist2d(state.orb.pos, towers[i]) <= 820 then clear_tower = false; break end
-		end
-		local closest_orb, closest_me = math.huge, math.huge
-		for _, htr in pairs(state.enemies) do
-			if htr.alive and not htr.dormant and htr.pos then
-				local d_o = H.dist2d(state.orb.pos, htr.pos)
-				local d_m = H.dist2d(mp, htr.pos)
-				if d_o < closest_orb then closest_orb = d_o end
-				if d_m < closest_me then closest_me = d_m end
-			end
-		end
-		local exit_hp_val = ui.elusive_exit_hp:Get() or 25
-		local clear = clear_tower and (closest_orb > 420 or (exit_hp_val > 0 and H.hp_pct(me) <= exit_hp_val and closest_orb > (closest_me + 220)))
-		orb_safe_to_jaunt = clear and (orb_dist >= 260 or orb_rem <= 0.45)
-	end
-
-	-- Inside Phase Shift: hold if dodging, otherwise Jaunt out onto safe retreat Orb!
-	if H.is_phased(me) then
-		if (state.dodge_phase_until or 0) > now then return end
-		if poke_orb_flying and orb_safe_to_jaunt and ok_jaunt and jaunt then
-			local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
-			if sent then
-				H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
-				H.dbg("Poke Combo: Phase -> Safe Jaunt out!")
-				return
-			end
-		end
-		return
-	end
-
-	local tr = target and state.enemies[target] or nil
-	local tp = (target and tr) and H.target_pos(target, tr) or nil
-	local dist = (tp and H.dist2d(mp, tp)) or math.huge
-	local rifted_recently = (now - (state.poke_rifted_at or 0)) <= 1.25
-
-	-- Step 0: Retreat Orb is flying and we already Rifted (or target popped BKB/invuln after Blink, or Orb expiring / HP low) -> INSTANT JAUNT OUT!
-	if poke_orb_flying and ok_jaunt and jaunt and orb_safe_to_jaunt then
-		local tgt_unhittable_close = (tr ~= nil) and (tr.immune or tr.invuln or tr.out_of_game) and dist <= 650
-		local exit_hp_val = ui.elusive_exit_hp:Get() or 25
-		local need_exit = rifted_recently or (not ok_rift) or tgt_unhittable_close or (orb_rem <= 0.40) or (exit_hp_val > 0 and H.hp_pct(me) <= exit_hp_val)
-		if need_exit then
-			if orb_rem > 0.55 and target and tr and not tr.dormant and not tr.invuln and not tr.out_of_game and not tr.immune then
-				if H.is_hud_item_enabled("shiva", "off") and dist <= 820 then
-					local ok_sh, sh_ent = H.can_cast_action(me, "shiva", false)
-					if ok_sh and sh_ent then H.cast_order(me, "shiva", nil, nil, true) end
-				end
-				if H.is_hud_item_enabled("veil", "off") and dist <= 860 and not NPC.HasModifier(target, "modifier_item_veil_of_discord_debuff") then
-					local ok_vl, vl_ent = H.can_cast_action(me, "veil", false)
-					if ok_vl and vl_ent then H.cast_order(me, "veil", nil, nil, true) end
-				end
-				if H.is_hud_item_enabled("dagon", "off") and not tr.linken and not tr.lotus then
-					local ok_dg, dg_ent = H.can_cast_action(me, "dagon", false)
-					if ok_dg and dg_ent and dist <= (H.spell_cast_range(me, dg_ent, K.ITEMS.dagon, "dagon") + 10) then
-						local sent_d, ent_d = H.cast_order(me, "dagon", target, tp, true)
-						if sent_d then
-							H.begin_pending_cast(me, "dagon", ent_d, target, tp, now, false)
-							return
-						end
-					end
-				end
-			end
-			local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
-			if sent then
-				state.poke_rifted_at = 0
-				H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
-				H.dbg("Poke Combo: Instant Safe Ethereal Jaunt out!")
-				return
-			end
-		end
-	end
-
-	-- No target -> walk cleanly toward cursor
-	if not target or not tr or not tp then
-		if now - state.last_move_at >= 0.12 and H.queue_len() < 2 then
-			local cp = Input.GetWorldCursorPos()
-			if cp then
-				NPC.MoveTo(me, cp, false, false, false, false, K.ORDER_ID, false)
-				state.last_move_at = now
-			end
-		end
-		return
-	end
-
-	-- Step 1: Launch SAFE RETREAT Illusory Orb behind us BEFORE blinking in!
-	local total_poke_reach = (ok_blink and b_range > 0) and (b_range + r_dist + r_rad - 80) or (r_dist + r_rad + 40)
-	if (not state.orb) and ok_orb and orb and ok_rift and dist <= total_poke_reach then
-		local orb_pt = H.compute_smart_escape_orb_pos(me, mp, esc_pos, target, tp)
-		local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, orb_pt, true)
-		if sent then
-			state.poke_orb_thrown_at = now
-			state.combo_orb_thrown_at = 0
-			state.escape_orb_thrown_at = 0
-			state.wave_clear_orb_thrown_at = 0
-			state.poke_rifted_at = 0
-			H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
-			H.dbg("Poke Combo: Safe Retreat Orb launched!")
-			return
-		end
-	end
-
-	-- Step 2: Threat-Aware Blink in (ONLY once safe retreat Orb is flying!)
-	if poke_orb_flying and ok_blink and blink and ok_rift and not tr.invuln and not tr.out_of_game and not tr.immune and dist > (r_dist + r_rad - 60) and dist <= (b_range + r_dist + r_rad - 70) then
-		local pred_tp = H.predict_enemy_pos(target, 0.08 + H.ping(), now) or tp
-		local blink_pt = H.find_best_blink_pos(me, mp, target, tr, pred_tp, math.min(340, r_rad - 55), b_range, esc_pos, now, false)
-		if blink_pt then
-			local sent, sent_ent, used_pos = H.cast_order(me, "blink", nil, blink_pt, true)
-			if sent then
-				H.begin_pending_cast(me, "blink", sent_ent, target, used_pos, now, false)
-				H.dbg("Poke Combo: Threat-Aware Blink in!")
-				return
-			end
-		end
-	end
-
-	-- Step 3: Fast Harass Burst (0-tick Shiva/Veil -> Waning Rift -> NO Dream Coil, NO Refresher!)
-	if poke_orb_flying and not tr.invuln and not tr.out_of_game and not tr.immune then
-		if H.is_hud_item_enabled("shiva", "off") and dist <= 820 then
-			local ok_sh, sh_ent = H.can_cast_action(me, "shiva", false)
-			if ok_sh and sh_ent then H.cast_order(me, "shiva", nil, nil, true) end
-		end
-		if H.is_hud_item_enabled("veil", "off") and dist <= 860 and not tr.dormant and not NPC.HasModifier(target, "modifier_item_veil_of_discord_debuff") then
-			local ok_vl, vl_ent = H.can_cast_action(me, "veil", false)
-			if ok_vl and vl_ent then H.cast_order(me, "veil", nil, nil, true) end
-		end
-		local rooted_me = H.is_rooted_or_leashed(me)
-		local r_reach = rooted_me and (r_rad - 25) or (r_dist + r_rad - 35)
-		if ok_rift and rift and dist <= r_reach then
-			local pred = H.predict_enemy_pos(target, 0.10 + H.ping(), now) or tp
-			local aim = H.cluster_aim(me, target, pred, r_rad - 25, 0.45)
-			local r_pt = rooted_me and mp or nil
-			if not rooted_me then
-				local off_r = math.min(260, math.max(80, r_rad - 55))
-				local ideal = H.extend2d(aim, esc_pos, off_r)
-				r_pt = (H.dist2d(mp, ideal) <= (r_dist - 10)) and ideal or H.extend2d(mp, ideal, r_dist - 10)
-				r_pt = H.find_traversable_near(mp, r_pt, r_dist - 5)
-				if (not r_pt) or H.dist2d(r_pt, aim) > (r_rad - 25) then
-					r_pt = H.find_traversable_near(mp, H.extend2d(mp, aim, math.min(H.dist2d(mp, aim), r_dist - 10), fwd), r_dist - 5)
-				end
-			end
-			local sent, sent_ent, used_pos = H.cast_order(me, "rift", nil, r_pt, true)
-			if sent then
-				state.poke_rifted_at = now
-				H.begin_pending_cast(me, "rift", sent_ent, target, used_pos, now, false)
-				H.dbg("Poke Combo: Waning Rift harass!")
-				return
-			end
-		end
-	end
-
-	-- Step 4: Walk smoothly into poke range or toward cursor
-	if now - state.last_move_at >= 0.12 and H.queue_len() < 2 then
-		local dst = (ok_rift and ok_orb) and H.extend2d(tp, mp, math.max(360, total_poke_reach - 140)) or Input.GetWorldCursorPos()
-		if dst then
-			NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
-			state.last_move_at = now
-		end
-	end
-end
-
 -- ============================================================================
--- UNIFIED PRO PUCK COMBO (Full Safe Cast/Kite/Dodge Logic + Full Damage Burst!)
+-- UNIFIED PRO PUCK COMBO (Full Damage Inside Full Safe Logic!)
 -- ============================================================================
 function H.run_combo_pro(ctx)
 	local sit = ctx.sit
@@ -11656,7 +11452,6 @@ function H.run_wave_clear(me, now)
 			state.wave_clear_orb_thrown_at = now
 			state.combo_orb_thrown_at = 0
 			state.escape_orb_thrown_at = 0
-			state.poke_orb_thrown_at = 0
 			H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
 			H.dbg("Wave Clear: Safe Retreat Orb launched!")
 			return true
@@ -12041,6 +11836,69 @@ function R.draw_world_pill(cx, cy, text, accent, icon_img, sub_text, sub_col)
 	end
 end
 
+function H.check_builtin_puck_conflict(now)
+	if (now - (state.builtin_puck_chk_at or -99)) < 0.25 then
+		return state.builtin_puck_conflict == true
+	end
+	state.builtin_puck_chk_at = now
+	if (not state.builtin_puck_widget) and Menu and type(Menu.Find) == "function" then
+		state.builtin_puck_widget =
+			Menu.Find("Heroes", "Hero List", "Puck", "Main Settings", "Hero Settings", "Enable")
+			or Menu.Find("Heroes", "Hero List", "Puck", "Main Settings", "Main", "Enable")
+			or Menu.Find("Heroes", "Hero List", "Puck", "Main", "Hero Settings", "Enable")
+			or Menu.Find("Heroes", "Hero List", "Puck", "Main Settings", "Hero Settings", "Включить")
+	end
+	local on = false
+	if state.builtin_puck_widget and type(state.builtin_puck_widget.Get) == "function" then
+		local ok_g, val = pcall(function() return state.builtin_puck_widget:Get() end)
+		on = ok_g and (val == true)
+	end
+	state.builtin_puck_conflict = on
+	return on
+end
+
+function R.draw_builtin_warning(scr, now)
+	H.check_builtin_puck_conflict(now)
+	if state.builtin_puck_conflict ~= true then return end
+	local f = R.font_b or R.font_panel
+	if not f then return end
+
+	local main_txt = L("pkp_builtin_warn")
+	local sub_txt = L("pkp_builtin_warn_sub")
+	local box_w = math.max(520, math.floor(scr.x * 0.54))
+	local fs1 = math.max(36, math.floor(scr.y * 0.052))
+	local s1 = Render.TextSize(f, fs1, main_txt)
+	if s1.x > (box_w - 48) then
+		fs1 = math.max(22, math.floor(fs1 * ((box_w - 48) / math.max(1, s1.x))))
+		s1 = Render.TextSize(f, fs1, main_txt)
+	end
+	local fs2 = math.max(18, math.floor(scr.y * 0.022))
+	local s2 = Render.TextSize(f, fs2, sub_txt)
+	if s2.x > (box_w - 48) then
+		fs2 = math.max(13, math.floor(fs2 * ((box_w - 48) / math.max(1, s2.x))))
+		s2 = Render.TextSize(f, fs2, sub_txt)
+	end
+
+	local box_h = math.max(math.floor(scr.y * 0.22), s1.y + s2.y + 64)
+	local bx = math.floor((scr.x - box_w) * 0.5)
+	local by = math.floor(scr.y * 0.36 - box_h * 0.5)
+	local pulse = 0.5 + 0.5 * math.sin((os.clock() or 0) * 6.0)
+	local border_a = math.floor(185 + 70 * pulse)
+
+	Render.FilledRect(Vec2(bx, by), Vec2(bx + box_w, by + box_h), Color(24, 5, 8, 232), 14)
+	Render.Rect(Vec2(bx, by), Vec2(bx + box_w, by + box_h), Color(255, 48, 56, border_a), 14, Enum.DrawFlags.None, 3.0)
+
+	local cy = by + math.floor((box_h - (s1.y + s2.y + 14)) * 0.5)
+	local x1 = math.floor((scr.x - s1.x) * 0.5)
+	Render.Text(f, fs1, main_txt, Vec2(x1 + 3, cy + 3), Color(0, 0, 0, 235))
+	Render.Text(f, fs1, main_txt, Vec2(x1, cy), Color(255, 58, 58, 255))
+
+	local x2 = math.floor((scr.x - s2.x) * 0.5)
+	local y2 = cy + s1.y + 14
+	Render.Text(f, fs2, sub_txt, Vec2(x2 + 1, y2 + 1), Color(0, 0, 0, 210))
+	Render.Text(f, fs2, sub_txt, Vec2(x2, y2), Color(255, 205, 205, 245))
+end
+
 function R.draw_world_visuals(me, scr, now)
 	local mp = Entity.GetAbsOrigin(me)
 	if not mp then return end
@@ -12335,7 +12193,6 @@ function H.reset_combo_transient()
 	state.sit_cache = nil
 	state.last_attack_at = 0
 	state.last_atk_target = nil
-	state.poke_rifted_at = 0
 end
 
 function H.reset_state()
@@ -12382,9 +12239,6 @@ function H.reset_state()
 	state.combo_orb_thrown_at = 0
 	state.escape_orb_thrown_at = 0
 	state.wave_clear_orb_thrown_at = 0
-	state.poke_orb_thrown_at = 0
-	state.poke_rifted_at = 0
-	state.was_in_poke = false
 	state.last_orb_is_curved = false
 	state.last_orb_vec_end = nil
 	state.refresher_after_flank_until = 0
@@ -13930,7 +13784,6 @@ function script.OnUpdate()
 		state.wheel_block_attack_until = 0
 		state.fountain_jaunt = nil
 		state.was_in_combo = false
-		state.was_in_poke = false
 		state.was_in_escape = false
 		H.reset_combo_transient()
 		return
@@ -13956,11 +13809,10 @@ function script.OnUpdate()
 	local combo_down = (not input_blocked) and ui.combo_key:IsDown()
 	local escape_down = (not input_blocked) and ui.escape_key:IsDown()
 	local coil_down = (not input_blocked) and ui.coil_key:IsDown()
-	local poke_down = (not input_blocked) and ui.poke_key:IsDown()
 	local fj_down = (not input_blocked) and ui.fountain_jaunt_key:IsDown()
 	local wave_down = (not input_blocked) and ui.wave_clear_key:IsDown()
 	local any_combo_down = combo_down or coil_down
-	local active_key = any_combo_down or poke_down or escape_down or wave_down
+	local active_key = any_combo_down or escape_down or wave_down
 
 	-- Combo / Dream Coil Combo press & release edge cleanup
 	if any_combo_down and not state.was_in_combo then
@@ -13977,14 +13829,6 @@ function script.OnUpdate()
 		state.pending_linken = nil
 		H.reset_combo_transient()
 		state.locked_target = nil
-	end
-	if poke_down and not state.was_in_poke then
-		state.fountain_jaunt = nil
-		state.poke_rifted_at = 0
-		state.was_in_poke = true
-	elseif (not poke_down) and state.was_in_poke then
-		state.was_in_poke = false
-		state.poke_rifted_at = 0
 	end
 	if escape_down and not state.was_in_escape then
 		state.fountain_jaunt = nil
@@ -14011,7 +13855,7 @@ function script.OnUpdate()
 
 	-- Emergency Auto Phase Shift Dodger + Wheel Turn-Away + Anti-Storm Rift run before combos (except during Escape / Fountain-Jaunt / stealth!)
 	local fj_busy = state.fountain_jaunt ~= nil and (state.fountain_jaunt.stage == "channeling" or state.fountain_jaunt.stage == "refill")
-	local dodge_allow_phase = (not (any_combo_down or poke_down)) or ui.combo_abilities:Get(K.SPELLS.phase.menu)
+	local dodge_allow_phase = (not any_combo_down) or ui.combo_abilities:Get(K.SPELLS.phase.menu)
 	if (not escape_down) and (not fj_busy) and (not H.is_stealth_protected(me, now)) then
 		if H.run_auto_dodge(me, active_key or (state.fountain_jaunt ~= nil), now, dodge_allow_phase) then
 			return
@@ -14047,12 +13891,6 @@ function script.OnUpdate()
 	end
 
 	H.run_auto_wand_faerie(me, now, false)
-
-	if poke_down then
-		local target = H.select_target(me, true, now)
-		H.run_poke_combo(me, target, now)
-		return
-	end
 
 	if coil_down then
 		-- Step 1: Execute optimal Blink + Dream Coil + Waning Rift (anchored to cursor hero when coil_cursor_lock is enabled!)
@@ -14101,12 +13939,15 @@ end
 
 function script.OnDraw()
 	if not ui.enable:Get() then return end
-	local me = H.get_me()
-	if not me then return end
-
 	R.ensure_fonts()
 	local scr = Render.ScreenSize()
 	local now = H.now()
+	local me = H.get_me()
+	if (not me) or H.is_puck(me) then
+		R.draw_builtin_warning(scr, now)
+	end
+	if not me or not H.is_puck(me) then return end
+
 	R.draw_world_visuals(me, scr, now)
 	R.draw_inventory_badges(me, scr, now)
 end
@@ -14255,7 +14096,6 @@ function script.OnLinearProjectileCreate(data)
 		or ((now - (state.combo_orb_thrown_at or 0)) <= 0.80)
 		or ((now - (state.escape_orb_thrown_at or 0)) <= 0.80)
 		or ((now - (state.wave_clear_orb_thrown_at or 0)) <= 0.80)
-		or ((now - (state.poke_orb_thrown_at or 0)) <= 0.80)
 	local looks_like_orb = fname:find("illusory_orb", 1, true) ~= nil
 		or fname:find("puck_orb", 1, true) ~= nil
 		or (H.same_entity(data.source, me) and (fname:find("puck", 1, true) ~= nil or (speed >= 450 and speed <= 1250)))
@@ -14265,10 +14105,9 @@ function script.OnLinearProjectileCreate(data)
 		local prev = state.orb
 		local is_fj = (state.fountain_jaunt ~= nil) or (prev and prev.is_fountain_jaunt == true)
 		local is_wave_o = ((now - (state.wave_clear_orb_thrown_at or 0)) <= 0.85) or (prev and prev.is_wave_clear == true)
-		local is_poke_o = (not is_wave_o) and (((now - (state.poke_orb_thrown_at or 0)) <= 0.85) or (prev and prev.is_poke == true))
-		local is_combo_orb = (not is_fj) and (not is_wave_o) and (not is_poke_o)
+		local is_combo_orb = (not is_fj) and (not is_wave_o)
 			and (((now - (state.combo_orb_thrown_at or 0)) <= 0.85) or (prev and prev.is_combo == true))
-		local is_esc = (not is_fj) and (not is_wave_o) and (not is_poke_o) and (not is_combo_orb)
+		local is_esc = (not is_fj) and (not is_wave_o) and (not is_combo_orb)
 			and (((now - (state.escape_orb_thrown_at or 0)) <= 0.65) or (prev and prev.is_escape == true))
 		local orb_ab = H.get_action_entity(me, "orb")
 		local is_vec_o = orb_ab ~= nil and H.has_behavior(orb_ab, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
@@ -14282,7 +14121,7 @@ function script.OnLinearProjectileCreate(data)
 		local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 0.65
 		local is_manual_orb = (prev and prev.is_manual == true)
 			or ((now - (state.manual_orb_cast_at or 0)) <= 0.85)
-			or ((not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o) and (not is_poke_o))
+			or ((not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o))
 		state.orb = {
 			handle = data.handle,
 			origin = data.origin,
@@ -14296,7 +14135,6 @@ function script.OnLinearProjectileCreate(data)
 			max_life = raw_life,
 			is_escape = is_esc,
 			is_wave_clear = is_wave_o,
-			is_poke = is_poke_o,
 			is_combo = is_combo_orb,
 			is_fountain_jaunt = is_fj,
 			is_manual = is_manual_orb,
