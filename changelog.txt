@@ -1,3 +1,10 @@
+[v3.8.6]
+ru:
+- Полная поддержка настройки Доты «Прерывание способностей клавишей H/S» (dota_player_channel_requires_halt): скрипт напрямую читает ConVar с 0-й секунды (H.needs_stop_to_break_phase) и жмёт S (DOTA_UNIT_ORDER_STOP) перед выходом из Phase Shift
+- Убрано исключение id ~= "jaunt" при отмене Phase Shift в H.cast_order / H.tick_pending_cast: в эскейпе и комбо Пак теперь мгновенно срывает Phase Shift через S и сразу улетает на сферу Ethereal Jaunt, а также добавлен авто-STOP перед атакой/движением на выходе из фазы
+en:
+- Full support for Dota 2 'Channeled Abilities Require Hold/Stop' (dota_player_channel_requires_halt): proactively reads ConVar via H.needs_stop_to_break_phase and issues Stop (S / DOTA_UNIT_ORDER_STOP) before breaking Phase Shift
+- Removed the id ~= "jaunt" exclusion in H.cast_order / H.tick_pending_cast and added Stop guards to phase-break attack/move orders so Escape and Combo immediately cancel Phase Shift with S and Jaunt cleanly to your Orb
 [v3.8.5]
 ru:
 - Прокаст через Dream Coil (M4 / ui.coil_key): добавлена привязка к цели под курсором (ui.coil_cursor_lock) — H.compute_best_coil / H.execute_best_coil теперь гарантированно цепляют врага ближе к курсору (со смещением на соседних врагов) вместо прыжка в другую группу на экране

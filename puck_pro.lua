@@ -965,7 +965,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.5",
+	VERSION = "v3.8.6",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -979,15 +979,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Прокаст через Dream Coil (клавиша Coil, например M4): добавлена привязка к курсору (ui.coil_cursor_lock) — H.compute_best_coil и H.execute_best_coil теперь гарантированно цепляют цель ближе к курсору (при захвате соседних врагов рядом с ней) вместо прыжка в другую группу на экране",
-			"Комбо (M5): снижен стандартный порог «Экстренный уход при HP%» с 50% до 25% и расширен диапазон до 0%–85% (0% полностью отключает автоматический побег в основном комбо)",
+			"Полная поддержка настройки Доты «Прерывание способностей клавишей H/S» (dota_player_channel_requires_halt): скрипт заранее читает ConVar и автоматически нажимает S (DOTA_UNIT_ORDER_STOP) перед любым выходом из Phase Shift",
+			"Убрано исключение для Ethereal Jaunt (id ~= 'jaunt') при выходе из Phase Shift — теперь в эскейпе и комбо Пак мгновенно срывает Phase Shift через S и без задержки улетает на сферу (а также на Blink, Orb, Waning Rift, Wind Waker и атаку/движение)",
 		},
 		en = {
-			"Dream Coil Combo key (ui.coil_key): added cursor-target anchoring (ui.coil_cursor_lock) in H.compute_best_coil / H.execute_best_coil so Dream Coil prioritizes and locks onto the enemy hero closest to your cursor instead of jumping to another cluster",
-			"Main Combo low-HP flee threshold (ui.elusive_exit_hp): lowered default from 50% to 25% and expanded slider range to 0%–85% (0% completely disables emergency HP flee while holding Combo)",
+			"Full support for Dota 2 'Channeled Abilities Require Hold/Stop' (dota_player_channel_requires_halt): reads ConVar proactively from frame 0 and sends Stop (S) before breaking Phase Shift instead of waiting for a failed cast timeout",
+			"Removed the id ~= 'jaunt' exclusion when breaking Phase Shift — Escape and Combo now reliably send Stop (S) before Ethereal Jaunt, Orb, Blink, Waning Rift, Wind Waker, and move/attack breaks",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.6",
+			ru = {
+				"Полная поддержка настройки Доты «Прерывание способностей клавишей H/S» (dota_player_channel_requires_halt): скрипт заранее читает ConVar и автоматически нажимает S (DOTA_UNIT_ORDER_STOP) перед любым выходом из Phase Shift",
+				"Убрано исключение для Ethereal Jaunt (id ~= 'jaunt') при выходе из Phase Shift — теперь в эскейпе и комбо Пак мгновенно срывает Phase Shift через S и без задержки улетает на сферу (а также на Blink, Orb, Waning Rift, Wind Waker и атаку/движение)",
+			},
+			en = {
+				"Full support for Dota 2 'Channeled Abilities Require Hold/Stop' (dota_player_channel_requires_halt): reads ConVar proactively from frame 0 and sends Stop (S) before breaking Phase Shift instead of waiting for a failed cast timeout",
+				"Removed the id ~= 'jaunt' exclusion when breaking Phase Shift — Escape and Combo now reliably send Stop (S) before Ethereal Jaunt, Orb, Blink, Waning Rift, Wind Waker, and move/attack breaks",
+			},
+		},
 		{
 			ver = "v3.8.5",
 			ru = {
@@ -4677,6 +4688,16 @@ end
 -- ============================================================================
 -- Unified Bulletproof Cast Engine (Zero Behavior-Bitmask Drops + Fast Chaining)
 -- ============================================================================
+function H.needs_stop_to_break_phase()
+	if ConVar and type(ConVar.Find) == "function" then
+		local cv = ConVar.Find("dota_player_channel_requires_halt")
+		if cv and type(ConVar.GetBool) == "function" and ConVar.GetBool(cv) == true then
+			return true
+		end
+	end
+	return state.phase_needs_stop == true
+end
+
 function H.break_phase_for_cast(me)
 	if not me or not H.is_phased(me) then return false end
 	local pl = Players.GetLocal()
@@ -4700,7 +4721,7 @@ function H.tick_pending_vec_orb(me, now)
 	local pl = Players.GetLocal()
 	state.pending_vec_orb = nil
 	if pl and pv.cast_pos then
-		if state.phase_needs_stop and H.is_phased(me) then
+		if H.is_phased(me) and H.needs_stop_to_break_phase() then
 			H.break_phase_for_cast(me)
 		end
 		Player.PrepareUnitOrders(pl, Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION, nil, pv.cast_pos, pv.ent, Enum.PlayerOrderIssuer.DOTA_ORDER_ISSUER_PASSED_UNIT_ONLY, me, false, true, false, false, K.ORDER_ID, false)
@@ -4723,7 +4744,7 @@ function H.cast_order(me, id, target, pos, fast, vec_end)
 	local now = H.now()
 	local fwd = H.get_forward(me)
 
-	if state.phase_needs_stop and H.is_phased(me) and id ~= "jaunt" and id ~= "phase" then
+	if id ~= "phase" and H.is_phased(me) and H.needs_stop_to_break_phase() then
 		H.break_phase_for_cast(me)
 	end
 
@@ -5043,7 +5064,7 @@ function H.tick_pending_cast(me, now)
 
 	if now >= pc.until_at then
 		-- Auto-detect Dota 2 "Channelled Abilities Require Hold/Stop": if an exit cast from Phase Shift timed out while still phased, enable auto STOP and break Phase Shift now!
-		if pc.from_phase and pc.id ~= "jaunt" and pc.id ~= "phase" and H.is_phased(me) then
+		if pc.from_phase and pc.id ~= "phase" and H.is_phased(me) then
 			state.phase_needs_stop = true
 			if valid_ent and state.item_cast_cd then state.item_cast_cd[ent] = nil end
 			H.break_phase_for_cast(me)
@@ -6203,7 +6224,7 @@ function H.cast_self_cyclone(me, mp, now, check_escape_ui, force_eul)
 	if (not check_escape_ui) or H.is_escape_item_enabled("wind_waker") then
 		local ok_ww, ww = H.can_cast_action(me, "wind_waker", true)
 		if ok_ww and ww and H.queue_len() < 6 then
-			if state.phase_needs_stop and H.is_phased(me) then H.break_phase_for_cast(me) end
+			if H.is_phased(me) and H.needs_stop_to_break_phase() then H.break_phase_for_cast(me) end
 			Ability.CastTarget(ww, me, false, false, true, K.ORDER_ID)
 			state.item_cast_cd[ww] = now + 0.16
 			H.begin_pending_cast(me, "wind_waker", ww, me, mp, now, false)
@@ -6218,7 +6239,7 @@ function H.cast_self_cyclone(me, mp, now, check_escape_ui, force_eul)
 				H.dbg_throttled("eul_anti_setup", 0.6, "Anti-Setup Eul Guard: skipped stationary self-Eul (enemy stun ready)")
 				return false, nil
 			end
-			if state.phase_needs_stop and H.is_phased(me) then H.break_phase_for_cast(me) end
+			if H.is_phased(me) and H.needs_stop_to_break_phase() then H.break_phase_for_cast(me) end
 			Ability.CastTarget(eul, me, false, false, true, K.ORDER_ID)
 			state.item_cast_cd[eul] = now + 0.16
 			H.begin_pending_cast(me, "eul", eul, me, mp, now, false)
@@ -7684,6 +7705,7 @@ function H.try_attack_or_move(me, target, tr, now, break_phase, force_kite)
 	if not target or not tr or not tr.pos then
 		if force_break then
 			if (now - state.last_move_at) >= 0.08 and H.queue_len() < 5 then
+				if H.needs_stop_to_break_phase() then H.break_phase_for_cast(me) end
 				local dst = Input.GetWorldCursorPos() or mp
 				NPC.MoveTo(me, dst, false, false, false, true, K.ORDER_ID, false)
 				state.last_move_at = now
@@ -7703,6 +7725,7 @@ function H.try_attack_or_move(me, target, tr, now, break_phase, force_kite)
 	if tr.invuln or tr.out_of_game or NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE) then
 		if force_break then
 			if (now - state.last_move_at) >= 0.08 and H.queue_len() < 5 then
+				if H.needs_stop_to_break_phase() then H.break_phase_for_cast(me) end
 				NPC.MoveTo(me, (ui.move_style:Get() == 1 and Input.GetWorldCursorPos()) or tp, false, false, false, true, K.ORDER_ID, false)
 				state.last_move_at = now
 			end
@@ -7730,6 +7753,7 @@ function H.try_attack_or_move(me, target, tr, now, break_phase, force_kite)
 
 			if force_break then
 				if pl and since_cmd >= 0.08 then
+					if H.needs_stop_to_break_phase() then H.break_phase_for_cast(me) end
 					Player.AttackTarget(pl, me, target, false, false, true, K.ORDER_ID, false)
 					state.last_attack_at = now
 					state.last_atk_target = target
@@ -7781,6 +7805,7 @@ function H.try_attack_or_move(me, target, tr, now, break_phase, force_kite)
 	-- Guaranteed Phase Shift break order if nothing else broke Phase Shift
 	if force_break then
 		if (now - state.last_move_at) >= 0.08 and (now - state.last_attack_at) >= 0.08 and H.queue_len() < 5 then
+			if H.needs_stop_to_break_phase() then H.break_phase_for_cast(me) end
 			local dst = (ui.move_style:Get() == 1 and Input.GetWorldCursorPos()) or tp
 			NPC.MoveTo(me, dst, false, false, false, true, K.ORDER_ID, false)
 			state.last_move_at = now
@@ -10698,7 +10723,7 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 				if in_active_action then
 					state.dodge_release_until = now + 0.20
 				elseif not NPC.IsAttacking(me) then
-					if state.phase_needs_stop then H.break_phase_for_cast(me) end
+					if H.needs_stop_to_break_phase() then H.break_phase_for_cast(me) end
 					local cp = Input.GetWorldCursorPos()
 					if cp then NPC.MoveTo(me, cp, false, false, false, true, K.ORDER_ID, false) end
 				end
