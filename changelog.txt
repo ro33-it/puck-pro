@@ -1,3 +1,10 @@
+[v3.8.4]
+ru:
+- Перехват линейного снаряда Wheel of Wonder (ringmaster_wheel_projectile_linear) в OnLinearProjectileCreate и LinearProjectiles.GetAll с записью точки падения в state.wheel_hazards для разворота без лишнего Phase Shift (Impalement Arts dagger не затрагивается)
+- Отфильтрованы частицы базовых атак (*_base_attack* / *_attack.vpcf / puck без source) в OnProjectileLoc, чтобы свои тычки Пака не принимались за вражеские навесные AoE
+en:
+- Intercepts Ringmaster Wheel of Wonder linear projectile (ringmaster_wheel_projectile_linear) in OnLinearProjectileCreate and LinearProjectiles.GetAll into state.wheel_hazards for turn-away without Phase Shift (without affecting Impalement Arts dagger)
+- Filtered basic attack particles (*_base_attack* / *_attack.vpcf / sourceless puck attacks) out of OnProjectileLoc
 [v3.8.3]
 ru:
 - Wheel of Wonder: точный трекер точки приземления (OnProjectileLoc + стационарный CP0 + тинкер), короткий разворот на 55u без убегания из боя и защита от перекручивания в H.move_step + фиксированная точка при mesmerize без кружения

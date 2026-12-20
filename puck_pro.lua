@@ -961,7 +961,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.3",
+	VERSION = "v3.8.4",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -975,17 +975,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Wheel of Wonder: точный трекер точки приземления (OnProjectileLoc + стационарный CP0 + тинкер) и короткий поворот на 55u от центра без кружения и убегания из боя",
-			"Анти-Шторм Waning Rift: строго ждёт выхода Storm Spirit из неуязвимости Ball Lightning (без фальстарта в замахе/OnModifierDestroy) и сохраняет окно 3.5с, чтобы сразу дать Waning Rift как только он откатится/станет доступен",
-			"Powershot и Impalement Arts: добавлены в K.NON_DODGE_ENEMY_CASTS (динамический классификатор больше не жмёт по ним Phase Shift на анимации каста) и уточнён реальный радиус сайдстепа без двойного отступа",
+			"Перехват линейного снаряда Wheel of Wonder (ringmaster_wheel_projectile_linear) в OnLinearProjectileCreate / LinearProjectiles.GetAll: точка падения сразу сохраняется в state.wheel_hazards для разворота без лишнего Phase Shift и без блокировки Impalement Arts (ringmaster_wheel_dagger)",
+			"Устранён ложный додж обычных автоатак (base_attack) в OnProjectileLoc, который принимал частицы тычек Пака (puck_base_attack.vpcf) без source за вражеский AoE",
 		},
 		en = {
-			"Wheel of Wonder: accurate stationary landing tracking (OnProjectileLoc + locked ground CP0 + thinker) and compact 55u turn-in-place away from the wheel without spinning in circles or running out of the fight",
-			"Anti-Storm Waning Rift: strictly waits for Storm Spirit to exit Ball Lightning invulnerability (no early cast during windup or OnModifierDestroy) and keeps a 3.5s retry window so Waning Rift casts immediately as soon as it becomes usable",
-			"Powershot & Impalement Arts: added to K.NON_DODGE_ENEMY_CASTS (stops dynamic classifier from firing Phase Shift on cast animations) and tightened real hitbox sidestep clearance",
+			"Intercepts Ringmaster Wheel of Wonder linear projectile (ringmaster_wheel_projectile_linear) in OnLinearProjectileCreate / LinearProjectiles.GetAll into state.wheel_hazards for turn-away without Phase Shift or affecting Impalement Arts (ringmaster_wheel_dagger)",
+			"Filtered basic-attack particles (*_base_attack*) out of OnProjectileLoc so sourceless puck_base_attack.vpcf hits are never misclassified as enemy lobbed AoEs",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.4",
+			ru = {
+				"Перехват линейного снаряда Wheel of Wonder (ringmaster_wheel_projectile_linear) в OnLinearProjectileCreate / LinearProjectiles.GetAll: точка падения сразу сохраняется в state.wheel_hazards для разворота без лишнего Phase Shift и без блокировки Impalement Arts (ringmaster_wheel_dagger)",
+				"Устранён ложный додж обычных автоатак (base_attack) в OnProjectileLoc, который принимал частицы тычек Пака (puck_base_attack.vpcf) без source за вражеский AoE",
+			},
+			en = {
+				"Intercepts Ringmaster Wheel of Wonder linear projectile (ringmaster_wheel_projectile_linear) in OnLinearProjectileCreate / LinearProjectiles.GetAll into state.wheel_hazards for turn-away without Phase Shift or affecting Impalement Arts (ringmaster_wheel_dagger)",
+				"Filtered basic-attack particles (*_base_attack*) out of OnProjectileLoc so sourceless puck_base_attack.vpcf hits are never misclassified as enemy lobbed AoEs",
+			},
+		},
 		{
 			ver = "v3.8.3",
 			ru = {
@@ -10445,19 +10454,39 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 						if vlen >= 120 and lp.start_position and min_start_ok then
 							local dist = (lp.max_dist and lp.max_dist > 0) and lp.max_dist or 1600
 							local lp_name = lp.fullName or lp.name or ("linear_" .. tostring(lp.handle))
-							state.linear_projs[lp.handle] = {
-								source = lp.source,
-								name = lp_name,
-								origin = lp.start_position,
-								live_pos = lp.position,
-								velocity = lp.velocity,
-								dir = Vector(lp.velocity.x / vlen, lp.velocity.y / vlen, 0),
-								dist = dist,
-								speed = vlen,
-								radius = H.linear_proj_radius(lp_name, lp),
-								created_t = now,
-								max_life = dist / vlen,
-							}
+							local lp_low = tostring(lp_name):lower()
+							if lp_low:find("ringmaster_wheel_projectile", 1, true) and not lp_low:find("dagger", 1, true) then
+								if ui.dodge_turn_wheel and ui.dodge_turn_wheel:Get() then
+									local wkey = "lin_" .. tostring(lp.handle)
+									local end_p = Vector(
+										lp.start_position.x + (lp.velocity.x / vlen) * dist,
+										lp.start_position.y + (lp.velocity.y / vlen) * dist,
+										lp.start_position.z or 0
+									)
+									local flight_t = dist / vlen
+									state.wheel_hazards[wkey] = state.wheel_hazards[wkey] or {
+										pos = H.copy_vec(end_p),
+										r = 600,
+										active_at = now + flight_t - 0.12,
+										expire_at = now + flight_t + 4.3,
+										locked = true,
+									}
+								end
+							else
+								state.linear_projs[lp.handle] = {
+									source = lp.source,
+									name = lp_name,
+									origin = lp.start_position,
+									live_pos = lp.position,
+									velocity = lp.velocity,
+									dir = Vector(lp.velocity.x / vlen, lp.velocity.y / vlen, 0),
+									dist = dist,
+									speed = vlen,
+									radius = H.linear_proj_radius(lp_name, lp),
+									created_t = now,
+									max_life = dist / vlen,
+								}
+							end
 						end
 					end
 				end
@@ -14171,6 +14200,26 @@ function script.OnLinearProjectileCreate(data)
 	local vlen = data.velocity:Length2D()
 	if vlen < 10 then return end
 
+	if fname:find("ringmaster_wheel_projectile", 1, true) and not fname:find("dagger", 1, true) then
+		if ui.dodge_turn_wheel and ui.dodge_turn_wheel:Get() then
+			local end_p = Vector(
+				data.origin.x + (data.velocity.x / vlen) * dist,
+				data.origin.y + (data.velocity.y / vlen) * dist,
+				data.origin.z or 0
+			)
+			local flight_t = dist / vlen
+			local wkey = "lin_" .. tostring(data.handle or (tostring(now) .. "_" .. tostring(math.floor(end_p.x))))
+			state.wheel_hazards[wkey] = {
+				pos = H.copy_vec(end_p),
+				r = 600,
+				active_at = now + flight_t - 0.12,
+				expire_at = now + flight_t + 4.3,
+				locked = true,
+			}
+		end
+		return
+	end
+
 	local lkey = data.handle or ("l_" .. tostring(now) .. "_" .. tostring(vlen))
 	local lrad = H.linear_proj_radius(fname ~= "" and fname or (data.name or ""), data)
 	state.linear_projs[lkey] = {
@@ -14215,6 +14264,9 @@ function script.OnProjectileLoc(data)
 	end
 
 	local fname = tostring(data.fullName or data.name or ""):lower()
+	if fname:find("base_attack", 1, true) or fname:match("_attack%.vpcf$") or ((not data.source) and fname:find("puck", 1, true)) then
+		return
+	end
 	if fname:find("ringmaster_wheel", 1, true) or fname:find("wheel_of_wonder", 1, true) then
 		if ui.dodge_turn_wheel and ui.dodge_turn_wheel:Get() then
 			local wkey = "loc_" .. tostring(data.handle or (tostring(now) .. "_" .. tostring(math.floor(target_pos.x))))
