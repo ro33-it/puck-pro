@@ -1,3 +1,10 @@
+[v3.8.5]
+ru:
+- Прокаст через Dream Coil (M4 / ui.coil_key): добавлена привязка к цели под курсором (ui.coil_cursor_lock) — H.compute_best_coil / H.execute_best_coil теперь гарантированно цепляют врага ближе к курсору (со смещением на соседних врагов) вместо прыжка в другую группу на экране
+- Основное комбо (M5): снижен стандартный порог «Экстренный уход при HP%» (ui.elusive_exit_hp) с 50% до 25% и расширен диапазон до 0%–85% (0% полностью отключает автоматический побег при лоу-HP в комбо)
+en:
+- Dream Coil Combo key (M4 / ui.coil_key): added cursor-target anchoring (ui.coil_cursor_lock) in H.compute_best_coil / H.execute_best_coil so Dream Coil prioritizes and locks onto the enemy hero closest to your cursor instead of blinking away to another group
+- Main Combo low-HP flee threshold (ui.elusive_exit_hp): lowered default from 50% to 25% and expanded slider range to 0%–85% (0% completely disables emergency HP fleeing while holding Combo)
 [v3.8.4]
 ru:
 - Перехват линейного снаряда Wheel of Wonder (ringmaster_wheel_projectile_linear) в OnLinearProjectileCreate и LinearProjectiles.GetAll с записью точки падения в state.wheel_hazards для разворота без лишнего Phase Shift (Impalement Arts dagger не затрагивается)

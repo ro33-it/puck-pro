@@ -358,6 +358,8 @@ local localization = qLocalization.new({
 		pkp_coil_key = "Dream Coil Combo Key",
 		pkp_coil_key_tip = "Hold: Blink + optimal Dream Coil + Waning Rift, then seamlessly continues into the unified Pro Combo.",
 		pkp_bind_coil = "Puck Pro: Dream Coil Combo",
+		pkp_coil_cursor_lock = "Dream Coil Key: Aim at Cursor Target",
+		pkp_coil_cursor_lock_tip = "When holding the Dream Coil Combo key, force Dream Coil to catch the enemy hero closest to your mouse cursor (still catching nearby allies around them) instead of jumping to another group.",
 
 		pkp_poke_key = "Poke / Harass Combo (No Coil)",
 		pkp_poke_key_tip = "Hold: launches a safe retreat Orb -> threat-aware Blink in -> Shiva/Veil + Waning Rift + Dagon -> instant Ethereal Jaunt out (never spends Dream Coil or Refresher).",
@@ -386,8 +388,8 @@ local localization = qLocalization.new({
 		pkp_elusive_phase_stall_tip = "In Auto Usage, chain Phase Shift before self-casting Wind Waker / Eul while Aghanim's Scepter Dream Coil is active.",
 		pkp_elusive_auto_exit = "Auto Reposition (Jaunt / Blink)",
 		pkp_elusive_auto_exit_tip = "Automatically Ethereal Jaunt onto your curved Orb or reposition-Blink to keep safe combat distance.",
-		pkp_elusive_exit_hp = "Emergency Save HP%",
-		pkp_elusive_exit_hp_tip = "Trigger immediate emergency save (Orb / Jaunt / Blink / Fallen Sky / Wind Waker) whenever HP drops below this threshold.",
+		pkp_elusive_exit_hp = "Emergency Save HP% (0% = Off)",
+		pkp_elusive_exit_hp_tip = "Trigger immediate emergency save (Orb / Jaunt / Blink / Fallen Sky / Wind Waker) whenever HP drops below this threshold. Set 0% to disable emergency fleeing in Combo.",
 		pkp_elusive_use_windwaker = "Wind Waker / Eul After Ethereal Jaunt",
 		pkp_elusive_use_windwaker_tip = "Automatically self-cast Wind Waker (gliding to a safe flank) or Eul right after Ethereal Jaunt in the main combo (and during Scepter Coil if no Orb is flying).",
 		pkp_full_dmg_eblade_first = "Ethereal Before Spells",
@@ -692,6 +694,8 @@ local localization = qLocalization.new({
 		pkp_coil_key = "Прокаст через Dream Coil",
 		pkp_coil_key_tip = "Удерживайте: Blink + лучший Dream Coil + Waning Rift, после чего автоматически продолжается единый про-прокаст.",
 		pkp_bind_coil = "Puck Pro: Прокаст через Dream Coil",
+		pkp_coil_cursor_lock = "Coil по цели под курсором",
+		pkp_coil_cursor_lock_tip = "При удержании клавиши Прокаста через Dream Coil ульта гарантированно цепляет врага ближе к вашему курсору (со смещением на соседних врагов рядом с ним), вместо того чтобы улетать в другую группу героев.",
 
 		pkp_poke_key = "Харасс без ульта (Poke Combo)",
 		pkp_poke_key_tip = "Удерживайте: сейв-орба назад -> безопасный Blink -> Shiva/Veil + Waning Rift + Dagon -> мгновенный Ethereal Jaunt обратно (не тратит Dream Coil и Refresher).",
@@ -720,8 +724,8 @@ local localization = qLocalization.new({
 		pkp_elusive_phase_stall_tip = "В Автоиспользовании прожимать Phase Shift перед Wind Waker / Eul на себя во время активного Аганим Dream Coil.",
 		pkp_elusive_auto_exit = "Авто-уход (Jaunt / Blink)",
 		pkp_elusive_auto_exit_tip = "Автоматически делать Ethereal Jaunt на закрученную орбу или репозишн-Blink на безопасную боевую дистанцию.",
-		pkp_elusive_exit_hp = "Экстренный уход при HP%",
-		pkp_elusive_exit_hp_tip = "Немедленно запускать экстренный сейв (Орба / Jaunt / Blink / Fallen Sky / Wind Waker), если HP Puck опустилось ниже порога.",
+		pkp_elusive_exit_hp = "Экстренный уход при HP% (0% = Выкл)",
+		pkp_elusive_exit_hp_tip = "Немедленно запускать экстренный сейв (Орба / Jaunt / Blink / Fallen Sky / Wind Waker), если HP Puck опустилось ниже порога. Поставьте 0%, чтобы отключить авто-побег в комбо.",
 		pkp_elusive_use_windwaker = "Ветра после Ethereal Jaunt (Wind Waker / Eul)",
 		pkp_elusive_use_windwaker_tip = "В основном комбо автоматически поднимать себя в Wind Waker (с отлётом на фланг) или Eul сразу после Ethereal Jaunt (а также под Аганим Coil, если орба не летит).",
 		pkp_full_dmg_eblade_first = "Ethereal перед скиллами",
@@ -961,7 +965,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.4",
+	VERSION = "v3.8.5",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -975,15 +979,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Перехват линейного снаряда Wheel of Wonder (ringmaster_wheel_projectile_linear) в OnLinearProjectileCreate / LinearProjectiles.GetAll: точка падения сразу сохраняется в state.wheel_hazards для разворота без лишнего Phase Shift и без блокировки Impalement Arts (ringmaster_wheel_dagger)",
-			"Устранён ложный додж обычных автоатак (base_attack) в OnProjectileLoc, который принимал частицы тычек Пака (puck_base_attack.vpcf) без source за вражеский AoE",
+			"Прокаст через Dream Coil (клавиша Coil, например M4): добавлена привязка к курсору (ui.coil_cursor_lock) — H.compute_best_coil и H.execute_best_coil теперь гарантированно цепляют цель ближе к курсору (при захвате соседних врагов рядом с ней) вместо прыжка в другую группу на экране",
+			"Комбо (M5): снижен стандартный порог «Экстренный уход при HP%» с 50% до 25% и расширен диапазон до 0%–85% (0% полностью отключает автоматический побег в основном комбо)",
 		},
 		en = {
-			"Intercepts Ringmaster Wheel of Wonder linear projectile (ringmaster_wheel_projectile_linear) in OnLinearProjectileCreate / LinearProjectiles.GetAll into state.wheel_hazards for turn-away without Phase Shift or affecting Impalement Arts (ringmaster_wheel_dagger)",
-			"Filtered basic-attack particles (*_base_attack*) out of OnProjectileLoc so sourceless puck_base_attack.vpcf hits are never misclassified as enemy lobbed AoEs",
+			"Dream Coil Combo key (ui.coil_key): added cursor-target anchoring (ui.coil_cursor_lock) in H.compute_best_coil / H.execute_best_coil so Dream Coil prioritizes and locks onto the enemy hero closest to your cursor instead of jumping to another cluster",
+			"Main Combo low-HP flee threshold (ui.elusive_exit_hp): lowered default from 50% to 25% and expanded slider range to 0%–85% (0% completely disables emergency HP flee while holding Combo)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.5",
+			ru = {
+				"Прокаст через Dream Coil (клавиша Coil, например M4): добавлена привязка к курсору (ui.coil_cursor_lock) — H.compute_best_coil и H.execute_best_coil теперь гарантированно цепляют цель ближе к курсору (при захвате соседних врагов рядом с ней) вместо прыжка в другую группу на экране",
+				"Комбо (M5): снижен стандартный порог «Экстренный уход при HP%» с 50% до 25% и расширен диапазон до 0%–85% (0% полностью отключает автоматический побег в основном комбо)",
+			},
+			en = {
+				"Dream Coil Combo key (ui.coil_key): added cursor-target anchoring (ui.coil_cursor_lock) in H.compute_best_coil / H.execute_best_coil so Dream Coil prioritizes and locks onto the enemy hero closest to your cursor instead of jumping to another cluster",
+				"Main Combo low-HP flee threshold (ui.elusive_exit_hp): lowered default from 50% to 25% and expanded slider range to 0%–85% (0% completely disables emergency HP flee while holding Combo)",
+			},
+		},
 		{
 			ver = "v3.8.4",
 			ru = {
@@ -2552,7 +2567,7 @@ do
 	ui.elusive_phase_stall:ToolTip("pkp_elusive_phase_stall_tip")
 	ui.elusive_auto_exit = g_elusive:Switch("pkp_elusive_auto_exit", true, K.SPELLS.jaunt.icon)
 	ui.elusive_auto_exit:ToolTip("pkp_elusive_auto_exit_tip")
-	ui.elusive_exit_hp = g_elusive:Slider("pkp_elusive_exit_hp", 10, 85, 50, "%d%%")
+	ui.elusive_exit_hp = g_elusive:Slider("pkp_elusive_exit_hp", 0, 85, 25, "%d%%")
 	ui.elusive_exit_hp:Icon("\u{f004}")
 	ui.elusive_exit_hp:ToolTip("pkp_elusive_exit_hp_tip")
 	ui.elusive_use_windwaker = g_elusive:Switch("pkp_elusive_use_windwaker", true, K.ITEMS.wind_waker.icon)
@@ -2581,6 +2596,8 @@ do
 	ui.coil_key = g_combo:Bind("pkp_coil_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.coil.icon)
 	ui.coil_key:ToolTip("pkp_coil_key_tip")
 	ui.coil_key:Properties(L("pkp_bind_coil"))
+	ui.coil_cursor_lock = g_combo:Switch("pkp_coil_cursor_lock", true, "\u{f245}")
+	ui.coil_cursor_lock:ToolTip("pkp_coil_cursor_lock_tip")
 
 	ui.poke_key = g_combo:Bind("pkp_poke_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.orb.icon)
 	ui.poke_key:ToolTip("pkp_poke_key_tip")
@@ -2990,6 +3007,7 @@ do
 		ui.reengage_timer:Disabled(not on)
 		ui.combo_abilities:Disabled(not on)
 		ui.coil_min_combo:Disabled(not on)
+		ui.coil_cursor_lock:Disabled(not on)
 		ui.aoe_cluster:Disabled(not on)
 		ui.jaunt_chase:Disabled(not on)
 		ui.shield_smart:Disabled(not on)
@@ -5815,7 +5833,7 @@ end
 -- ============================================================================
 -- Multi-Target Optimal AoE Solver (Best Dream Coil)
 -- ============================================================================
-function H.find_best_aoe_point(center_pos, max_cast_range, aoe_radius, enemies, must_include, pred_dt, now)
+function H.find_best_aoe_point(center_pos, max_cast_range, aoe_radius, enemies, must_include, pred_dt, now, anchor_pos)
 	if not center_pos or #enemies == 0 then return nil end
 
 	local valid_enemies = {}
@@ -5885,12 +5903,22 @@ function H.find_best_aoe_point(center_pos, max_cast_range, aoe_radius, enemies, 
 		end
 		if includes_req and #hits > 0 then
 			local avg_d = sum_d / #hits
-			if not best or #hits > best.count or (#hits == best.count and avg_d < best.avg_d) then
+			local cur_d = anchor_pos and H.dist2d(pt, anchor_pos) or 0
+			local better = (not best) or (#hits > best.count)
+			if (not better) and best and (#hits == best.count) then
+				if anchor_pos and math.abs(avg_d - best.avg_d) <= 35 then
+					better = cur_d < (best.cur_d or math.huge)
+				else
+					better = avg_d < best.avg_d
+				end
+			end
+			if better then
 				best = {
 					pos = Vector(pt.x, pt.y, H.ground_z(pt.x, pt.y, pt.z)),
 					count = #hits,
 					targets = hits,
 					avg_d = avg_d,
+					cur_d = cur_d,
 					dist = dist_to_me,
 				}
 			end
@@ -7545,7 +7573,8 @@ function H.move_step(me, target, tr, now, force_kite)
 		local d = H.dist2d(mp, tp)
 		local target_coiled = (tr and tr.is_coiled == true)
 			or ((state.coil_cast_at or 0) > 0 and (now - state.coil_cast_at) <= 5.6 and state.coil_cast_pos and H.dist2d(state.coil_cast_pos, tp) <= 640)
-		local coil_leash = target_coiled and (H.hp_pct(me) > (ui.elusive_exit_hp:Get() or 50))
+		local exit_hp = ui.elusive_exit_hp:Get() or 25
+		local coil_leash = target_coiled and (exit_hp <= 0 or H.hp_pct(me) > exit_hp)
 		local kite_max_d = coil_leash and math.max(380, atk_r - 105) or (atk_r + 65)
 		local chase_min_d = coil_leash and math.max(430, atk_r - 15) or (atk_r + 95)
 
@@ -8314,7 +8343,7 @@ function H.combo_build_ctx(me, target, now, break_phase)
 		tp = tp,
 		dist = dist,
 		my_hp = my_hp,
-		exit_hp = ui.elusive_exit_hp:Get() or 50,
+		exit_hp = ui.elusive_exit_hp:Get() or 25,
 		has_scepter = has_scepter,
 		coil_pierce = coil_pierce,
 		coil_active = coil_active,
@@ -8957,7 +8986,8 @@ function H.run_poke_combo(me, target, now)
 				if d_m < closest_me then closest_me = d_m end
 			end
 		end
-		local clear = clear_tower and (closest_orb > 420 or (H.hp_pct(me) <= (ui.elusive_exit_hp:Get() or 50) and closest_orb > (closest_me + 220)))
+		local exit_hp_val = ui.elusive_exit_hp:Get() or 25
+		local clear = clear_tower and (closest_orb > 420 or (exit_hp_val > 0 and H.hp_pct(me) <= exit_hp_val and closest_orb > (closest_me + 220)))
 		orb_safe_to_jaunt = clear and (orb_dist >= 260 or orb_rem <= 0.45)
 	end
 
@@ -8983,7 +9013,8 @@ function H.run_poke_combo(me, target, now)
 	-- Step 0: Retreat Orb is flying and we already Rifted (or target popped BKB/invuln after Blink, or Orb expiring / HP low) -> INSTANT JAUNT OUT!
 	if poke_orb_flying and ok_jaunt and jaunt and orb_safe_to_jaunt then
 		local tgt_unhittable_close = (tr ~= nil) and (tr.immune or tr.invuln or tr.out_of_game) and dist <= 650
-		local need_exit = rifted_recently or (not ok_rift) or tgt_unhittable_close or (orb_rem <= 0.40) or (H.hp_pct(me) <= (ui.elusive_exit_hp:Get() or 50))
+		local exit_hp_val = ui.elusive_exit_hp:Get() or 25
+		local need_exit = rifted_recently or (not ok_rift) or tgt_unhittable_close or (orb_rem <= 0.40) or (exit_hp_val > 0 and H.hp_pct(me) <= exit_hp_val)
 		if need_exit then
 			if orb_rem > 0.55 and target and tr and not tr.dormant and not tr.invuln and not tr.out_of_game and not tr.immune then
 				if H.is_hud_item_enabled("shiva", "off") and dist <= 820 then
@@ -9108,7 +9139,7 @@ end
 -- ============================================================================
 function H.run_combo_pro(ctx)
 	local sit = ctx.sit
-	local emergency = (ctx.my_hp <= ctx.exit_hp) and (ctx.danger_close or ctx.dist <= 950)
+	local emergency = (ctx.exit_hp > 0) and (ctx.my_hp <= ctx.exit_hp) and (ctx.danger_close or ctx.dist <= 950)
 	local use_auto_repop = ui.elusive_auto_exit:Get()
 	local use_ww = ui.elusive_use_windwaker:Get()
 
@@ -9179,7 +9210,7 @@ function H.run_combo_pro(ctx)
 		-- Aggressive Jaunt Chase: ONLY finish a genuinely fleeing low-HP target far outside range (>1050u, 1v1, Blink on CD) — NEVER dive under a target mid-fight!
 		local tgt_low = (ctx.tr and ctx.tr.hp_pct and ctx.tr.hp_pct <= 40) or (sit and (sit.can_kill_now or sit.simple_kill))
 		if ui.jaunt_chase:Get() and tgt_low and (not ctx.ok_blink) and ctx.nearby_enemies <= 1
-			and orb_age >= 0.60 and ctx.orb_dist >= 350 and ctx.my_hp > (ctx.exit_hp + 15) and ctx.dist > 1050
+			and orb_age >= 0.60 and ctx.orb_dist >= 350 and (ctx.exit_hp <= 0 or ctx.my_hp > (ctx.exit_hp + 15)) and ctx.dist > 1050
 			and ctx.orb_to_enemy <= 320 and ctx.orb_to_enemy < (ctx.dist - 300) then
 			local sent, sent_ent = H.cast_order(ctx.me, "jaunt", nil, nil, true)
 			if sent then
@@ -9450,7 +9481,8 @@ function H.run_combo(me, target, now)
 				local tr = target and state.enemies[target] or nil
 				local tp = (target and tr) and H.target_pos(target, tr) or nil
 				local glide_pos
-				if H.hp_pct(me) <= (ui.elusive_exit_hp:Get() or 50) or not tp then
+				local exit_hp_g = ui.elusive_exit_hp:Get() or 25
+				if (exit_hp_g > 0 and H.hp_pct(me) <= exit_hp_g) or not tp then
 					glide_pos = H.get_escape_target_pos(me)
 				else
 					local coiled_tgt = (tr and tr.is_coiled == true)
@@ -9568,7 +9600,7 @@ end
 -- ============================================================================
 -- Best Dream Coil Finder & Auto Dream Coil
 -- ============================================================================
-function H.compute_best_coil(me, allow_blink, now, force_now)
+function H.compute_best_coil(me, allow_blink, now, force_now, use_cursor)
 	local coil = H.get_action_entity(me, "coil")
 	if not coil or Ability.GetLevel(coil) <= 0 then
 		state.best_coil = nil
@@ -9615,23 +9647,54 @@ function H.compute_best_coil(me, allow_blink, now, force_now)
 		return nil
 	end
 
-	local best = H.find_best_aoe_point(mp, total_r, c_rad, valid, nil, 0.12 + H.ping(), now or H.now())
+	local must_target = nil
+	local anchor_pos = nil
+	if use_cursor then
+		local cursor = Input.GetWorldCursorPos()
+		if cursor then
+			anchor_pos = cursor
+			local unsafe_tgt = ui.target_unsafe and ui.target_unsafe:Get()
+			local search_r = unsafe_tgt and 99999 or math.max(950, (ui.target_radius and ui.target_radius:Get()) or 1200)
+			local best_cur_score, best_cur_raw = math.huge, math.huge
+			for i = 1, #valid do
+				local h = valid[i]
+				local tr = state.enemies[h]
+				local hp = tr and H.target_pos(h, tr) or nil
+				if hp then
+					local d_cur = H.dist2d(cursor, hp)
+					local sc = d_cur * (NPC.IsIllusion(h) and 1.0 or 0.85)
+					if sc < best_cur_score then
+						best_cur_score = sc
+						best_cur_raw = d_cur
+						must_target = h
+					end
+				end
+			end
+			if (not unsafe_tgt) and best_cur_raw > search_r then
+				state.best_coil = nil
+				return nil
+			end
+		end
+	end
+
+	local best = H.find_best_aoe_point(mp, total_r, c_rad, valid, must_target, 0.12 + H.ping(), t_now, anchor_pos)
 	if best then
 		best.needs_blink = (best.dist > c_range - 15)
 		best.c_range = c_range
 		best.c_rad = c_rad
+		best.primary_target = must_target
 	end
 	state.best_coil = best
 	return best
 end
 
-function H.execute_best_coil(me, min_enemies, allow_blink, allow_rift, now)
+function H.execute_best_coil(me, min_enemies, allow_blink, allow_rift, now, use_cursor)
 	if H.tick_pending_cast(me, now) then return true end
 	if H.is_phased(me) and (state.dodge_phase_until or 0) > now then return false end
 	local ok_c, coil = H.can_cast_action(me, "coil", true)
 	if not ok_c or not coil then return false end
 
-	local best = H.compute_best_coil(me, allow_blink, now)
+	local best = H.compute_best_coil(me, allow_blink, now, use_cursor == true, use_cursor == true)
 	if not best or best.count < min_enemies then return false end
 
 	local mp = Entity.GetAbsOrigin(me)
@@ -9646,6 +9709,10 @@ function H.execute_best_coil(me, min_enemies, allow_blink, allow_rift, now)
 		if ui.auto_coil_block:Get() then state.block_orders_until = now + 0.35 end
 		local sent, sent_ent, used_pos = H.cast_order(me, "blink", nil, blink_pt, true)
 		if sent then
+			if best.primary_target then
+				state.locked_target = best.primary_target
+				state.preview_target = best.primary_target
+			end
 			state.auto_coil_pending_until = now + 0.45
 			H.begin_pending_cast(me, "blink", sent_ent, nil, used_pos, now, true)
 			H.dbg("Best Coil: Blink for x" .. best.count)
@@ -9658,6 +9725,10 @@ function H.execute_best_coil(me, min_enemies, allow_blink, allow_rift, now)
 	if ui.auto_coil_block:Get() then state.block_orders_until = now + 0.30 end
 	local sent, sent_ent, used_pos = H.cast_order(me, "coil", nil, best.pos, true)
 	if sent then
+		if best.primary_target then
+			state.locked_target = best.primary_target
+			state.preview_target = best.primary_target
+		end
 		state.coil_cast_pos = H.copy_vec(used_pos or best.pos)
 		state.coil_cast_at = now
 		state.coil_combo_cast_at = now
@@ -9775,7 +9846,8 @@ function H.run_auto_scepter_windwaker(me, now)
 			local cyc_rem = H.self_cyclone_remaining(me)
 			if cyc_rem > 0.10 and now - state.last_move_at >= 0.10 and H.queue_len() < 2 then
 				local esc_pos = H.get_escape_target_pos(me)
-				local glide_pos = (H.hp_pct(me) <= (ui.elusive_exit_hp:Get() or 50) or not coil_enemy_pos)
+				local exit_hp_w = ui.elusive_exit_hp:Get() or 25
+				local glide_pos = ((exit_hp_w > 0 and H.hp_pct(me) <= exit_hp_w) or not coil_enemy_pos)
 					and esc_pos
 					or H.combo_safe_flank_pos(me, mp, coil_enemy_pos, esc_pos, 500, nil)
 				NPC.MoveTo(me, glide_pos, false, false, false, false, K.ORDER_ID, false)
@@ -12529,6 +12601,17 @@ function H.migrate_interrupt_coil_once()
 	H.upd_kv_set("mig_int_coil_382", "1")
 end
 
+-- One-time config migration so the old 50% untouched default lowers to 25% (user custom values are preserved).
+function H.migrate_exit_hp_385()
+	if not ui.elusive_exit_hp then return end
+	local done = tostring(H.upd_kv_get("mig_exit_hp_385", "") or "")
+	if done == "1" then return end
+	if ui.elusive_exit_hp:Get() == 50 then
+		ui.elusive_exit_hp:Set(25)
+	end
+	H.upd_kv_set("mig_exit_hp_385", "1")
+end
+
 function H.upd_can_open(path)
 	if not path or not io or type(io.open) ~= "function" then return false end
 	local f = io.open(path, "rb")
@@ -13898,7 +13981,8 @@ function script.OnUpdate()
 		state.fountain_jaunt = nil
 	end
 
-	H.compute_best_coil(me, coil_down or ui.auto_coil_blink:Get(), now, coil_down)
+	local coil_use_cursor = coil_down and (ui.coil_cursor_lock and ui.coil_cursor_lock:Get())
+	H.compute_best_coil(me, coil_down or ui.auto_coil_blink:Get(), now, coil_down, coil_use_cursor)
 
 	-- Emergency Auto Phase Shift Dodger + Wheel Turn-Away + Anti-Storm Rift run before combos (except during Escape / Fountain-Jaunt / stealth!)
 	local fj_busy = state.fountain_jaunt ~= nil and (state.fountain_jaunt.stage == "channeling" or state.fountain_jaunt.stage == "refill")
@@ -13946,8 +14030,8 @@ function script.OnUpdate()
 	end
 
 	if coil_down then
-		-- Step 1: Execute optimal Blink + Dream Coil + Waning Rift (exact original behavior)
-		if H.execute_best_coil(me, 1, true, true, now) then
+		-- Step 1: Execute optimal Blink + Dream Coil + Waning Rift (anchored to cursor hero when coil_cursor_lock is enabled!)
+		if H.execute_best_coil(me, 1, true, true, now, coil_use_cursor) then
 			return
 		end
 		-- Step 2: Seamlessly continue into the unified Pro Combo!
@@ -14610,5 +14694,6 @@ end
 
 pcall(H.migrate_escape_items_once)
 pcall(H.migrate_interrupt_coil_once)
+pcall(H.migrate_exit_hp_385)
 
 return script
