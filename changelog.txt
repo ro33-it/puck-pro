@@ -1,3 +1,12 @@
+[v3.8.3]
+ru:
+- Wheel of Wonder: точный трекер точки приземления (OnProjectileLoc + стационарный CP0 + тинкер), короткий разворот на 55u без убегания из боя и защита от перекручивания в H.move_step + фиксированная точка при mesmerize без кружения
+- Анти-Шторм Waning Rift: строго ждёт выхода Storm Spirit из неуязвимости Ball Lightning (убран преждевременный триггер в замахе и обход в OnModifierDestroy) и хранит окно 3.5с, чтобы сразу дать Waning Rift при откате/готовности скилла
+- Powershot и Impalement Arts: добавлены в K.NON_DODGE_ENEMY_CASTS (отключён лишний Phase Shift от динамического классификатора анимаций) и уточнён реальный радиус сайдстепа без двойного отступа
+en:
+- Wheel of Wonder: accurate stationary landing tracking (OnProjectileLoc + locked ground CP0 + thinker), compact 55u in-place turn-away with move steering in H.move_step, and locked mesmerize fallback without spinning in circles
+- Anti-Storm Waning Rift: strictly waits for Storm Spirit to exit Ball Lightning invulnerability (removed early windup trigger & OnModifierDestroy bypass) and preserves a 3.5s retry window so Waning Rift fires as soon as it becomes castable/off-cooldown
+- Powershot & Impalement Arts: added to K.NON_DODGE_ENEMY_CASTS (stops dynamic animation classifier from casting Phase Shift) and tightened real hitbox sidestep clearance
 [v3.8.2]
 ru:
 - Сайдстеп линейных скиллшотов (H.try_sidestep_line): против Powershot (включая каст-ченел 1.0с), Impalement Arts, стрел и хуков доджер сначала отходит в сторону вместо лишнего расхода Phase Shift, оставляя Phase Shift только как экстренный фолбэк (переключатель pkp_dodge_sidestep)

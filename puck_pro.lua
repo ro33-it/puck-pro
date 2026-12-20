@@ -961,7 +961,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.2",
+	VERSION = "v3.8.3",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -975,17 +975,30 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Умный отход в сторону (H.try_sidestep_line + выбор в меню Авто Phase Shift) от линейных скиллшотов вроде Windranger Powershot и Ringmaster Impalement Arts: Пак заранее выходит из линии выстрела пешком и не тратит зря Phase Shift",
-			"Запрещён авто-каст Dream Coil в Tame The Beasts, Powershot и мелкие ченнелинги (Dream Coil по умолчанию отключён в инструментах авто-сбива + фильтр K.NO_COIL_INTERRUPT_CHANNELS и фикс шага 7B в комбо)",
-			"Добавлены отворот от Wheel of Wonder (H.avoid_wheel_of_wonder с защитой от разворота автоатакой в комбо) и мгновенный сайленс Waning Rift по прилёту/замаху Storm Spirit на Ball Lightning (H.run_anti_storm_rift)",
+			"Wheel of Wonder: точный трекер точки приземления (OnProjectileLoc + стационарный CP0 + тинкер) и короткий поворот на 55u от центра без кружения и убегания из боя",
+			"Анти-Шторм Waning Rift: строго ждёт выхода Storm Spirit из неуязвимости Ball Lightning (без фальстарта в замахе/OnModifierDestroy) и сохраняет окно 3.5с, чтобы сразу дать Waning Rift как только он откатится/станет доступен",
+			"Powershot и Impalement Arts: добавлены в K.NON_DODGE_ENEMY_CASTS (динамический классификатор больше не жмёт по ним Phase Shift на анимации каста) и уточнён реальный радиус сайдстепа без двойного отступа",
 		},
 		en = {
-			"Smart lateral sidestepping (H.try_sidestep_line + Auto Dodge toggle) for Windranger Powershot, Ringmaster Impalement Arts, and linear skillshots: walks perpendicular out of line instead of wasting Phase Shift, keeping Phase Shift as fallback",
-			"Stopped wasting Dream Coil into Tame The Beasts, Powershot, and minor channels (disabled Dream Coil by default in Auto Interrupt tools with migration + K.NO_COIL_INTERRUPT_CHANNELS guard & Combo Step 7B fix)",
-			"Added automatic turn-away from Ringmaster Wheel of Wonder (H.avoid_wheel_of_wonder with combo attack-turn protection) and Frame-0 Waning Rift silence on Storm Spirit Ball Lightning initiation/arrival (H.run_anti_storm_rift)",
+			"Wheel of Wonder: accurate stationary landing tracking (OnProjectileLoc + locked ground CP0 + thinker) and compact 55u turn-in-place away from the wheel without spinning in circles or running out of the fight",
+			"Anti-Storm Waning Rift: strictly waits for Storm Spirit to exit Ball Lightning invulnerability (no early cast during windup or OnModifierDestroy) and keeps a 3.5s retry window so Waning Rift casts immediately as soon as it becomes usable",
+			"Powershot & Impalement Arts: added to K.NON_DODGE_ENEMY_CASTS (stops dynamic classifier from firing Phase Shift on cast animations) and tightened real hitbox sidestep clearance",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.3",
+			ru = {
+				"Wheel of Wonder: точный трекер точки приземления (OnProjectileLoc + стационарный CP0 + тинкер) и короткий поворот на 55u от центра без кружения и убегания из боя",
+				"Анти-Шторм Waning Rift: строго ждёт выхода Storm Spirit из неуязвимости Ball Lightning (без фальстарта в замахе/OnModifierDestroy) и сохраняет окно 3.5с, чтобы сразу дать Waning Rift как только он откатится/станет доступен",
+				"Powershot и Impalement Arts: добавлены в K.NON_DODGE_ENEMY_CASTS (динамический классификатор больше не жмёт по ним Phase Shift на анимации каста) и уточнён реальный радиус сайдстепа без двойного отступа",
+			},
+			en = {
+				"Wheel of Wonder: accurate stationary landing tracking (OnProjectileLoc + locked ground CP0 + thinker) and compact 55u turn-in-place away from the wheel without spinning in circles or running out of the fight",
+				"Anti-Storm Waning Rift: strictly waits for Storm Spirit to exit Ball Lightning invulnerability (no early cast during windup or OnModifierDestroy) and keeps a 3.5s retry window so Waning Rift casts immediately as soon as it becomes usable",
+				"Powershot & Impalement Arts: added to K.NON_DODGE_ENEMY_CASTS (stops dynamic classifier from firing Phase Shift on cast animations) and tightened real hitbox sidestep clearance",
+			},
+		},
 		{
 			ver = "v3.8.2",
 			ru = {
@@ -1921,6 +1934,10 @@ local K = {
 		ringmaster_the_box = true,
 		ringmaster_spotlight = true,
 		ringmaster_escape_act = true,
+		ringmaster_impalement = true,
+		ringmaster_wheel = true,
+		windrunner_powershot = true,
+		storm_spirit_ball_lightning = true,
 	},
 
 	DOT_BLINK_MODS = {
@@ -3165,6 +3182,8 @@ local state = {
 	pos_hazards_at = 0,
 	particle_hazards = {},
 	wheel_hazards = {},
+	wheel_fallback_pt = nil,
+	wheel_fallback_until = 0,
 	storm_ball_units = {},
 	last_sidestep_at = 0,
 	last_wheel_turn_at = 0,
@@ -7551,6 +7570,7 @@ function H.move_step(me, target, tr, now, force_kite)
 				local a2 = H.clamp_traversable(mp, Vector(mp.x + (nx * c45 + ny * s45) * step_d, mp.y + (-nx * s45 + ny * c45) * step_d, mp.z))
 				away = (H.dist2d(a1, tp) >= H.dist2d(a2, tp)) and a1 or a2
 			end
+			away = H.steer_wheel_move_pos(mp, away, now)
 			NPC.MoveTo(me, away, false, false, false, false, K.ORDER_ID, false)
 			state.last_move_at = now
 			state.last_move_pos = H.copy_vec(away)
@@ -7563,6 +7583,7 @@ function H.move_step(me, target, tr, now, force_kite)
 			local dst = (math.abs(nx) >= 0.01 or math.abs(ny) >= 0.01)
 				and H.clamp_traversable(mp, Vector(tp.x + nx * edge_r, tp.y + ny * edge_r, tp.z))
 				or tp
+			dst = H.steer_wheel_move_pos(mp, dst, now)
 			NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
 			state.last_move_at = now
 			state.last_move_pos = H.copy_vec(dst)
@@ -7576,9 +7597,10 @@ function H.move_step(me, target, tr, now, force_kite)
 		if now - state.last_move_at < 0.14 then return end
 		local cp = Input.GetWorldCursorPos()
 		if cp and (not state.last_move_pos or H.dist2d(cp, state.last_move_pos) > 30 or now - state.last_move_at >= 0.40) then
-			NPC.MoveTo(me, cp, false, false, false, false, K.ORDER_ID, false)
+			local mv_cp = H.steer_wheel_move_pos(mp, cp, now)
+			NPC.MoveTo(me, mv_cp, false, false, false, false, K.ORDER_ID, false)
 			state.last_move_at = now
-			state.last_move_pos = H.copy_vec(cp)
+			state.last_move_pos = H.copy_vec(mv_cp)
 		end
 		return
 	end
@@ -7593,7 +7615,7 @@ function H.move_step(me, target, tr, now, force_kite)
 	if keep_on and eff_keep > 90 and d < (eff_keep - 35) and now - state.last_move_at >= 0.12 then
 		local ax, ay = H.norm2d(mp.x - tp.x, mp.y - tp.y)
 		if math.abs(ax) < 0.01 and math.abs(ay) < 0.01 then ax, ay = 1, 0 end
-		local away = H.clamp_traversable(mp, Vector(tp.x + ax * stop_r, tp.y + ay * stop_r, tp.z))
+		local away = H.steer_wheel_move_pos(mp, H.clamp_traversable(mp, Vector(tp.x + ax * stop_r, tp.y + ay * stop_r, tp.z)), now)
 		NPC.MoveTo(me, away, false, false, false, false, K.ORDER_ID, false)
 		state.last_move_at = now
 		state.last_move_pos = H.copy_vec(away)
@@ -7608,6 +7630,7 @@ function H.move_step(me, target, tr, now, force_kite)
 				dst = H.clamp_traversable(mp, Vector(tp.x + nx * stop_r, tp.y + ny * stop_r, tp.z))
 			end
 		end
+		dst = H.steer_wheel_move_pos(mp, dst, now)
 		NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
 		state.last_move_at = now
 		state.last_move_pos = H.copy_vec(dst)
@@ -7802,13 +7825,18 @@ function H.refresh_pos_hazards(me, mp, now)
 						for mi = 1, #mods do
 							local mn = Modifier.GetName(mods[mi])
 							local hinfo = mn and K.GROUND_HAZARD_MODS[mn]
-							if hinfo then
-								hazards[#hazards + 1] = { pos = H.copy_vec(up), r = hinfo.r }
-								if mn == "modifier_ringmaster_wheel_mesmerize_pull" or mn == "modifier_ringmaster_wheel_thinker" then
+							local mnl = mn and mn:lower() or ""
+							local is_wheel_thinker = (not (NPC.IsHero and NPC.IsHero(u))) and (mnl:find("ringmaster_wheel", 1, true) ~= nil)
+							if hinfo or is_wheel_thinker then
+								local hr = (hinfo and hinfo.r) or 600
+								hazards[#hazards + 1] = { pos = H.copy_vec(up), r = hr }
+								if is_wheel_thinker then
 									state.wheel_hazards["mod_" .. tostring(Entity.GetIndex(u))] = {
 										pos = H.copy_vec(up),
-										r = hinfo.r,
-										expire_at = now + 0.45,
+										r = 600,
+										active_at = now - 0.1,
+										expire_at = now + 0.55,
+										locked = true,
 									}
 								end
 							end
@@ -10184,7 +10212,8 @@ function H.try_sidestep_line(me, mp, origin, dir, proj_rad, hull, eta, now, labe
 	local cy = origin.y + ly * proj_len
 	local vx, vy = mp.x - cx, mp.y - cy
 	local perp_d = math.sqrt(vx * vx + vy * vy)
-	local need_r = (proj_rad or 140) + (hull or 52) + 42
+	local real_hull = (NPC.GetHullRadius(me) or 24)
+	local need_r = (proj_rad or 130) + real_hull + 20
 	if perp_d >= need_r then return false end
 
 	local ms = math.max(220, NPC.GetMoveSpeed(me) or 320)
@@ -10202,23 +10231,23 @@ function H.try_sidestep_line(me, mp, origin, dir, proj_rad, hull, eta, now, labe
 		end
 	end
 
-	local need_walk = math.max(85, need_r - perp_d)
-	local walk_t = (need_walk / ms) + 0.09 + H.ping()
-	if walk_t > (eta or 0) + 0.02 then
+	local need_walk = math.max(60, need_r - perp_d)
+	local walk_t = (need_walk / ms) + 0.07 + H.ping()
+	if walk_t > (eta or 0) + 0.04 then
 		return false
 	end
 
-	local step_d = need_walk + 55
+	local step_d = need_walk + 35
 	local raw_pt = Vector(mp.x + ux * step_d, mp.y + uy * step_d, mp.z)
 	local dst = H.find_traversable_near(mp, raw_pt, 160)
-	if not dst or H.dist2d(mp, dst) < 65 then
+	if not dst or H.dist2d(mp, dst) < 45 then
 		local alt_walk = need_r + perp_d
-		if ((alt_walk / ms) + 0.09 + H.ping()) <= (eta or 0) + 0.02 then
-			local alt_raw = Vector(mp.x - ux * (alt_walk + 55), mp.y - uy * (alt_walk + 55), mp.z)
+		if ((alt_walk / ms) + 0.07 + H.ping()) <= (eta or 0) + 0.04 then
+			local alt_raw = Vector(mp.x - ux * (alt_walk + 35), mp.y - uy * (alt_walk + 35), mp.z)
 			dst = H.find_traversable_near(mp, alt_raw, 160)
 		end
 	end
-	if not dst or H.dist2d(mp, dst) < 65 then return false end
+	if not dst or H.dist2d(mp, dst) < 45 then return false end
 
 	if (now - (state.last_sidestep_at or 0)) >= 0.09 and H.queue_len() < 5 then
 		NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
@@ -10241,9 +10270,9 @@ function H.avoid_wheel_of_wonder(me, mp, now)
 	for k, wh in pairs(state.wheel_hazards) do
 		if now > (wh.expire_at or 0) then
 			state.wheel_hazards[k] = nil
-		elseif wh.pos then
+		elseif wh.pos and now >= (wh.active_at or 0) then
 			local d = H.dist2d(mp, wh.pos)
-			if d <= ((wh.r or 560) + 140) and d < best_d then
+			if d <= ((wh.r or 600) + 75) and d < best_d then
 				best_wh = wh
 				best_d = d
 			end
@@ -10261,19 +10290,25 @@ function H.avoid_wheel_of_wonder(me, mp, now)
 			end
 		end
 	end
+	if not has_mesmerize and now > (state.wheel_fallback_until or 0) then
+		state.wheel_fallback_pt = nil
+	end
 
 	if best_wh and best_wh.pos then
-		local wr = best_wh.r or 560
-		if best_d <= (wr + 90) or has_mesmerize then
-			state.wheel_block_attack_until = now + 0.22
-		end
-		if H.is_facing_pos(me, best_wh.pos, -0.25) then
-			if (now - (state.last_wheel_turn_at or 0)) >= 0.09 and H.queue_len() < 5 then
-				local away = H.extend2d(best_wh.pos, mp, math.max(best_d + 220, wr + 180))
-				local dst = H.find_traversable_near(mp, away, 180) or away
+		state.wheel_block_attack_until = now + 0.25
+		if H.is_facing_pos(me, best_wh.pos, -0.15) then
+			if (now - (state.last_wheel_turn_at or 0)) >= 0.14 and H.queue_len() < 5 then
+				local ax, ay, al = H.norm2d(mp.x - best_wh.pos.x, mp.y - best_wh.pos.y)
+				if al < 0.01 then
+					local fwd = H.get_forward(me)
+					ax, ay = fwd and -fwd.x or 1, fwd and -fwd.y or 0
+				end
+				-- Short 55u step opposite Wheel center turns Hero cleanly in-place without running out of the fight
+				local raw_turn = Vector(mp.x + ax * 55, mp.y + ay * 55, mp.z)
+				local dst = H.clamp_traversable(mp, raw_turn)
 				NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
 				state.last_wheel_turn_at = now
-				H.dbg_throttled("wheel_turn_away", 0.55, "Wheel of Wonder: Turning away d=" .. tostring(math.floor(best_d)))
+				H.dbg_throttled("wheel_turn_away", 0.55, "Wheel of Wonder: Turn away (55u) d=" .. tostring(math.floor(best_d)))
 			end
 			return true
 		end
@@ -10281,19 +10316,52 @@ function H.avoid_wheel_of_wonder(me, mp, now)
 	end
 
 	if has_mesmerize then
-		state.wheel_block_attack_until = now + 0.28
-		local fwd = H.get_forward(me)
-		if fwd and (now - (state.last_wheel_turn_at or 0)) >= 0.09 and H.queue_len() < 5 then
-			local away = Vector(mp.x - fwd.x * 260, mp.y - fwd.y * 260, mp.z)
-			local dst = H.find_traversable_near(mp, away, 160) or away
-			NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
+		state.wheel_block_attack_until = now + 0.25
+		if (not state.wheel_fallback_pt) or now > (state.wheel_fallback_until or 0) then
+			local fwd = H.get_forward(me)
+			if fwd then
+				-- Lock a single 55u turn point for 0.45s so hero does not re-spin in circles mid-turn
+				state.wheel_fallback_pt = H.clamp_traversable(mp, Vector(mp.x - fwd.x * 55, mp.y - fwd.y * 55, mp.z))
+				state.wheel_fallback_until = now + 0.45
+			end
+		end
+		if state.wheel_fallback_pt and (now - (state.last_wheel_turn_at or 0)) >= 0.14 and H.queue_len() < 5 then
+			NPC.MoveTo(me, state.wheel_fallback_pt, false, false, false, false, K.ORDER_ID, false)
 			state.last_wheel_turn_at = now
-			H.dbg_throttled("wheel_turn_mod", 0.55, "Wheel of Wonder: Turning away [Mesmerize]")
+			H.dbg_throttled("wheel_turn_mod", 0.55, "Wheel of Wonder: Turn away [Mesmerize]")
 		end
 		return true
 	end
 
 	return false
+end
+
+function H.steer_wheel_move_pos(mp, dst, now)
+	if not ui.auto_dodge or not ui.auto_dodge:Get() or not ui.dodge_turn_wheel or not ui.dodge_turn_wheel:Get() then
+		return dst
+	end
+	if not mp or not dst then return dst end
+	local best_wh, best_d = nil, 1e9
+	for k, wh in pairs(state.wheel_hazards) do
+		if now > (wh.expire_at or 0) then
+			state.wheel_hazards[k] = nil
+		elseif wh.pos and now >= (wh.active_at or 0) then
+			local d = H.dist2d(mp, wh.pos)
+			if d <= ((wh.r or 600) + 75) and d < best_d then
+				best_wh = wh
+				best_d = d
+			end
+		end
+	end
+	if not best_wh or not best_wh.pos then return dst end
+	local wx, wy, wl = H.norm2d(best_wh.pos.x - mp.x, best_wh.pos.y - mp.y)
+	local dx, dy, dl = H.norm2d(dst.x - mp.x, dst.y - mp.y)
+	if wl < 0.01 or dl < 0.01 then return dst end
+	if (dx * wx + dy * wy) > -0.15 then
+		local step_d = H.clamp(H.dist2d(mp, dst), 55, 160)
+		return H.clamp_traversable(mp, Vector(mp.x - wx * step_d, mp.y - wy * step_d, mp.z))
+	end
+	return dst
 end
 
 function H.trigger_dodge(me, mp, eta, pad, reason, allow_eul_backup, now, allow_phase)
@@ -10640,8 +10708,9 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 		end
 	end
 
-	-- 2. Linear Skillshots (prefer sidestepping laterally on Powershot / Impalement / arrows, falling back to Phase Shift only when too close to walk out!)
+	-- 2. Linear Skillshots (prefer sidestepping laterally on Powershot / Impalement / arrows, falling back to Phase Shift only when genuinely inside hitbox and unable to walk out!)
 	if ui.dodge_linear:Get() then
+		local real_hull = NPC.GetHullRadius(me) or 24
 		for h, lp in pairs(state.linear_projs) do
 			local elapsed = math.max(0, now - lp.created_t)
 			local cur_pos = lp.live_pos or (lp.origin + lp.dir:Scaled(elapsed * lp.speed))
@@ -10652,13 +10721,18 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 				local perp_d, seg_t = H.point_to_segment_dist2d(mp, cur_pos, end_pos)
 				if perp_d <= (lp.radius + hull) then
 					local eta = (seg_t * rem_dist) / math.max(1, lp.speed)
-					if eta > -0.04 and H.is_sidestep_linear(lp.name, lp.radius) then
-						local look_t = math.max(lead, 0.72)
-						if eta <= look_t and H.try_sidestep_line(me, mp, cur_pos, lp.dir, lp.radius, hull, eta, now, lp.name) then
+					local prefer_side = ui.dodge_sidestep and ui.dodge_sidestep:Get() and H.is_sidestep_linear(lp.name, lp.radius)
+					if prefer_side and eta > -0.04 then
+						if eta <= math.max(lead, 0.90) and H.try_sidestep_line(me, mp, cur_pos, lp.dir, lp.radius, hull, eta, now, lp.name) then
 							return true
 						end
+						-- Outside true collision radius (only outer +28 padding touched) -> no Phase Shift needed!
+						if perp_d > (lp.radius + real_hull + 10) then
+							eta = -999
+						end
 					end
-					if eta <= lead and eta >= -0.04 then
+					local phase_lead = prefer_side and (lead * 0.80) or lead
+					if eta <= phase_lead and eta >= -0.04 then
 						if H.trigger_dodge(me, mp, eta, 0.25, "Linear skillshot (" .. tostring(lp.name) .. ")", true, now, allow_phase) then
 							state.linear_projs[h] = nil
 							return true
@@ -10671,19 +10745,26 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 		-- 2-Pre: Proactive lateral sidestep during Windrunner Powershot 1.0s channel before the arrow even launches!
 		if ui.dodge_sidestep and ui.dodge_sidestep:Get() then
 			for u, etr in pairs(state.enemies) do
-				if etr.alive and not etr.dormant and etr.channel_spell and etr.channel_name == "windrunner_powershot" and etr.pos then
-					local d = H.dist2d(mp, etr.pos)
-					if d > 80 and d <= 2200 then
-						local fwd = H.get_forward(u)
-						if fwd then
-							local ab = NPC.GetAbility(u, "windrunner_powershot")
-							local ch_rem = (ab and Ability.GetChannelTimeRemaining and Ability.GetChannelTimeRemaining(ab)) or 0.45
-							local end_p = Vector(etr.pos.x + fwd.x * 2600, etr.pos.y + fwd.y * 2600, etr.pos.z)
-							local perp_d = H.point_to_segment_dist2d(mp, etr.pos, end_p)
-							if perp_d <= (145 + hull) then
-								local est_eta = math.max(0.18, ch_rem + (d / 3000))
-								if H.try_sidestep_line(me, mp, etr.pos, fwd, 145, hull, est_eta, now, "windrunner_powershot") then
-									return true
+				if etr.alive and not etr.dormant and etr.pos then
+					local is_ps = (etr.channel_spell and etr.channel_name == "windrunner_powershot")
+					if (not is_ps) and NPC.IsChannellingAbility(u) then
+						local ch_ab = NPC.GetChannellingAbility and NPC.GetChannellingAbility(u) or nil
+						if ch_ab and Ability.GetName(ch_ab) == "windrunner_powershot" then is_ps = true end
+					end
+					if is_ps then
+						local d = H.dist2d(mp, etr.pos)
+						if d > 80 and d <= 2400 then
+							local fwd = H.get_forward(u)
+							if fwd then
+								local ab = NPC.GetAbility(u, "windrunner_powershot")
+								local ch_rem = (ab and Ability.GetChannelTimeRemaining and Ability.GetChannelTimeRemaining(ab)) or 0.45
+								local end_p = Vector(etr.pos.x + fwd.x * 2800, etr.pos.y + fwd.y * 2800, etr.pos.z)
+								local perp_d = H.point_to_segment_dist2d(mp, etr.pos, end_p)
+								if perp_d <= (145 + hull) then
+									local est_eta = math.max(0.18, ch_rem + (d / 3000))
+									if H.try_sidestep_line(me, mp, etr.pos, fwd, 130, hull, est_eta, now, "windrunner_powershot") then
+										return true
+									end
 								end
 							end
 						end
@@ -10887,10 +10968,10 @@ function H.run_auto_interrupt(me, now)
 	return false
 end
 
-function H.try_anti_storm_rift(me, mp, now, storm, just_ended)
+function H.try_anti_storm_rift(me, mp, now, storm)
 	if not ui.auto_rift_storm or not ui.auto_rift_storm:Get() then return false end
 	if not me or not mp or not storm or not Entity.IsEntity(storm) then return false end
-	if (now - (state.last_storm_rift_at or 0)) < 0.35 then return false end
+	if (now - (state.last_storm_rift_at or 0)) < 0.40 then return false end
 	if not Entity.IsAlive(storm) or Entity.IsDormant(storm) or Entity.IsSameTeam(me, storm) then return false end
 	if NPC.IsIllusion and NPC.IsIllusion(storm) then return false end
 	if H.is_hero_channelling(me) or H.is_self_cycloned(me) or H.is_stealth_protected(me, now)
@@ -10898,20 +10979,19 @@ function H.try_anti_storm_rift(me, mp, now, storm, just_ended)
 		return false
 	end
 
+	-- Strictly wait until Storm Spirit exits Ball Lightning & invulnerability!
+	if NPC.HasModifier(storm, "modifier_storm_spirit_ball_lightning")
+		or NPC.HasState(storm, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)
+		or NPC.HasState(storm, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME)
+		or NPC.HasState(storm, Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE)
+		or NPC.HasState(storm, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE) then
+		return false
+	end
+
 	local allow_break = (not ui.keep_phase:Get()) and (state.dodge_phase_until or 0) <= now
 	if H.is_phased(me) and not allow_break then return false end
 	local ok_r, rift = H.can_cast_action(me, "rift", allow_break)
 	if not ok_r or not rift then return false end
-
-	if NPC.HasState(storm, Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE)
-		or NPC.HasState(storm, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
-		or NPC.HasState(storm, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME) then
-		return false
-	end
-	if (not just_ended) and (NPC.HasModifier(storm, "modifier_storm_spirit_ball_lightning")
-		or NPC.HasState(storm, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)) then
-		return false
-	end
 
 	local sp = Entity.GetAbsOrigin(storm)
 	if not sp then return false end
@@ -10927,7 +11007,7 @@ function H.try_anti_storm_rift(me, mp, now, storm, just_ended)
 		state.last_storm_rift_at = now
 		H.mark_auto_order_tick()
 		H.begin_pending_cast(me, "rift", sent_ent, storm, used_pos, now)
-		H.dbg("Auto Rift [Anti-Storm]: Waning Rift vs Ball Lightning d=" .. tostring(math.floor(dist)))
+		H.dbg("Auto Rift [Anti-Storm]: Waning Rift after Ball Lightning d=" .. tostring(math.floor(dist)))
 		return true
 	end
 	return false
@@ -10943,16 +11023,23 @@ function H.run_anti_storm_rift(me, now)
 			local bl = NPC.GetAbility(h, "storm_spirit_ball_lightning")
 			if bl then
 				local in_ball = NPC.HasModifier(h, "modifier_storm_spirit_ball_lightning")
+				local sb = state.storm_ball_units[h]
 				if in_ball then
-					state.storm_ball_units[h] = now + 2.5
-				elseif state.storm_ball_units[h] then
-					state.storm_ball_units[h] = nil
-					if H.try_anti_storm_rift(me, mp, now, h, false) then
-						return true
+					if type(sb) ~= "table" then
+						sb = { in_ball = true, wait_until = now + 4.5 }
+						state.storm_ball_units[h] = sb
+					else
+						sb.in_ball = true
+						sb.wait_until = now + 4.5
 					end
-				elseif Ability.IsInAbilityPhase(bl) and tr.pos and H.dist2d(mp, tr.pos) <= 950 then
-					if H.try_anti_storm_rift(me, mp, now, h, false) then
-						return true
+				elseif type(sb) == "table" then
+					sb.in_ball = false
+					if now > (sb.wait_until or 0) or (tr.pos and H.dist2d(mp, tr.pos) > 1500) then
+						state.storm_ball_units[h] = nil
+					elseif (not tr.silenced) and (not NPC.IsSilenced(h)) then
+						if H.try_anti_storm_rift(me, mp, now, h) then
+							return true
+						end
 					end
 				end
 			end
@@ -12184,6 +12271,8 @@ function H.reset_state()
 	state.pos_hazards_at = 0
 	state.particle_hazards = {}
 	state.wheel_hazards = {}
+	state.wheel_fallback_pt = nil
+	state.wheel_fallback_until = 0
 	state.storm_ball_units = {}
 	state.last_sidestep_at = 0
 	state.last_wheel_turn_at = 0
@@ -13698,6 +13787,8 @@ function script.OnUpdate()
 		state.phase_casts = {}
 		state.anim_threats = {}
 		state.wheel_hazards = {}
+		state.wheel_fallback_pt = nil
+		state.wheel_fallback_until = 0
 		state.storm_ball_units = {}
 		state.wheel_block_attack_until = 0
 		state.fountain_jaunt = nil
@@ -14124,6 +14215,19 @@ function script.OnProjectileLoc(data)
 	end
 
 	local fname = tostring(data.fullName or data.name or ""):lower()
+	if fname:find("ringmaster_wheel", 1, true) or fname:find("wheel_of_wonder", 1, true) then
+		if ui.dodge_turn_wheel and ui.dodge_turn_wheel:Get() then
+			local wkey = "loc_" .. tostring(data.handle or (tostring(now) .. "_" .. tostring(math.floor(target_pos.x))))
+			state.wheel_hazards[wkey] = {
+				pos = H.copy_vec(target_pos),
+				r = 600,
+				active_at = impact_t - 0.12,
+				expire_at = impact_t + 4.3,
+				locked = true,
+			}
+		end
+		return
+	end
 	local rad = (type(data.radius) == "number" and data.radius > 0) and data.radius
 		or (fname:find("bex", 1, true) and 310 or 290)
 	local lkey = data.handle or ("loc_" .. tostring(now) .. "_" .. tostring(math.floor(target_pos.x)) .. "_" .. tostring(math.floor(target_pos.y)))
@@ -14210,9 +14314,15 @@ function script.OnModifierCreate(npc, mod)
 	local mnl = mn:lower()
 	local now = H.now()
 
-	-- Track Storm Spirit Ball Lightning flight state for instant landing Waning Rift
+	-- Track Storm Spirit Ball Lightning flight state (table keeps post-exit retry window)
 	if mn == "modifier_storm_spirit_ball_lightning" and Entity.IsEntity(npc) and not Entity.IsSameTeam(me, npc) and not NPC.IsIllusion(npc) then
-		state.storm_ball_units[npc] = now + 2.5
+		local sb = state.storm_ball_units[npc]
+		if type(sb) ~= "table" then
+			state.storm_ball_units[npc] = { in_ball = true, wait_until = now + 4.5 }
+		else
+			sb.in_ball = true
+			sb.wait_until = now + 4.5
+		end
 	end
 
 	if not ui.auto_dodge:Get() then return end
@@ -14292,12 +14402,13 @@ function script.OnModifierDestroy(npc, mod)
 		end
 	elseif mn == "modifier_storm_spirit_ball_lightning" and ui.enable:Get()
 		and Entity.IsEntity(npc) and not Entity.IsSameTeam(me, npc) and not NPC.IsIllusion(npc) then
-		state.storm_ball_units[npc] = nil
-		if Entity.IsAlive(me) and not H.is_hero_channelling(me) then
-			local mp = Entity.GetAbsOrigin(me)
-			if mp then
-				H.try_anti_storm_rift(me, mp, H.now(), npc, true)
-			end
+		local now = H.now()
+		local sb = state.storm_ball_units[npc]
+		if type(sb) ~= "table" then
+			state.storm_ball_units[npc] = { in_ball = false, wait_until = now + 3.5 }
+		else
+			sb.in_ball = false
+			sb.wait_until = now + 3.5
 		end
 	end
 end
@@ -14313,7 +14424,9 @@ function script.OnParticleCreate(data)
 	local pname = (data.fullName or data.name or ""):lower()
 	if pname == "" then return end
 
-	local matched_wheel = want_wheel and pname:find("ringmaster_wheel", 1, true) and not pname:find("cast", 1, true)
+	local matched_wheel = want_wheel and pname:find("ringmaster_wheel", 1, true)
+		and not pname:find("cast", 1, true) and not pname:find("proj", 1, true)
+		and not pname:find("trail", 1, true) and not pname:find("debuff", 1, true)
 	local matched_hz = nil
 	if want_pos then
 		for i = 1, #K.PARTICLE_HAZARDS do
@@ -14349,18 +14462,25 @@ function script.OnParticleCreate(data)
 	local now = H.now()
 
 	if matched_wheel then
+		local has_locked_near = false
+		local wpos = (raw_pos and (math.abs(raw_pos.x) > 1 or math.abs(raw_pos.y) > 1)) and H.copy_vec(raw_pos) or nil
 		for k, v in pairs(state.wheel_hazards) do
 			if now > (v.expire_at or 0) then
 				state.wheel_hazards[k] = nil
+			elseif v.locked and v.pos and ((not wpos) or H.dist2d(v.pos, wpos) <= 400) then
+				has_locked_near = true
 			end
 		end
-		local wpos = (raw_pos and (math.abs(raw_pos.x) > 1 or math.abs(raw_pos.y) > 1)) and H.copy_vec(raw_pos) or nil
-		local wkey = data.index or ("wheel_" .. tostring(now))
-		state.wheel_hazards[wkey] = {
-			pos = wpos,
-			r = 560,
-			expire_at = now + 4.4,
-		}
+		if not has_locked_near then
+			local wkey = data.index or ("wheel_" .. tostring(now))
+			state.wheel_hazards[wkey] = {
+				pos = wpos,
+				r = 600,
+				active_at = now - 0.05,
+				expire_at = now + 4.3,
+				locked = wpos ~= nil,
+			}
+		end
 	end
 
 	if matched_hz and pos then
@@ -14427,8 +14547,9 @@ function script.OnParticleUpdate(data)
 	if data.controlPoint == 1 and (math.abs(p.y) < 5 or (math.abs(p.x) < 400 and math.abs(p.y) < 400)) then
 		return
 	end
-	if wh and (data.controlPoint == 0 or not wh.pos) then
+	if wh and (not wh.locked) and (not wh.pos) then
 		wh.pos = H.copy_vec(p)
+		wh.locked = true
 	end
 	if pd and not pd.pos then
 		pd.pos = H.copy_vec(p)
