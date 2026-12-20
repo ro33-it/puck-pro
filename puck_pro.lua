@@ -487,6 +487,10 @@ local localization = qLocalization.new({
 		pkp_auto_dodge_tip = "Automatically dodge incoming spells, skillshots, and lethal attacks with Phase Shift.",
 		pkp_dodge_spells = "Dodge Targeted Spell Projectiles",
 		pkp_dodge_linear = "Dodge Linear Skillshots",
+		pkp_dodge_sidestep = "Prefer Sidestep (Powershot / Daggers / Skillshots)",
+		pkp_dodge_sidestep_tip = "Sidestep linear skillshots (Powershot, Impalement Arts, Arrow, Hook, etc.) laterally when there is enough time instead of wasting Phase Shift; keeps Phase Shift as last-second fallback.",
+		pkp_dodge_turn_wheel = "Turn Away From Wheel of Wonder",
+		pkp_dodge_turn_wheel_tip = "Automatically turn Puck away from Ringmaster's Wheel of Wonder center so it never mesmerizes or pulls you in.",
 		pkp_dodge_anim = "Dodge Dangerous Instant AoE Casts",
 		pkp_dodge_anim_tip = "Phase Shift when nearby enemies begin RP, Ravage, Axe Call, Chronosphere, Hoof Stomp, etc.",
 		pkp_dodge_lethal = "Dodge Lethal Attacks",
@@ -506,6 +510,8 @@ local localization = qLocalization.new({
 		pkp_interrupt_tp = "Interrupt Teleport Scrolls",
 		pkp_interrupt_channels = "Interrupt Channeling Spells",
 		pkp_interrupt_tools = "Interrupt Abilities / Items",
+		pkp_auto_rift_storm = "Auto Waning Rift vs Storm Ball Lightning",
+		pkp_auto_rift_storm_tip = "Automatically silence Storm Spirit with Waning Rift the instant his Ball Lightning cast/arrival ends within range so he cannot keep zipping or cast spells.",
 		pkp_auto_ks = "Auto Killsteal",
 		pkp_auto_ks_tip = "Finish low-HP enemy heroes with exact post-resistance & barrier damage calculation.",
 		pkp_ks_tools = "Killsteal Abilities / Items",
@@ -815,6 +821,10 @@ local localization = qLocalization.new({
 		pkp_auto_dodge_tip = "Автоматически уклоняться от скиллов, скиллшотов и смертельных атак через Phase Shift.",
 		pkp_dodge_spells = "Доджить направленные снаряды скиллов",
 		pkp_dodge_linear = "Доджить линейные скиллшоты",
+		pkp_dodge_sidestep = "Отходить в сторону от скиллшотов (Powershot / Кинжалы)",
+		pkp_dodge_sidestep_tip = "Сдвигаться в сторону от линейных скиллшотов (Powershot, Impalement Arts, Arrow, Hook и др.), если хватает времени выйти пешком, не тратя зря Phase Shift (оставляет фазу на крайний случай).",
+		pkp_dodge_turn_wheel = "Отворачиваться от Wheel of Wonder",
+		pkp_dodge_turn_wheel_tip = "Автоматически отворачивает Пака от ульты Ringmaster (Wheel of Wonder), чтобы не тянуло в центр и не вешало оцепенение.",
 		pkp_dodge_anim = "Доджить опасные AoE-касты (RP/Ravage/Call)",
 		pkp_dodge_anim_tip = "Уходить в Phase Shift при замахе врага на RP, Ravage, Call, Chronosphere, Hoof Stomp и т.п.",
 		pkp_dodge_lethal = "Доджить смертельные тычки",
@@ -834,6 +844,8 @@ local localization = qLocalization.new({
 		pkp_interrupt_tp = "Сбивать телепорты (TP)",
 		pkp_interrupt_channels = "Сбивать ченнелинг-скиллы",
 		pkp_interrupt_tools = "Чем сбивать",
+		pkp_auto_rift_storm = "Авто Waning Rift по прилёту Storm (Ball Lightning)",
+		pkp_auto_rift_storm_tip = "Мгновенно даёт сайленс Waning Rift в Storm Spirit на выходе/замахе Ball Lightning рядом с Паком, не давая ему продолжать лететь и жать кнопки.",
 		pkp_auto_ks = "Авто-киллстил",
 		pkp_auto_ks_tip = "Добивать врагов с точным расчётом маг. резиста, спелл-ампа и барьеров.",
 		pkp_ks_tools = "Чем добивать",
@@ -949,7 +961,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.1",
+	VERSION = "v3.8.2",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -963,17 +975,30 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Расширен радиус доджа Bex Engorge (bex_engorge: 470u в скане каста и 420u в частицах), чтобы ловить каст на дистанции 420–470u с учётом AoE-бонусов",
-			"Устранён двойной ордер Phase Shift на Active Bex Shriek (защитный интервал 0.35с в H.trigger_dodge) и добавлена дедупликация повторных частиц (в т.ч. bex_cosmic_horrors в окне 0.40с без подмены на позицию кастера + cp 0/1/2 в OnParticleUpdate)",
-			"Добавлены недостающие паттерны имён частиц в K.LINEAR_PROJ_RADIUS: silence_wave (волна Drow Ranger drow_silence_wave.vpcf → 260u), multishot, crypt_swarm и pudge_meathook",
+			"Умный отход в сторону (H.try_sidestep_line + выбор в меню Авто Phase Shift) от линейных скиллшотов вроде Windranger Powershot и Ringmaster Impalement Arts: Пак заранее выходит из линии выстрела пешком и не тратит зря Phase Shift",
+			"Запрещён авто-каст Dream Coil в Tame The Beasts, Powershot и мелкие ченнелинги (Dream Coil по умолчанию отключён в инструментах авто-сбива + фильтр K.NO_COIL_INTERRUPT_CHANNELS и фикс шага 7B в комбо)",
+			"Добавлены отворот от Wheel of Wonder (H.avoid_wheel_of_wonder с защитой от разворота автоатакой в комбо) и мгновенный сайленс Waning Rift по прилёту/замаху Storm Spirit на Ball Lightning (H.run_anti_storm_rift)",
 		},
 		en = {
-			"Expanded Bex Engorge dodge radius (bex_engorge: 470u in cast scan and 420u in particle patterns) to catch 420-470u casts reliably",
-			"Eliminated double Phase Shift order spam on Active Bex Shriek (0.35s guard in H.trigger_dodge) and added particle deduplication (0.40s window for bex_cosmic_horrors without falling back to caster origin + controlPoint 0/1/2 in OnParticleUpdate)",
-			"Added missing projectile particle patterns to K.LINEAR_PROJ_RADIUS: silence_wave (Drow Ranger drow_silence_wave.vpcf -> 260u), multishot, crypt_swarm, and pudge_meathook",
+			"Smart lateral sidestepping (H.try_sidestep_line + Auto Dodge toggle) for Windranger Powershot, Ringmaster Impalement Arts, and linear skillshots: walks perpendicular out of line instead of wasting Phase Shift, keeping Phase Shift as fallback",
+			"Stopped wasting Dream Coil into Tame The Beasts, Powershot, and minor channels (disabled Dream Coil by default in Auto Interrupt tools with migration + K.NO_COIL_INTERRUPT_CHANNELS guard & Combo Step 7B fix)",
+			"Added automatic turn-away from Ringmaster Wheel of Wonder (H.avoid_wheel_of_wonder with combo attack-turn protection) and Frame-0 Waning Rift silence on Storm Spirit Ball Lightning initiation/arrival (H.run_anti_storm_rift)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.2",
+			ru = {
+				"Умный отход в сторону (H.try_sidestep_line + выбор в меню Авто Phase Shift) от линейных скиллшотов вроде Windranger Powershot и Ringmaster Impalement Arts: Пак заранее выходит из линии выстрела пешком и не тратит зря Phase Shift",
+				"Запрещён авто-каст Dream Coil в Tame The Beasts, Powershot и мелкие ченнелинги (Dream Coil по умолчанию отключён в инструментах авто-сбива + фильтр K.NO_COIL_INTERRUPT_CHANNELS и фикс шага 7B в комбо)",
+				"Добавлены отворот от Wheel of Wonder (H.avoid_wheel_of_wonder с защитой от разворота автоатакой в комбо) и мгновенный сайленс Waning Rift по прилёту/замаху Storm Spirit на Ball Lightning (H.run_anti_storm_rift)",
+			},
+			en = {
+				"Smart lateral sidestepping (H.try_sidestep_line + Auto Dodge toggle) for Windranger Powershot, Ringmaster Impalement Arts, and linear skillshots: walks perpendicular out of line instead of wasting Phase Shift, keeping Phase Shift as fallback",
+				"Stopped wasting Dream Coil into Tame The Beasts, Powershot, and minor channels (disabled Dream Coil by default in Auto Interrupt tools with migration + K.NO_COIL_INTERRUPT_CHANNELS guard & Combo Step 7B fix)",
+				"Added automatic turn-away from Ringmaster Wheel of Wonder (H.avoid_wheel_of_wonder with combo attack-turn protection) and Frame-0 Waning Rift silence on Storm Spirit Ball Lightning initiation/arrival (H.run_anti_storm_rift)",
+			},
+		},
 		{
 			ver = "v3.8.1",
 			ru = {
@@ -1993,7 +2018,6 @@ local K = {
 		crystal_maiden_frostbite = { r = 720, dir = true },
 		nyx_assassin_impale = { r = 880, dir = true },
 		mirana_arrow = { r = 1450, dir = true },
-		windrunner_powershot = { r = 1500, dir = true },
 		windrunner_shackleshot = { r = 920, dir = true },
 		invoker_tornado = { r = 1500, dir = true },
 		invoker_deafening_blast = { r = 1150, dir = true },
@@ -2060,8 +2084,6 @@ local K = {
 		kez_shodo_sai = { r = 520, dir = true, min_cos = 0.45 },
 		-- Ringmaster (npc_dota_hero_ringmaster, HeroID 131)
 		ringmaster_tame_the_beasts = { r = 950, dir = true, min_cos = 0.45 },
-		ringmaster_impalement = { r = 1450, dir = true, min_cos = 0.55 },
-		ringmaster_wheel = { r = 1250, dir = true, min_cos = 0.45, delay = 0.55, aoe_r = 450 },
 		-- Dawnbreaker & key summons / neutrals
 		dawnbreaker_fire_wreath = { r = 520, dir = true, min_cos = 0.45 },
 		dawnbreaker_celestial_hammer = { r = 1350, dir = true, min_cos = 0.55 },
@@ -2113,7 +2135,36 @@ local K = {
 		{ pat = "kunkka_spell_torrent_bubbles", r = 260, delay = 1.55, name = "kunkka_torrent" },
 		{ pat = "lina_spell_light_strike_array_ray_team", r = 290, delay = 0.48, name = "lina_light_strike_array" },
 		{ pat = "leshrac_split_earth", r = 280, delay = 0.32, name = "leshrac_split_earth" },
-		{ pat = "ringmaster_wheel", r = 450, delay = 0.55, name = "ringmaster_wheel" },
+	},
+
+	-- Linear skillshots that prefer lateral sidestepping before spending Phase Shift
+	SIDESTEP_LINEAR_PATTERNS = {
+		"powershot",
+		"impalement",
+		"mirana_arrow",
+		"spell_arrow",
+		"pudge_meathook",
+		"meat_hook",
+		"mars_spear",
+		"ice_path",
+		"macropyre",
+		"fissure",
+		"dragon_slave",
+		"venomous_gale",
+		"dark_artistry",
+		"ghostship",
+		"shockwave",
+		"tornado",
+	},
+
+	-- Channels that should NOT automatically burn Dream Coil in Auto Interrupt or Combo Coil-First
+	NO_COIL_INTERRUPT_CHANNELS = {
+		ringmaster_tame_the_beasts = true,
+		windrunner_powershot = true,
+		keeper_of_the_light_illuminate = true,
+		primal_beast_onslaught = true,
+		oracle_fortunes_end = true,
+		elder_titan_echo_stomp = true,
 	},
 
 	-- High-punish setup stuns/disables that punish stationary self-Eul landing
@@ -2308,6 +2359,8 @@ local K = {
 		modifier_warlock_upheaval = { r = 520 },
 		modifier_bex_howling_mass = { r = 320 },
 		modifier_bex_shriek = { r = 550 },
+		modifier_ringmaster_wheel_mesmerize_pull = { r = 560 },
+		modifier_ringmaster_wheel_thinker = { r = 560 },
 	},
 
 	-- Particle name patterns for ground AoE hazards (populated via OnParticleCreate)
@@ -2326,6 +2379,7 @@ local K = {
 		{ pat = "bex_cosmic_horror", r = 320, dur = 2.0 },
 		{ pat = "bex_shriek", r = 550, dur = 4.0 },
 		{ pat = "bex_howling_mass", r = 320, dur = 4.0 },
+		{ pat = "ringmaster_wheel", r = 560, dur = 4.4 },
 	},
 
 	-- Adaptive Threat Spacing: melee disablers/carries to keep distance from (>= r) when their threat is ready
@@ -2724,11 +2778,13 @@ do
 		{ K.ITEMS.abyssal.menu, K.ITEMS.abyssal.icon, true },
 		{ K.ITEMS.atos.menu, K.ITEMS.atos.icon, true },
 		{ K.ITEMS.gleipnir.menu, K.ITEMS.gleipnir.icon, true },
-		{ K.SPELLS.coil.menu, K.SPELLS.coil.icon, true },
+		{ K.SPELLS.coil.menu, K.SPELLS.coil.icon, false },
 		{ K.ITEMS.orchid.menu, K.ITEMS.orchid.icon, true },
 	}, true)
 	ui.interrupt_tools:Icon("\u{f0d0}")
 	ui.interrupt_tools:DragAllowed(true)
+	ui.auto_rift_storm = g_int:Switch("pkp_auto_rift_storm", true, K.SPELLS.rift.icon)
+	ui.auto_rift_storm:ToolTip("pkp_auto_rift_storm_tip")
 
 	ui.auto_ks = g_int:Switch("pkp_auto_ks", true, "\u{f54c}")
 	ui.auto_ks:ToolTip("pkp_auto_ks_tip")
@@ -2747,6 +2803,10 @@ do
 	ui.auto_dodge:ToolTip("pkp_auto_dodge_tip")
 	ui.dodge_spells = g_dodge:Switch("pkp_dodge_spells", true, "\u{f0e7}")
 	ui.dodge_linear = g_dodge:Switch("pkp_dodge_linear", true, "\u{f124}")
+	ui.dodge_sidestep = g_dodge:Switch("pkp_dodge_sidestep", true, "\u{f554}")
+	ui.dodge_sidestep:ToolTip("pkp_dodge_sidestep_tip")
+	ui.dodge_turn_wheel = g_dodge:Switch("pkp_dodge_turn_wheel", true, "\u{f2f1}")
+	ui.dodge_turn_wheel:ToolTip("pkp_dodge_turn_wheel_tip")
 	ui.dodge_anim = g_dodge:Switch("pkp_dodge_anim", true, "\u{f071}")
 	ui.dodge_anim:ToolTip("pkp_dodge_anim_tip")
 	ui.dodge_lethal = g_dodge:Switch("pkp_dodge_lethal", true, "\u{f3ed}")
@@ -2952,6 +3012,7 @@ do
 		ui.interrupt_tp:Disabled(not int_on)
 		ui.interrupt_channels:Disabled(not int_on)
 		ui.interrupt_tools:Disabled(not int_on)
+		ui.auto_rift_storm:Disabled(not on)
 
 		ui.auto_ks:Disabled(not on)
 		ui.ks_tools:Disabled(not ks_on)
@@ -2959,6 +3020,8 @@ do
 		ui.auto_dodge:Disabled(not on)
 		ui.dodge_spells:Disabled(not dodge_on)
 		ui.dodge_linear:Disabled(not dodge_on)
+		ui.dodge_sidestep:Disabled(not dodge_on)
+		ui.dodge_turn_wheel:Disabled(not dodge_on)
 		ui.dodge_anim:Disabled(not dodge_on)
 		ui.dodge_lethal:Disabled(not dodge_on)
 		ui.dodge_puckish:Disabled(not dodge_on)
@@ -3101,6 +3164,12 @@ local state = {
 	hazard_zones_scan = {},
 	pos_hazards_at = 0,
 	particle_hazards = {},
+	wheel_hazards = {},
+	storm_ball_units = {},
+	last_sidestep_at = 0,
+	last_wheel_turn_at = 0,
+	wheel_block_attack_until = 0,
+	last_storm_rift_at = 0,
 	reincarnations = {},
 	escape_blinked_at = 0,
 	escape_jaunted_at = 0,
@@ -4278,6 +4347,7 @@ function H.update_enemies(me, now)
 
 				local cyclone_end, hard_end, cc_end, reflect_end, bkb_end, coil_end = 0, 0, 0, 0, 0, 0
 				local is_hex, is_coiled, lotus, mirror, channel_tp, channel_spell = false, false, false, false, false, false
+				local channel_name = ""
 				local mods = NPC.GetModifiers(u)
 				if mods then
 					for m_i = 1, #mods do
@@ -4320,6 +4390,7 @@ function H.update_enemies(me, now)
 						channel_tp = true
 					else
 						channel_spell = true
+						channel_name = ch_nm
 					end
 				end
 				if not channel_tp then
@@ -4425,6 +4496,7 @@ function H.update_enemies(me, now)
 				tr.mirror = mirror
 				tr.channel_tp = channel_tp
 				tr.channel_spell = channel_spell
+				tr.channel_name = channel_name
 			end
 		end
 	end
@@ -7581,6 +7653,7 @@ function H.try_attack_or_move(me, target, tr, now, break_phase, force_kite)
 
 	-- Strict OnProjectile-Synced Hit & Run + True Hit-and-Kite (ZERO cancelled attack swings!)
 	if ui.attack_in_combo:Get() and not tr.dormant and not tr.nightmared
+		and (state.wheel_block_attack_until or 0) <= now
 		and not NPC.HasState(target, Enum.ModifierState.MODIFIER_STATE_ATTACK_IMMUNE)
 		and not NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_DISARMED) then
 		local chase_atk_r = (ui.move_style:Get() == 0) and (atk_r + 200) or (atk_r + 45)
@@ -7731,6 +7804,13 @@ function H.refresh_pos_hazards(me, mp, now)
 							local hinfo = mn and K.GROUND_HAZARD_MODS[mn]
 							if hinfo then
 								hazards[#hazards + 1] = { pos = H.copy_vec(up), r = hinfo.r }
+								if mn == "modifier_ringmaster_wheel_mesmerize_pull" or mn == "modifier_ringmaster_wheel_thinker" then
+									state.wheel_hazards["mod_" .. tostring(Entity.GetIndex(u))] = {
+										pos = H.copy_vec(up),
+										r = hinfo.r,
+										expire_at = now + 0.45,
+									}
+								end
 							end
 						end
 					end
@@ -7741,6 +7821,11 @@ function H.refresh_pos_hazards(me, mp, now)
 	for k, ph in pairs(state.particle_hazards) do
 		if now > (ph.expire_at or 0) then
 			state.particle_hazards[k] = nil
+		end
+	end
+	for k, wh in pairs(state.wheel_hazards) do
+		if now > (wh.expire_at or 0) then
+			state.wheel_hazards[k] = nil
 		end
 	end
 	state.pos_towers = towers
@@ -9133,10 +9218,12 @@ function H.run_combo_pro(ctx)
 
 	-- 7B. Situational Opener Control (Hex / Abyssal / Nullifier / Bloodthorn / Orchid)
 	local scepter_coil_now = ctx.has_scepter and ui.scepter_coil_first:Get()
+	local minor_ch = ctx.tr.channel_name and K.NO_COIL_INTERRUPT_CHANNELS[ctx.tr.channel_name]
+	local major_chan = sit.is_channeling and not minor_ch
 	if (not ctx.target_locked) and (not H.combo_has_instant_cc(ctx))
-		and (sit.has_bkb_or_manta or sit.has_escape or sit.is_channeling)
+		and (sit.has_bkb_or_manta or sit.has_escape or major_chan)
 		and not ctx.tr.invuln and not ctx.tr.out_of_game then
-		if sit.is_channeling or sit.is_clustered or scepter_coil_now then
+		if major_chan or sit.is_clustered or scepter_coil_now then
 			if H.combo_cast_coil(ctx) then return end
 			if H.combo_cast_rift(ctx) then return end
 		else
@@ -9147,7 +9234,7 @@ function H.run_combo_pro(ctx)
 	-- yielding only to Hex/Abyssal in range when an unlocked target has ready BKB/Manta!
 	if scepter_coil_now then
 		local need_hex_vs_bkb = false
-		if (not ctx.target_locked) and (not sit.is_channeling) and sit.has_bkb_or_manta then
+		if (not ctx.target_locked) and (not major_chan) and sit.has_bkb_or_manta then
 			local h_ids = { "hex", "abyssal" }
 			for hi = 1, #h_ids do
 				local hid = h_ids[hi]
@@ -9180,7 +9267,7 @@ function H.run_combo_pro(ctx)
 	end
 
 	-- 7E. Dream Coil + Waning Rift Back-Hop
-	local coil_first = sit.is_channeling
+	local coil_first = major_chan
 		or sit.is_clustered
 		or scepter_coil_now
 		or (not ctx.ok_rift)
@@ -10071,6 +10158,144 @@ function H.scan_enemy_casts(me, mp, now)
 	end
 end
 
+function H.is_sidestep_linear(name, rad)
+	local low = tostring(name or ""):lower()
+	for i = 1, #K.SIDESTEP_LINEAR_PATTERNS do
+		if low:find(K.SIDESTEP_LINEAR_PATTERNS[i], 1, true) then
+			return true
+		end
+	end
+	return (type(rad) == "number" and rad > 0 and rad <= 185)
+end
+
+function H.try_sidestep_line(me, mp, origin, dir, proj_rad, hull, eta, now, label)
+	if not ui.dodge_sidestep or not ui.dodge_sidestep:Get() then return false end
+	if not origin or not dir then return false end
+	if H.is_phased(me) or H.is_self_cycloned(me) or H.is_hero_channelling(me)
+		or H.is_rooted_or_leashed(me) or H.is_hard_disabled(me, false) or state.pending_cast then
+		return false
+	end
+	local lx, ly, ll = H.norm2d(dir.x, dir.y)
+	if ll < 0.01 then return false end
+
+	local dx, dy = mp.x - origin.x, mp.y - origin.y
+	local proj_len = math.max(0, dx * lx + dy * ly)
+	local cx = origin.x + lx * proj_len
+	local cy = origin.y + ly * proj_len
+	local vx, vy = mp.x - cx, mp.y - cy
+	local perp_d = math.sqrt(vx * vx + vy * vy)
+	local need_r = (proj_rad or 140) + (hull or 52) + 42
+	if perp_d >= need_r then return false end
+
+	local ms = math.max(220, NPC.GetMoveSpeed(me) or 320)
+	local ux, uy
+	if perp_d >= 8 then
+		ux, uy = vx / perp_d, vy / perp_d
+	else
+		local p1x, p1y = -ly, lx
+		local p2x, p2y = ly, -lx
+		local cp = Input.GetWorldCursorPos()
+		if cp and ((cp.x - mp.x) * p2x + (cp.y - mp.y) * p2y) > ((cp.x - mp.x) * p1x + (cp.y - mp.y) * p1y) then
+			ux, uy = p2x, p2y
+		else
+			ux, uy = p1x, p1y
+		end
+	end
+
+	local need_walk = math.max(85, need_r - perp_d)
+	local walk_t = (need_walk / ms) + 0.09 + H.ping()
+	if walk_t > (eta or 0) + 0.02 then
+		return false
+	end
+
+	local step_d = need_walk + 55
+	local raw_pt = Vector(mp.x + ux * step_d, mp.y + uy * step_d, mp.z)
+	local dst = H.find_traversable_near(mp, raw_pt, 160)
+	if not dst or H.dist2d(mp, dst) < 65 then
+		local alt_walk = need_r + perp_d
+		if ((alt_walk / ms) + 0.09 + H.ping()) <= (eta or 0) + 0.02 then
+			local alt_raw = Vector(mp.x - ux * (alt_walk + 55), mp.y - uy * (alt_walk + 55), mp.z)
+			dst = H.find_traversable_near(mp, alt_raw, 160)
+		end
+	end
+	if not dst or H.dist2d(mp, dst) < 65 then return false end
+
+	if (now - (state.last_sidestep_at or 0)) >= 0.09 and H.queue_len() < 5 then
+		NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
+		state.last_sidestep_at = now
+		H.dbg_throttled("dodge_sidestep_" .. tostring(label or "line"), 0.55,
+			string.format("Auto Sidestep [%s]: eta=%.2fs walk=%.2fs", tostring(label or "line"), eta or 0, walk_t))
+	end
+	return true
+end
+
+function H.avoid_wheel_of_wonder(me, mp, now)
+	if not ui.auto_dodge or not ui.auto_dodge:Get() or not ui.dodge_turn_wheel or not ui.dodge_turn_wheel:Get() then
+		return false
+	end
+	if not me or not mp or H.is_phased(me) or H.is_self_cycloned(me) or H.is_hero_channelling(me) or state.pending_cast then
+		return false
+	end
+
+	local best_wh, best_d = nil, 1e9
+	for k, wh in pairs(state.wheel_hazards) do
+		if now > (wh.expire_at or 0) then
+			state.wheel_hazards[k] = nil
+		elseif wh.pos then
+			local d = H.dist2d(mp, wh.pos)
+			if d <= ((wh.r or 560) + 140) and d < best_d then
+				best_wh = wh
+				best_d = d
+			end
+		end
+	end
+
+	local has_mesmerize = false
+	local mods = NPC.GetModifiers(me)
+	if mods then
+		for i = 1, #mods do
+			local mn = (Modifier.GetName(mods[i]) or ""):lower()
+			if mn:find("ringmaster_wheel", 1, true) or mn:find("mesmerize", 1, true) then
+				has_mesmerize = true
+				break
+			end
+		end
+	end
+
+	if best_wh and best_wh.pos then
+		local wr = best_wh.r or 560
+		if best_d <= (wr + 90) or has_mesmerize then
+			state.wheel_block_attack_until = now + 0.22
+		end
+		if H.is_facing_pos(me, best_wh.pos, -0.25) then
+			if (now - (state.last_wheel_turn_at or 0)) >= 0.09 and H.queue_len() < 5 then
+				local away = H.extend2d(best_wh.pos, mp, math.max(best_d + 220, wr + 180))
+				local dst = H.find_traversable_near(mp, away, 180) or away
+				NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
+				state.last_wheel_turn_at = now
+				H.dbg_throttled("wheel_turn_away", 0.55, "Wheel of Wonder: Turning away d=" .. tostring(math.floor(best_d)))
+			end
+			return true
+		end
+		return false
+	end
+
+	if has_mesmerize then
+		state.wheel_block_attack_until = now + 0.28
+		local fwd = H.get_forward(me)
+		if fwd and (now - (state.last_wheel_turn_at or 0)) >= 0.09 and H.queue_len() < 5 then
+			local away = Vector(mp.x - fwd.x * 260, mp.y - fwd.y * 260, mp.z)
+			local dst = H.find_traversable_near(mp, away, 160) or away
+			NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
+			state.last_wheel_turn_at = now
+			H.dbg_throttled("wheel_turn_mod", 0.55, "Wheel of Wonder: Turning away [Mesmerize]")
+		end
+		return true
+	end
+
+	return false
+end
+
 function H.trigger_dodge(me, mp, eta, pad, reason, allow_eul_backup, now, allow_phase)
 	if allow_phase ~= false and (now - (state.last_dodge_phase_at or 0)) >= 0.35 then
 		local ok_p, phase = H.can_cast_action(me, "phase", false)
@@ -10415,7 +10640,7 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 		end
 	end
 
-	-- 2. Linear Skillshots (synced to live LinearProjectiles positions!)
+	-- 2. Linear Skillshots (prefer sidestepping laterally on Powershot / Impalement / arrows, falling back to Phase Shift only when too close to walk out!)
 	if ui.dodge_linear:Get() then
 		for h, lp in pairs(state.linear_projs) do
 			local elapsed = math.max(0, now - lp.created_t)
@@ -10427,10 +10652,40 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 				local perp_d, seg_t = H.point_to_segment_dist2d(mp, cur_pos, end_pos)
 				if perp_d <= (lp.radius + hull) then
 					local eta = (seg_t * rem_dist) / math.max(1, lp.speed)
+					if eta > -0.04 and H.is_sidestep_linear(lp.name, lp.radius) then
+						local look_t = math.max(lead, 0.72)
+						if eta <= look_t and H.try_sidestep_line(me, mp, cur_pos, lp.dir, lp.radius, hull, eta, now, lp.name) then
+							return true
+						end
+					end
 					if eta <= lead and eta >= -0.04 then
 						if H.trigger_dodge(me, mp, eta, 0.25, "Linear skillshot (" .. tostring(lp.name) .. ")", true, now, allow_phase) then
 							state.linear_projs[h] = nil
 							return true
+						end
+					end
+				end
+			end
+		end
+
+		-- 2-Pre: Proactive lateral sidestep during Windrunner Powershot 1.0s channel before the arrow even launches!
+		if ui.dodge_sidestep and ui.dodge_sidestep:Get() then
+			for u, etr in pairs(state.enemies) do
+				if etr.alive and not etr.dormant and etr.channel_spell and etr.channel_name == "windrunner_powershot" and etr.pos then
+					local d = H.dist2d(mp, etr.pos)
+					if d > 80 and d <= 2200 then
+						local fwd = H.get_forward(u)
+						if fwd then
+							local ab = NPC.GetAbility(u, "windrunner_powershot")
+							local ch_rem = (ab and Ability.GetChannelTimeRemaining and Ability.GetChannelTimeRemaining(ab)) or 0.45
+							local end_p = Vector(etr.pos.x + fwd.x * 2600, etr.pos.y + fwd.y * 2600, etr.pos.z)
+							local perp_d = H.point_to_segment_dist2d(mp, etr.pos, end_p)
+							if perp_d <= (145 + hull) then
+								local est_eta = math.max(0.18, ch_rem + (d / 3000))
+								if H.try_sidestep_line(me, mp, etr.pos, fwd, 145, hull, est_eta, now, "windrunner_powershot") then
+									return true
+								end
+							end
 						end
 					end
 				end
@@ -10617,7 +10872,8 @@ function H.run_auto_interrupt(me, now)
 					if sent then H.mark_auto_order_tick(); H.begin_pending_cast(me, id, sent_ent, target, tr_t.pos, now); return true end
 				end
 			end
-		elseif mname == K.SPELLS.coil.menu and (not tr_t.immune or H.has_coil_bkb_pierce(me)) then
+		elseif mname == K.SPELLS.coil.menu and (not tr_t.immune or H.has_coil_bkb_pierce(me))
+			and not (tr_t.channel_name and K.NO_COIL_INTERRUPT_CHANNELS[tr_t.channel_name]) then
 			local ok, coil = H.can_cast_action(me, "coil", allow_break_phase)
 			if ok and coil then
 				local c_range, c_rad = H.get_coil_stats(me, coil)
@@ -10626,6 +10882,82 @@ function H.run_auto_interrupt(me, now)
 					if sent then H.mark_auto_order_tick(); H.begin_pending_cast(me, "coil", sent_ent, target, used_pos, now); return true end
 				end
 			end
+		end
+	end
+	return false
+end
+
+function H.try_anti_storm_rift(me, mp, now, storm, just_ended)
+	if not ui.auto_rift_storm or not ui.auto_rift_storm:Get() then return false end
+	if not me or not mp or not storm or not Entity.IsEntity(storm) then return false end
+	if (now - (state.last_storm_rift_at or 0)) < 0.35 then return false end
+	if not Entity.IsAlive(storm) or Entity.IsDormant(storm) or Entity.IsSameTeam(me, storm) then return false end
+	if NPC.IsIllusion and NPC.IsIllusion(storm) then return false end
+	if H.is_hero_channelling(me) or H.is_self_cycloned(me) or H.is_stealth_protected(me, now)
+		or H.tick_pending_cast(me, now) or not H.can_issue_auto_order() then
+		return false
+	end
+
+	local allow_break = (not ui.keep_phase:Get()) and (state.dodge_phase_until or 0) <= now
+	if H.is_phased(me) and not allow_break then return false end
+	local ok_r, rift = H.can_cast_action(me, "rift", allow_break)
+	if not ok_r or not rift then return false end
+
+	if NPC.HasState(storm, Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE)
+		or NPC.HasState(storm, Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE)
+		or NPC.HasState(storm, Enum.ModifierState.MODIFIER_STATE_OUT_OF_GAME) then
+		return false
+	end
+	if (not just_ended) and (NPC.HasModifier(storm, "modifier_storm_spirit_ball_lightning")
+		or NPC.HasState(storm, Enum.ModifierState.MODIFIER_STATE_INVULNERABLE)) then
+		return false
+	end
+
+	local sp = Entity.GetAbsOrigin(storm)
+	if not sp then return false end
+	local dist = H.dist2d(mp, sp)
+	local r_dist, r_rad = H.get_rift_stats(me, rift)
+	local rooted_me = H.is_rooted_or_leashed(me)
+	local max_r = rooted_me and (r_rad - 20) or (r_dist + r_rad - 25)
+	if dist > max_r then return false end
+
+	local r_dst = rooted_me and mp or H.extend2d(mp, sp, math.min(dist, math.max(0, r_dist - 10)))
+	local sent, sent_ent, used_pos = H.cast_order(me, "rift", nil, r_dst, true)
+	if sent then
+		state.last_storm_rift_at = now
+		H.mark_auto_order_tick()
+		H.begin_pending_cast(me, "rift", sent_ent, storm, used_pos, now)
+		H.dbg("Auto Rift [Anti-Storm]: Waning Rift vs Ball Lightning d=" .. tostring(math.floor(dist)))
+		return true
+	end
+	return false
+end
+
+function H.run_anti_storm_rift(me, now)
+	if not ui.auto_rift_storm or not ui.auto_rift_storm:Get() then return false end
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return false end
+
+	for h, tr in pairs(state.enemies) do
+		if tr.alive and not tr.dormant and H.is_real_enemy_hero(h) then
+			local bl = NPC.GetAbility(h, "storm_spirit_ball_lightning")
+			if bl then
+				local in_ball = NPC.HasModifier(h, "modifier_storm_spirit_ball_lightning")
+				if in_ball then
+					state.storm_ball_units[h] = now + 2.5
+				elseif state.storm_ball_units[h] then
+					state.storm_ball_units[h] = nil
+					if H.try_anti_storm_rift(me, mp, now, h, false) then
+						return true
+					end
+				elseif Ability.IsInAbilityPhase(bl) and tr.pos and H.dist2d(mp, tr.pos) <= 950 then
+					if H.try_anti_storm_rift(me, mp, now, h, false) then
+						return true
+					end
+				end
+			end
+		else
+			state.storm_ball_units[h] = nil
 		end
 	end
 	return false
@@ -11851,6 +12183,12 @@ function H.reset_state()
 	state.hazard_zones_scan = {}
 	state.pos_hazards_at = 0
 	state.particle_hazards = {}
+	state.wheel_hazards = {}
+	state.storm_ball_units = {}
+	state.last_sidestep_at = 0
+	state.last_wheel_turn_at = 0
+	state.wheel_block_attack_until = 0
+	state.last_storm_rift_at = 0
 	state.reincarnations = {}
 	state.escape_blinked_at = 0
 	state.escape_jaunted_at = 0
@@ -12062,6 +12400,15 @@ function H.migrate_escape_items_once()
 		ui.escape_items:Set(K.ITEMS.crellas_crozier.menu, true)
 	end
 	H.upd_kv_set("esc_mig_375", "1")
+end
+
+-- One-time config migration so Dream Coil is disabled by default in Auto Interrupt (user opt-in only).
+function H.migrate_interrupt_coil_once()
+	if not ui.interrupt_tools then return end
+	local done = tostring(H.upd_kv_get("mig_int_coil_382", "") or "")
+	if done == "1" then return end
+	ui.interrupt_tools:Set(K.SPELLS.coil.menu, false)
+	H.upd_kv_set("mig_int_coil_382", "1")
 end
 
 function H.upd_can_open(path)
@@ -13350,6 +13697,9 @@ function script.OnUpdate()
 		state.mod_dodges = {}
 		state.phase_casts = {}
 		state.anim_threats = {}
+		state.wheel_hazards = {}
+		state.storm_ball_units = {}
+		state.wheel_block_attack_until = 0
 		state.fountain_jaunt = nil
 		state.was_in_combo = false
 		state.was_in_poke = false
@@ -13430,12 +13780,20 @@ function script.OnUpdate()
 
 	H.compute_best_coil(me, coil_down or ui.auto_coil_blink:Get(), now, coil_down)
 
-	-- Emergency Auto Phase Shift Dodger runs first (except while actively pressing Escape, channeling TP / refilling on Fountain, or undetected in Silver Edge/Shadow Blade/Glimmer!)
+	-- Emergency Auto Phase Shift Dodger + Wheel Turn-Away + Anti-Storm Rift run before combos (except during Escape / Fountain-Jaunt / stealth!)
 	local fj_busy = state.fountain_jaunt ~= nil and (state.fountain_jaunt.stage == "channeling" or state.fountain_jaunt.stage == "refill")
 	local dodge_allow_phase = (not (any_combo_down or poke_down)) or ui.combo_abilities:Get(K.SPELLS.phase.menu)
-	if (not escape_down) and (not fj_busy) and (not H.is_stealth_protected(me, now))
-		and H.run_auto_dodge(me, active_key or (state.fountain_jaunt ~= nil), now, dodge_allow_phase) then
-		return
+	if (not escape_down) and (not fj_busy) and (not H.is_stealth_protected(me, now)) then
+		if H.run_auto_dodge(me, active_key or (state.fountain_jaunt ~= nil), now, dodge_allow_phase) then
+			return
+		end
+		local mp_w = Entity.GetAbsOrigin(me)
+		if mp_w and H.avoid_wheel_of_wonder(me, mp_w, now) then
+			return
+		end
+		if H.run_anti_storm_rift(me, now) then
+			return
+		end
 	end
 
 	if escape_down then
@@ -13844,13 +14202,20 @@ function script.OnUnitAnimationEnd(data)
 end
 
 function script.OnModifierCreate(npc, mod)
-	if not ui.enable:Get() or not ui.auto_dodge:Get() or not npc or not mod then return end
+	if not ui.enable:Get() or not npc or not mod then return end
 	local me = H.get_me()
 	if not me then return end
 	local mn = Modifier.GetName(mod)
 	if not mn or mn == "" then return end
 	local mnl = mn:lower()
 	local now = H.now()
+
+	-- Track Storm Spirit Ball Lightning flight state for instant landing Waning Rift
+	if mn == "modifier_storm_spirit_ball_lightning" and Entity.IsEntity(npc) and not Entity.IsSameTeam(me, npc) and not NPC.IsIllusion(npc) then
+		state.storm_ball_units[npc] = now + 2.5
+	end
+
+	if not ui.auto_dodge:Get() then return end
 
 	-- Case A: hostile latch / pull / delayed debuff applied directly onto Puck
 	if H.same_entity(npc, me) then
@@ -13906,7 +14271,11 @@ end
 
 function script.OnModifierDestroy(npc, mod)
 	local me = Heroes.GetLocal()
-	if me and H.same_entity(npc, me) and mod and Modifier.GetName(mod) == "modifier_puck_phase_shift" then
+	if not me or not npc or not mod then return end
+	local mn = Modifier.GetName(mod)
+	if not mn then return end
+
+	if H.same_entity(npc, me) and mn == "modifier_puck_phase_shift" then
 		local now = H.now()
 		state.dodge_phase_until = 0
 		state.dodge_release_until = 0
@@ -13921,6 +14290,15 @@ function script.OnModifierDestroy(npc, mod)
 			H.try_self_items(me, now, true, in_combo, true)
 			H.try_neutral_saves(me, in_combo, now, true, true)
 		end
+	elseif mn == "modifier_storm_spirit_ball_lightning" and ui.enable:Get()
+		and Entity.IsEntity(npc) and not Entity.IsSameTeam(me, npc) and not NPC.IsIllusion(npc) then
+		state.storm_ball_units[npc] = nil
+		if Entity.IsAlive(me) and not H.is_hero_channelling(me) then
+			local mp = Entity.GetAbsOrigin(me)
+			if mp then
+				H.try_anti_storm_rift(me, mp, H.now(), npc, true)
+			end
+		end
 	end
 end
 
@@ -13928,12 +14306,14 @@ function script.OnParticleCreate(data)
 	if not ui.enable:Get() or not data then return end
 	local want_pos = (ui.pos_threat_blink and ui.pos_threat_blink:Get()) or (ui.pos_anti_cluster_rift and ui.pos_anti_cluster_rift:Get())
 	local want_dodge = ui.auto_dodge and ui.auto_dodge:Get()
+	local want_wheel = want_dodge and ui.dodge_turn_wheel and ui.dodge_turn_wheel:Get()
 	if (not want_pos) and (not want_dodge) then
 		return
 	end
 	local pname = (data.fullName or data.name or ""):lower()
 	if pname == "" then return end
 
+	local matched_wheel = want_wheel and pname:find("ringmaster_wheel", 1, true) and not pname:find("cast", 1, true)
 	local matched_hz = nil
 	if want_pos then
 		for i = 1, #K.PARTICLE_HAZARDS do
@@ -13954,7 +14334,7 @@ function script.OnParticleCreate(data)
 		end
 	end
 
-	if (not matched_hz) and (not matched_dg) then return end
+	if (not matched_hz) and (not matched_dg) and (not matched_wheel) then return end
 
 	local me = H.get_me()
 	if not me then return end
@@ -13967,6 +14347,21 @@ function script.OnParticleCreate(data)
 		or nil
 	local pos = raw_pos or ent_pos
 	local now = H.now()
+
+	if matched_wheel then
+		for k, v in pairs(state.wheel_hazards) do
+			if now > (v.expire_at or 0) then
+				state.wheel_hazards[k] = nil
+			end
+		end
+		local wpos = (raw_pos and (math.abs(raw_pos.x) > 1 or math.abs(raw_pos.y) > 1)) and H.copy_vec(raw_pos) or nil
+		local wkey = data.index or ("wheel_" .. tostring(now))
+		state.wheel_hazards[wkey] = {
+			pos = wpos,
+			r = 560,
+			expire_at = now + 4.4,
+		}
+	end
 
 	if matched_hz and pos then
 		local cnt = 0
@@ -14022,8 +14417,9 @@ end
 
 function script.OnParticleUpdate(data)
 	if not data or not data.index then return end
+	local wh = state.wheel_hazards[data.index]
 	local pd = state.particle_dodges[data.index]
-	if not pd or pd.pos then return end
+	if (not wh) and (not pd or pd.pos) then return end
 	if data.controlPoint ~= 0 and data.controlPoint ~= 1 then return end
 	local p = data.position
 	if not p or (math.abs(p.x) < 1 and math.abs(p.y) < 1) then return end
@@ -14031,9 +14427,15 @@ function script.OnParticleUpdate(data)
 	if data.controlPoint == 1 and (math.abs(p.y) < 5 or (math.abs(p.x) < 400 and math.abs(p.y) < 400)) then
 		return
 	end
-	pd.pos = H.copy_vec(p)
+	if wh and (data.controlPoint == 0 or not wh.pos) then
+		wh.pos = H.copy_vec(p)
+	end
+	if pd and not pd.pos then
+		pd.pos = H.copy_vec(p)
+	end
 end
 
 pcall(H.migrate_escape_items_once)
+pcall(H.migrate_interrupt_coil_once)
 
 return script

@@ -1,3 +1,12 @@
+[v3.8.2]
+ru:
+- Сайдстеп линейных скиллшотов (H.try_sidestep_line): против Powershot (включая каст-ченел 1.0с), Impalement Arts, стрел и хуков доджер сначала отходит в сторону вместо лишнего расхода Phase Shift, оставляя Phase Shift только как экстренный фолбэк (переключатель pkp_dodge_sidestep)
+- Wheel of Wonder: добавлен авто-разворот спиной от ульты Ringmaster (H.avoid_wheel_of_wonder + ui.dodge_turn_wheel) и блокировка авто-атаки в сторону колеса в комбо, чтобы не затягивало к центру; убран ложный ранний Phase Shift на 0.55с
+- Анти-Шторм и защита от случайного Dream Coil: авто-Waning Rift при инициации Storm Spirit на Ball Lightning (вылет/замах -> ui.auto_rift_storm), убрано авто-сбивание мелких кастов (Tame The Beasts, Powershot) ультой Dream Coil и отключён Dream Coil по умолчанию в ui.interrupt_tools (с одноразовой миграцией)
+en:
+- Linear skillshot sidestepping (H.try_sidestep_line): against Powershot (including 1.0s channel aim), Impalement Arts, arrows, and hooks, dodger steps sideways instead of wasting Phase Shift, keeping Phase Shift as an emergency fallback (pkp_dodge_sidestep toggle)
+- Wheel of Wonder turn-away: added automatic turn-away from Ringmaster's Wheel of Wonder (H.avoid_wheel_of_wonder + ui.dodge_turn_wheel) with combo auto-attack lock toward the wheel to prevent mesmerize pull; removed premature 0.55s Phase Shift trigger
+- Anti-Storm Ball Lightning Rift & Dream Coil guard: auto-casts Waning Rift when enemy Storm Spirit initiates with Ball Lightning (ui.auto_rift_storm), stops burning Dream Coil on minor channels (Tame The Beasts, Powershot), and disables Dream Coil by default in ui.interrupt_tools with one-time migration
 [v3.8.1]
 ru:
 - Расширен радиус доджа Bex Engorge (bex_engorge: 470u в скане каста и 420u в частицах), чтобы ловить каст на дистанции 420–470u с учётом AoE-бонусов
