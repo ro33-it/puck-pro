@@ -949,7 +949,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.7.9",
+	VERSION = "v3.8.0",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -963,17 +963,30 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Векторная орба (Curveball) в H.cast_order и H.tick_pending_vec_orb: оба ордера (VECTOR_TARGET_POSITION и CAST_POSITION) теперь отправляются с executeFast = false (EF: 0), как в нативном клиенте Dota 2, а задержка между ними увеличена до 0.075с (порог 0.070с при пустой очереди и expire_at 0.45с), чтобы Humanizer не переставлял их местами",
-			"Расширена дуга Fountain-Jaunt (H.start_fountain_jaunt): угол закрутки изменён с 2.93 рад (167.9°, ~200u вбок) на 2.20 рад (126.1°, ~768u вбок при длине вектора 950u), таймаут стадии orb в H.run_fountain_jaunt увеличен с 0.35с до 0.45с",
-			"Добавлена отладочная строка H.dbg в H.start_fountain_jaunt с фактическими is_vec, raw_behav, ang, cast_pos и vec_end для диагностики ветки Curveball / прямой орбы в debug.log",
+			"Усилен Auto Phase Shift Dodger с полной поддержкой нового героя Bex (npc_dota_hero_bex), а также Largo, Kez, Ringmaster и Dawnbreaker: добавлены касты (Cosmic Horrors с отложенным прилётом, Shriek с широким конусом и удержанием в фазе при канале, Howling Mass, Engorge, Tendril / Tendril Strike) и паттерны модификаторов/частиц (включая мгновенный захват Eldritch Grasp)",
+			"Добавлен динамический классификатор неизвестных вражеских скиллов (H.classify_enemy_cast) с чёрным списком K.NON_DODGE_ENEMY_CASTS и кэшированием, скан саммонов/вардов (npc_dota_bex_tendril, Stone Form, нейтралы) и адаптивный угол доджа (H.cast_angle_ok) для широких AoE и конусов",
+			"Добавлены коллбэки OnProjectileLoc (навесные AoE-снаряды), OnModifierCreate (мгновенные захваты/дебаффы и ауры с 0 cast point) и OnParticleUpdate (уточнение точки взрыва), а также перенесена проверка K.PARTICLE_DODGE_PATTERNS независимо от настроек позиционирования и расширены радиусы линейных волн (K.LINEAR_PROJ_RADIUS)",
 		},
 		en = {
-			"Vector-target Illusory Orb (Curveball) in H.cast_order & H.tick_pending_vec_orb: both orders (VECTOR_TARGET_POSITION and CAST_POSITION) now send with executeFast = false (EF: 0) matching native client orders, with stagger increased to 0.075s (0.070s empty-queue shortcut, 0.45s expire_at) so Humanizer preserves ordering",
-			"Widened Fountain-Jaunt Curveball arc (H.start_fountain_jaunt): changed curve angle from 2.93 rad (167.9 deg, ~200u sideways) to 2.20 rad (126.1 deg, ~768u sideways at 950u vector length), and raised Stage 1 orb timeout in H.run_fountain_jaunt from 0.35s to 0.45s",
-			"Added H.dbg diagnostic log in H.start_fountain_jaunt printing actual is_vec, raw_behav, ang, cast_pos & vec_end to verify Curveball vs straight-orb branch in debug.log",
+			"Upgraded Auto Phase Shift Dodger with full support for new hero Bex (npc_dota_hero_bex) plus Largo, Kez, Ringmaster, and Dawnbreaker: explicit casts (Cosmic Horrors delayed landing, Shriek wide cone & channel hold, Howling Mass, Engorge, Tendril / Tendril Strike) and modifier/particle patterns (including instant Eldritch Grasp latch)",
+			"Added dynamic unknown-spell classifier (H.classify_enemy_cast) with K.NON_DODGE_ENEMY_CASTS blacklist and memoization, non-hero summon/ward cast scanning (npc_dota_bex_tendril, Stone Form, neutrals), and distance-adaptive facing check (H.cast_angle_ok) for wide AoEs and cones",
+			"Added OnProjectileLoc (lobbed ground projectiles), OnModifierCreate (instant-latch debuffs & zero-cast-point enemy auras), and OnParticleUpdate (live impact position updates); decoupled K.PARTICLE_DODGE_PATTERNS from positioning toggles and added wide linear wave radii (K.LINEAR_PROJ_RADIUS)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.0",
+			ru = {
+				"Усилен Auto Phase Shift Dodger с полной поддержкой нового героя Bex (npc_dota_hero_bex), а также Largo, Kez, Ringmaster и Dawnbreaker: добавлены касты (Cosmic Horrors с отложенным прилётом, Shriek с широким конусом и удержанием в фазе при канале, Howling Mass, Engorge, Tendril / Tendril Strike) и паттерны модификаторов/частиц (включая мгновенный захват Eldritch Grasp)",
+				"Добавлен динамический классификатор неизвестных вражеских скиллов (H.classify_enemy_cast) с чёрным списком K.NON_DODGE_ENEMY_CASTS и кэшированием, скан саммонов/вардов (npc_dota_bex_tendril, Stone Form, нейтралы) и адаптивный угол доджа (H.cast_angle_ok) для широких AoE и конусов",
+				"Добавлены коллбэки OnProjectileLoc (навесные AoE-снаряды), OnModifierCreate (мгновенные захваты/дебаффы и ауры с 0 cast point) и OnParticleUpdate (уточнение точки взрыва), а также перенесена проверка K.PARTICLE_DODGE_PATTERNS независимо от настроек позиционирования и расширены радиусы линейных волн (K.LINEAR_PROJ_RADIUS)",
+			},
+			en = {
+				"Upgraded Auto Phase Shift Dodger with full support for new hero Bex (npc_dota_hero_bex) plus Largo, Kez, Ringmaster, and Dawnbreaker: explicit casts (Cosmic Horrors delayed landing, Shriek wide cone & channel hold, Howling Mass, Engorge, Tendril / Tendril Strike) and modifier/particle patterns (including instant Eldritch Grasp latch)",
+				"Added dynamic unknown-spell classifier (H.classify_enemy_cast) with K.NON_DODGE_ENEMY_CASTS blacklist and memoization, non-hero summon/ward cast scanning (npc_dota_bex_tendril, Stone Form, neutrals), and distance-adaptive facing check (H.cast_angle_ok) for wide AoEs and cones",
+				"Added OnProjectileLoc (lobbed ground projectiles), OnModifierCreate (instant-latch debuffs & zero-cast-point enemy auras), and OnParticleUpdate (live impact position updates); decoupled K.PARTICLE_DODGE_PATTERNS from positioning toggles and added wide linear wave radii (K.LINEAR_PROJ_RADIUS)",
+			},
+		},
 		{
 			ver = "v3.7.9",
 			ru = {
@@ -1777,6 +1790,99 @@ local K = {
 		modifier_kunkka_x_marks_the_spot = true,
 		modifier_disruptor_glimpse = true,
 		modifier_sniper_assassinate = true,
+		modifier_grimstroke_ink_creature_debuff = true,
+		modifier_oracle_fortunes_end_channel_target = true,
+		modifier_bex_eldritch_grasp_latch = true,
+		modifier_bex_eldritch_grasp_pull = true,
+		modifier_bex_eldritch_grasp_debuff = true,
+		modifier_bex_howling_mass_tentacle = true,
+		modifier_bex_cosmic_horrors_delay = true,
+	},
+
+	-- Modifier substring patterns for instant-latch / delayed-pull debuffs on Puck (checked in OnModifierCreate)
+	MOD_DODGE_PATTERNS = {
+		{ pat = "bex_eldritch_grasp", delay = 0.20, immediate = false },
+		{ pat = "bex_grasp", delay = 0.20, immediate = false },
+		{ pat = "bex_howling_mass_tentacle", delay = 0.16, immediate = false },
+		{ pat = "bex_tentacle_pull", delay = 0.16, immediate = false },
+		{ pat = "bex_tendril_pull", delay = 0.16, immediate = false },
+	},
+
+	-- Zero-cast-point AoE buffs on nearby enemies that latch/hit shortly after application
+	ENEMY_AURA_CAST_MODS = {
+		{ pat = "bex_eldritch_grasp", r = 610, delay = 0.24 },
+	},
+
+	-- Blacklist for dynamic unknown-spell classifier (prevents false-positive Phase Shifts)
+	NON_DODGE_ENEMY_CASTS = {
+		item_tpscroll = true,
+		item_travel_boots = true,
+		item_travel_boots_2 = true,
+		tinker_keen_teleport = true,
+		furion_teleportation = true,
+		tinker_rearm = true,
+		kotl_chakra_magic = true,
+		keeper_of_the_light_chakra_magic = true,
+		alchemist_chemical_rage = true,
+		phantom_assassin_blur = true,
+		invoker_quas = true,
+		invoker_wex = true,
+		invoker_exort = true,
+		invoker_invoke = true,
+		invoker_forge_spirit = true,
+		invoker_ghost_walk = true,
+		invoker_alacrity = true,
+		clinkz_wind_walk = true,
+		bounty_hunter_wind_walk = true,
+		lycan_summon_wolves = true,
+		lycan_shapeshift = true,
+		lone_druid_spirit_bear = true,
+		naga_siren_mirror_image = true,
+		terrorblade_conjure_image = true,
+		terrorblade_metamorphosis = true,
+		chaos_knight_phantasm = true,
+		sven_gods_strength = true,
+		sven_warcry = true,
+		troll_warlord_battle_trance = true,
+		ursa_overpower = true,
+		ursa_enrage = true,
+		juggernaut_healing_ward = true,
+		enigma_demonic_conversion = true,
+		furion_force_of_nature = true,
+		shadow_shaman_mass_serpent_ward = true,
+		undying_tombstone = true,
+		warlock_shadow_word = true,
+		dazzle_shallow_grave = true,
+		omniknight_guardian_angel = true,
+		omniknight_martyr = true,
+		oracle_false_promise = true,
+		wisp_tether = true,
+		wisp_relocate = true,
+		chen_hand_of_god = true,
+		treant_living_armor = true,
+		antimage_blink = true,
+		queenofpain_blink = true,
+		faceless_void_time_walk = true,
+		puck_phase_shift = true,
+		puck_ethereal_jaunt = true,
+		dark_willow_shadow_realm = true,
+		slark_shadow_dance = true,
+		weaver_shukuchi = true,
+		weaver_time_lapse = true,
+		mirana_invis = true,
+		monkey_king_tree_dance = true,
+		meepo_poof = true,
+		bex_shriek_stop = true,
+		bex_madness = true,
+		largo_amphibian_rhapsody = true,
+		largo_song_double_time = true,
+		largo_song_good_vibrations = true,
+		largo_croak_of_genius = true,
+		kez_switch_weapons = true,
+		kez_falcon_rush = true,
+		ringmaster_the_box = true,
+		ringmaster_spotlight = true,
+		ringmaster_escape_act = true,
 	},
 
 	DOT_BLINK_MODS = {
@@ -1835,9 +1941,9 @@ local K = {
 		lion_impale = { r = 980, dir = true },
 		lion_finger_of_death = { r = 980, dir = true },
 		lina_laguna_blade = { r = 980, dir = true },
-		lina_light_strike_array = { r = 820, dir = true },
+		lina_light_strike_array = { r = 820, dir = true, min_cos = 0.45, delay = 0.46, aoe_r = 290 },
 		lina_dragon_slave = { r = 1150, dir = true },
-		leshrac_split_earth = { r = 820, dir = true },
+		leshrac_split_earth = { r = 820, dir = true, min_cos = 0.45, delay = 0.32, aoe_r = 280 },
 		queenofpain_sonic_wave = { r = 1150, dir = true },
 		queenofpain_scream_of_pain = { r = 580, dir = false },
 		monkey_king_boundless_strike = { r = 1200, dir = true },
@@ -1855,7 +1961,7 @@ local K = {
 		jakiro_macropyre = { r = 1450, dir = true },
 		tiny_avalanche = { r = 780, dir = true },
 		tiny_toss = { r = 400, dir = false },
-		kunkka_torrent = { r = 1050, dir = true },
+		kunkka_torrent = { r = 1050, dir = true, min_cos = 0.45, delay = 1.50, aoe_r = 260 },
 		kunkka_ghostship = { r = 1150, dir = true },
 		legion_commander_duel = { r = 380, dir = true },
 		bane_fiends_grip = { r = 750, dir = true },
@@ -1921,6 +2027,76 @@ local K = {
 		techies_blast_off = { r = 1100, dir = true },
 		necrolyte_reapers_scythe = { r = 750, dir = true },
 		necrolyte_death_pulse = { r = 580, dir = false },
+		-- Bex (npc_dota_hero_bex, HeroID 150)
+		bex_cosmic_horrors = { r = 1120, dir = true, min_cos = 0.45, delay = 0.72, aoe_r = 320 },
+		bex_shriek = { r = 1180, dir = true, min_cos = 0.42, hold_dur = 0.55 },
+		bex_howling_mass = { r = 420, dir = false },
+		bex_engorge = { r = 415, dir = false, hold_dur = 0.38 },
+		bex_tendril = { r = 960, dir = true, min_cos = 0.45 },
+		bex_tendril_strike = { r = 860, dir = true, min_cos = 0.45 },
+		-- Largo (npc_dota_hero_largo, HeroID 155)
+		largo_catchy_lick = { r = 780, dir = true, min_cos = 0.55 },
+		largo_frogstomp = { r = 1050, dir = true, min_cos = 0.45, delay = 0.48, aoe_r = 380 },
+		largo_song_fight_song = { r = 820, dir = false },
+		-- Kez (npc_dota_hero_kez, HeroID 145)
+		kez_echo_slash = { r = 760, dir = true, min_cos = 0.45 },
+		kez_grappling_claw = { r = 920, dir = true, min_cos = 0.55 },
+		kez_talon_toss = { r = 1250, dir = true, min_cos = 0.55 },
+		kez_raptor_dance = { r = 520, dir = false, hold_dur = 0.45 },
+		kez_ravens_veil = { r = 560, dir = false },
+		kez_shodo_sai = { r = 520, dir = true, min_cos = 0.45 },
+		-- Ringmaster (npc_dota_hero_ringmaster, HeroID 131)
+		ringmaster_tame_the_beasts = { r = 950, dir = true, min_cos = 0.45 },
+		ringmaster_impalement = { r = 1450, dir = true, min_cos = 0.55 },
+		ringmaster_wheel = { r = 1250, dir = true, min_cos = 0.45, delay = 0.55, aoe_r = 450 },
+		-- Dawnbreaker & key summons / neutrals
+		dawnbreaker_fire_wreath = { r = 520, dir = true, min_cos = 0.45 },
+		dawnbreaker_celestial_hammer = { r = 1350, dir = true, min_cos = 0.55 },
+		dawnbreaker_solar_guardian = { r = 600, dir = false },
+		centaur_khan_war_stomp = { r = 340, dir = false },
+		polar_furbolg_ursa_warrior_thunder_clap = { r = 360, dir = false },
+		visage_summon_familiars_stone_form = { r = 400, dir = false },
+	},
+
+	-- Linear projectile width/radius overrides for wide waves and cones
+	LINEAR_PROJ_RADIUS = {
+		{ pat = "shriek", r = 270 },
+		{ pat = "bex", r = 230 },
+		{ pat = "sonic_wave", r = 330 },
+		{ pat = "deafening_blast", r = 260 },
+		{ pat = "shockwave", r = 220 },
+		{ pat = "dragon_slave", r = 220 },
+		{ pat = "carrion_swarm", r = 260 },
+		{ pat = "wave_of_silence", r = 260 },
+		{ pat = "tornado", r = 215 },
+		{ pat = "ghostship", r = 380 },
+		{ pat = "macropyre", r = 240 },
+		{ pat = "dual_breath", r = 210 },
+		{ pat = "ice_path", r = 165 },
+		{ pat = "fissure", r = 210 },
+		{ pat = "impale", r = 155 },
+		{ pat = "meat_hook", r = 140 },
+		{ pat = "arrow", r = 140 },
+		{ pat = "spear", r = 140 },
+		{ pat = "powershot", r = 145 },
+		{ pat = "impalement", r = 135 },
+		{ pat = "dark_artistry", r = 165 },
+		{ pat = "venomous_gale", r = 160 },
+	},
+
+	-- Delayed ground-AoE warning particles that trigger Auto Phase Shift right before impact
+	PARTICLE_DODGE_PATTERNS = {
+		{ pat = "bex_cosmic_horror", r = 320, delay = 0.72, name = "bex_cosmic_horrors" },
+		{ pat = "bex_horrors", r = 320, delay = 0.72, name = "bex_cosmic_horrors" },
+		{ pat = "bex_shriek_radial", r = 560, delay = 0.25, name = "bex_shriek_radial" },
+		{ pat = "bex_tendril_strike", r = 210, delay = 0.30, name = "bex_tendril_strike" },
+		{ pat = "bex_engorge", r = 390, delay = 0.26, name = "bex_engorge" },
+		{ pat = "largo_frogstomp", r = 380, delay = 0.48, name = "largo_frogstomp" },
+		{ pat = "invoker_sun_strike_team", r = 210, delay = 1.65, name = "invoker_sun_strike" },
+		{ pat = "kunkka_spell_torrent_bubbles", r = 260, delay = 1.55, name = "kunkka_torrent" },
+		{ pat = "lina_spell_light_strike_array_ray_team", r = 290, delay = 0.48, name = "lina_light_strike_array" },
+		{ pat = "leshrac_split_earth", r = 280, delay = 0.32, name = "leshrac_split_earth" },
+		{ pat = "ringmaster_wheel", r = 450, delay = 0.55, name = "ringmaster_wheel" },
 	},
 
 	-- High-punish setup stuns/disables that punish stationary self-Eul landing
@@ -2113,6 +2289,8 @@ local K = {
 		modifier_crystal_maiden_freezing_field = { r = 700 },
 		modifier_sniper_shrapnel_thinker = { r = 450 },
 		modifier_warlock_upheaval = { r = 520 },
+		modifier_bex_howling_mass = { r = 320 },
+		modifier_bex_shriek = { r = 550 },
 	},
 
 	-- Particle name patterns for ground AoE hazards (populated via OnParticleCreate)
@@ -2128,6 +2306,9 @@ local K = {
 		{ pat = "nethertoxin", r = 400, dur = 6.5 },
 		{ pat = "midnight_pulse", r = 560, dur = 7.0 },
 		{ pat = "smoke_screen", r = 400, dur = 5.5 },
+		{ pat = "bex_cosmic_horror", r = 320, dur = 2.0 },
+		{ pat = "bex_shriek", r = 550, dur = 4.0 },
+		{ pat = "bex_howling_mass", r = 320, dur = 4.0 },
 	},
 
 	-- Adaptive Threat Spacing: melee disablers/carries to keep distance from (>= r) when their threat is ready
@@ -2916,6 +3097,12 @@ local state = {
 	last_dodge_tick = 0,
 	targeted_projs = {},
 	linear_projs = {},
+	loc_projs = {},
+	delayed_impacts = {},
+	particle_dodges = {},
+	mod_dodges = {},
+	dynamic_cast_cache = {},
+	last_summon_cast_scan = 0,
 	anim_threats = {},
 	phase_casts = {},
 	best_coil = nil,
@@ -6036,9 +6223,10 @@ function H.escape_imminent_threat_eta(me, mp, now)
 		if pc.unit and Entity.IsAlive(pc.unit) and not Entity.IsDormant(pc.unit) then
 			local up = Entity.GetAbsOrigin(pc.unit)
 			if up then
+				local d = H.dist2d(mp, up)
 				local eta = (pc.hit_time or now) - now
-				local angle_ok = (not pc.dir) or H.is_facing_pos(pc.unit, mp, 0.72)
-				if angle_ok and H.dist2d(mp, up) <= pc.radius and eta >= -0.05 and eta <= 1.2 then
+				local angle_ok = H.cast_angle_ok(pc.unit, mp, d, pc.dir, pc.min_cos)
+				if angle_ok and d <= pc.radius and eta >= -0.05 and eta <= 1.2 then
 					has_any = true
 					if eta < min_eta then min_eta = eta end
 				end
@@ -6052,14 +6240,74 @@ function H.escape_imminent_threat_eta(me, mp, now)
 		elseif not Entity.IsDormant(at.unit) then
 			local up = Entity.GetAbsOrigin(at.unit)
 			if up then
+				local d = H.dist2d(mp, up)
 				local eta = (at.hit_time or now) - now
-				local angle_ok = (not at.dir) or H.is_facing_pos(at.unit, mp, 0.72)
-				if angle_ok and H.dist2d(mp, up) <= at.radius and eta >= -0.04 and eta <= 1.2 then
+				local angle_ok = H.cast_angle_ok(at.unit, mp, d, at.dir, at.min_cos)
+				if angle_ok and d <= at.radius and eta >= -0.04 and eta <= 1.2 then
 					has_any = true
 					if eta < min_eta then min_eta = eta end
 				end
 			end
 		end
+	end
+
+	for k, lp in pairs(state.loc_projs) do
+		if now > ((lp.impact_t or 0) + 0.18) then
+			state.loc_projs[k] = nil
+		elseif lp.target_pos and H.dist2d(mp, lp.target_pos) <= ((lp.radius or 290) + hull) then
+			local eta = (lp.impact_t or now) - now
+			if eta >= -0.05 and eta <= 1.4 then
+				has_any = true
+				if eta < min_eta then min_eta = eta end
+			end
+		end
+	end
+
+	for k, di in pairs(state.delayed_impacts) do
+		if now > ((di.hit_time or 0) + 0.16) then
+			state.delayed_impacts[k] = nil
+		else
+			if di.follow_unit and Entity.IsEntity(di.follow_unit) and Entity.IsAlive(di.follow_unit) then
+				local fp = Entity.GetAbsOrigin(di.follow_unit)
+				if fp then di.pos = fp end
+			end
+			if di.pos and H.dist2d(mp, di.pos) <= ((di.r or 310) + hull) then
+				local eta = (di.hit_time or now) - now
+				if eta >= -0.05 and eta <= 1.4 then
+					has_any = true
+					if eta < min_eta then min_eta = eta end
+				end
+			end
+		end
+	end
+
+	for k, pd in pairs(state.particle_dodges) do
+		if now > ((pd.hit_time or 0) + 0.16) then
+			state.particle_dodges[k] = nil
+		elseif pd.pos and H.dist2d(mp, pd.pos) <= ((pd.r or 280) + hull) then
+			local eta = (pd.hit_time or now) - now
+			if eta >= -0.05 and eta <= 1.4 then
+				has_any = true
+				if eta < min_eta then min_eta = eta end
+			end
+		end
+	end
+
+	for k, md in pairs(state.mod_dodges) do
+		if now > ((md.hit_time or 0) + 0.15) or not NPC.HasModifier(me, md.mod_name) then
+			state.mod_dodges[k] = nil
+		else
+			local eta = (md.hit_time or now) - now
+			if eta >= -0.05 and eta <= 1.2 then
+				has_any = true
+				if eta < min_eta then min_eta = eta end
+			end
+		end
+	end
+
+	if H.has_active_shriek_threat(me, mp, now) then
+		has_any = true
+		if 0.05 < min_eta then min_eta = 0.05 end
 	end
 
 	local my_mods = NPC.GetModifiers(me)
@@ -9458,7 +9706,202 @@ function H.point_to_segment_dist2d(p, a, b)
 	return math.sqrt(dx * dx + dy * dy), t
 end
 
--- Real-time Ability.IsInAbilityPhase scanner (includes global Zeus & long-range Sniper casts + cast-speed margin!)
+-- Compute accurate linear projectile collision radius (uses API radii, wide-wave overrides, then fowRadius fallback)
+function H.linear_proj_radius(name, data)
+	local best = 0
+	if data then
+		for _, k in ipairs({ "endRadius", "startRadius", "radius", "end_radius", "start_radius" }) do
+			local v = data[k]
+			if type(v) == "number" and v > best then
+				best = v
+			end
+		end
+	end
+	if name and name ~= "" then
+		local nl = tostring(name):lower()
+		for i = 1, #K.LINEAR_PROJ_RADIUS do
+			local ent = K.LINEAR_PROJ_RADIUS[i]
+			if nl:find(ent.pat, 1, true) and ent.r > best then
+				best = ent.r
+			end
+		end
+	end
+	if best > 0 then
+		return math.max(95, math.min(420, best))
+	end
+	local fow = (data and (data.fowRadius or data.fow_radius)) or 160
+	return math.max(105, math.min(320, fow * 0.55))
+end
+
+-- Distance-adaptive facing check for wide AoE/cone spells (tighter at long range, forgiving at close range)
+function H.cast_angle_ok(unit, mp, d, dir, min_cos)
+	if not dir then return true end
+	local req = min_cos
+	if not req then
+		if d <= 450 then
+			req = 0.38
+		elseif d <= 750 then
+			req = 0.56
+		else
+			req = 0.68
+		end
+	end
+	return H.is_facing_pos(unit, mp, req)
+end
+
+-- Dynamic unknown-spell classifier with memoized cache and blacklist (handles future/new Dota 2 heroes automatically)
+function H.classify_enemy_cast(ab, aname)
+	if not ab or not aname or aname == "" then return nil end
+	local info = K.DANGEROUS_AOE_CASTS[aname]
+	if info then return info end
+	if K.NON_DODGE_ENEMY_CASTS[aname] then return nil end
+	if aname:sub(1, 5) == "item_" then return nil end
+
+	local cached = state.dynamic_cast_cache[aname]
+	if cached ~= nil then
+		return cached or nil
+	end
+
+	local ok_cls, res = pcall(function()
+		local eb = Enum.AbilityBehavior
+		if eb then
+			if (eb.DOTA_ABILITY_BEHAVIOR_PASSIVE and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_PASSIVE))
+				or (eb.DOTA_ABILITY_BEHAVIOR_TOGGLE and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_TOGGLE))
+				or (eb.DOTA_ABILITY_BEHAVIOR_AURA and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_AURA))
+				or (eb.DOTA_ABILITY_BEHAVIOR_HIDDEN and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_HIDDEN)) then
+				return false
+			end
+		end
+
+		if Enum.TargetTeam and Ability.GetTargetTeam then
+			local ok_tt, tt = pcall(Ability.GetTargetTeam, ab)
+			if ok_tt and tt == Enum.TargetTeam.DOTA_UNIT_TARGET_TEAM_FRIENDLY then
+				return false
+			end
+		end
+
+		local hostile = false
+		if Ability.GetDamageType then
+			local ok_dt, dt = pcall(Ability.GetDamageType, ab)
+			if ok_dt and type(dt) == "number" and dt > 0 then
+				hostile = true
+			end
+		end
+		if (not hostile) and Ability.GetDamage then
+			local ok_d, dmg = pcall(Ability.GetDamage, ab)
+			if ok_d and type(dmg) == "number" and dmg > 0 then
+				hostile = true
+			end
+		end
+		if not hostile then
+			local check_keys = {
+				"damage", "impact_damage", "stun_duration", "root_duration",
+				"silence_duration", "engorge_damage", "pull_damage", "burst_damage", "fear_duration",
+			}
+			for i = 1, #check_keys do
+				local ok_sv, sv = pcall(Ability.GetLevelSpecialValueFor, ab, check_keys[i])
+				if ok_sv and type(sv) == "number" and sv > 0 then
+					hostile = true
+					break
+				end
+			end
+		end
+		if not hostile then return false end
+
+		local cast_r = 0
+		if Ability.GetCastRange then
+			local ok_cr, cr = pcall(Ability.GetCastRange, ab)
+			if ok_cr and type(cr) == "number" and cr > 0 then cast_r = cr end
+		end
+		local aoe_r = 0
+		if Ability.GetAOERadius then
+			local ok_ar, ar = pcall(Ability.GetAOERadius, ab)
+			if ok_ar and type(ar) == "number" and ar > 0 then aoe_r = ar end
+		end
+		if aoe_r <= 0 then
+			local r_keys = { "radius", "impact_radius", "damage_radius", "strike_radius", "tentacle_range", "distance", "range" }
+			for i = 1, #r_keys do
+				local ok_sv, sv = pcall(Ability.GetLevelSpecialValueFor, ab, r_keys[i])
+				if ok_sv and type(sv) == "number" and sv > aoe_r and sv <= 1500 then
+					aoe_r = sv
+				end
+			end
+		end
+
+		local is_no_target = eb and eb.DOTA_ABILITY_BEHAVIOR_NO_TARGET and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_NO_TARGET)
+		local r, dir
+		if is_no_target then
+			r = H.clamp(math.max(aoe_r, cast_r, 340) + 60, 320, 1250)
+			dir = false
+		else
+			r = H.clamp(math.max(cast_r + math.min(aoe_r, 350), aoe_r + 150, 480) + 80, 420, 1450)
+			dir = true
+		end
+
+		local delay = nil
+		local d_keys = { "projectile_travel_time", "delay", "impact_delay" }
+		for i = 1, #d_keys do
+			local ok_sv, sv = pcall(Ability.GetLevelSpecialValueFor, ab, d_keys[i])
+			if ok_sv and type(sv) == "number" and sv > 0.15 and sv <= 2.5 then
+				delay = sv
+				break
+			end
+		end
+
+		return {
+			r = r,
+			dir = dir,
+			delay = delay,
+			aoe_r = (aoe_r > 0 and (aoe_r + 45) or 300),
+			min_cos = (aoe_r >= 220 and 0.45 or nil),
+			dynamic = true,
+		}
+	end)
+
+	local final = (ok_cls and res) or false
+	state.dynamic_cast_cache[aname] = final
+	return final or nil
+end
+
+-- Detects active Bex Shriek cone / radial channel against Puck
+function H.has_active_shriek_threat(me, mp, now)
+	for h, tr in pairs(state.enemies) do
+		if tr.alive and not tr.dormant and tr.pos and Entity.IsHero(h) and not NPC.IsIllusion(h) then
+			local d = H.dist2d(mp, tr.pos)
+			if d <= 1180 then
+				local is_chan = NPC.IsChannellingAbility and NPC.IsChannellingAbility(h)
+				local has_mod = false
+				if (not is_chan) and NPC.GetModifiers then
+					local mods = NPC.GetModifiers(h)
+					if mods then
+						for i = 1, #mods do
+							local mn = Modifier.GetName(mods[i])
+							if mn and mn:lower():find("bex_shriek", 1, true) then
+								has_mod = true
+								break
+							end
+						end
+					end
+				end
+				if is_chan or has_mod then
+					local shriek_ab = NPC.GetAbility and NPC.GetAbility(h, "bex_shriek") or nil
+					if shriek_ab then
+						local scd = Ability.GetCooldown and (Ability.GetCooldown(shriek_ab) or 0) or 0
+						local active_chan = has_mod or (is_chan and (Ability.IsChannelling and Ability.IsChannelling(shriek_ab) or scd > 0.1))
+						if active_chan then
+							if d <= 580 or H.is_facing_pos(h, mp, 0.42) then
+								return true, h, d
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	return false, nil, math.huge
+end
+
+-- Real-time Ability.IsInAbilityPhase scanner (heroes slots 0..12, non-hero summons/wards, global Zeus & long-range Sniper, plus delayed-impact promotion!)
 function H.scan_enemy_casts(me, mp, now)
 	local seen = {}
 	for h, tr in pairs(state.enemies) do
@@ -9469,28 +9912,36 @@ function H.scan_enemy_casts(me, mp, now)
 				or (uname == "npc_dota_hero_zuus")
 				or (uname == "npc_dota_hero_sniper" and d_enemy <= 3400)
 			if scan_ok then
-				local max_slot = (d_enemy <= 1650) and 10 or 5
+				local max_slot = (d_enemy <= 1650) and 12 or 5
 				for idx = 0, max_slot do
 					local ab = NPC.GetAbilityByIndex(h, idx)
 					if ab and Ability.IsInAbilityPhase(ab) then
 						local aname = Ability.GetName(ab)
-						local info = aname and K.DANGEROUS_AOE_CASTS[aname]
+						local info = H.classify_enemy_cast(ab, aname)
 						if info and d_enemy <= (info.r + 120) then
 							local key = tostring(Entity.GetIndex(h)) .. "_" .. aname
 							seen[key] = true
 							local rec = state.phase_casts[key]
 							if not rec then
-								local cp = Ability.GetCastPoint(ab) or 0.30
-								cp = math.max(0.05, cp * 0.85)
+								local raw_cp = Ability.GetCastPoint(ab) or 0.30
+								local cp = math.max(0.05, raw_cp * 0.85)
+								local delay = (info.delay and info.delay > 0.15) and info.delay or 0
 								state.phase_casts[key] = {
 									unit = h,
 									ab = ab,
 									ab_name = aname,
 									radius = info.r,
 									dir = info.dir,
+									min_cos = info.min_cos,
+									raw_cp = raw_cp,
+									delay = delay,
+									aoe_r = info.aoe_r or 310,
+									hold_dur = info.hold_dur,
 									started_at = now,
-									hit_time = now + cp,
+									hit_time = now + cp + delay,
 								}
+								H.dbg_throttled("dodge_cast_" .. aname, 0.4,
+									"Dodger scan cast: " .. tostring(aname) .. (info.dynamic and " [dyn]" or "") .. " d=" .. tostring(math.floor(d_enemy)) .. (delay > 0 and (" delay=" .. string.format("%.2f", delay)) or ""))
 							end
 						end
 					end
@@ -9498,8 +9949,105 @@ function H.scan_enemy_casts(me, mp, now)
 			end
 		end
 	end
-	for k in pairs(state.phase_casts) do
+
+	-- Lightweight throttled scan for non-hero enemy summons/wards/neutrals (e.g. npc_dota_bex_tendril, Stone Form, Centaur stomp)
+	local do_summon_scan = (now - (state.last_summon_cast_scan or 0)) >= 0.04
+	if do_summon_scan then
+		state.last_summon_cast_scan = now
+		if NPCs and type(NPCs.InRadius) == "function" and Enum.TeamType and Enum.TeamType.TEAM_ENEMY then
+			local units = NPCs.InRadius(mp, 960, Entity.GetTeamNum(me), Enum.TeamType.TEAM_ENEMY)
+			if units then
+				for i = 1, #units do
+					local u = units[i]
+					if u and Entity.IsEntity(u) and Entity.IsAlive(u) and not Entity.IsDormant(u)
+						and not Entity.IsHero(u) and not NPC.IsIllusion(u)
+						and not (Entity.IsBuilding and Entity.IsBuilding(u))
+						and not (NPC.IsStructure and NPC.IsStructure(u))
+						and not (NPC.IsLaneCreep and NPC.IsLaneCreep(u)) then
+						local up = Entity.GetAbsOrigin(u)
+						local d_u = up and H.dist2d(mp, up) or 9999
+						for slot = 0, 3 do
+							local ab = NPC.GetAbilityByIndex(u, slot)
+							if ab and Ability.IsInAbilityPhase(ab) then
+								local aname = Ability.GetName(ab)
+								local info = H.classify_enemy_cast(ab, aname)
+								if info and d_u <= (info.r + 120) then
+									local key = "u_" .. tostring(Entity.GetIndex(u)) .. "_" .. aname
+									seen[key] = true
+									if not state.phase_casts[key] then
+										local raw_cp = Ability.GetCastPoint(ab) or 0.30
+										local cp = math.max(0.05, raw_cp * 0.85)
+										local delay = (info.delay and info.delay > 0.15) and info.delay or 0
+										state.phase_casts[key] = {
+											unit = u,
+											ab = ab,
+											ab_name = aname,
+											radius = info.r,
+											dir = info.dir,
+											min_cos = info.min_cos,
+											raw_cp = raw_cp,
+											delay = delay,
+											aoe_r = info.aoe_r or 280,
+											hold_dur = info.hold_dur,
+											started_at = now,
+											hit_time = now + cp + delay,
+										}
+										H.dbg_throttled("dodge_cast_" .. aname, 0.4,
+											"Dodger scan summon cast: " .. tostring(aname) .. (info.dynamic and " [dyn]" or "") .. " d=" .. tostring(math.floor(d_u)))
+									end
+								end
+							end
+						end
+					end
+				end
+			end
+		end
+	else
+		-- Preserve non-hero entries between throttled summon scans so they don't flicker
+		for k, pc in pairs(state.phase_casts) do
+			if type(k) == "string" and k:sub(1, 2) == "u_" and pc.unit and Entity.IsAlive(pc.unit) and now <= (pc.hit_time + 0.12) then
+				seen[k] = true
+			end
+		end
+	end
+
+	-- Promote completed delayed-impact casts (e.g. bex_cosmic_horrors, kunkka_torrent, lina_lsa) into state.delayed_impacts
+	for k, pc in pairs(state.phase_casts) do
 		if not seen[k] then
+			if pc.delay and pc.delay > 0.15 then
+				local cast_elapsed = now - (pc.started_at or now)
+				local ab_cd = (pc.ab and Entity.IsEntity(pc.ab) and Ability.GetCooldown and (Ability.GetCooldown(pc.ab) or 0)) or 0
+				local completed = (cast_elapsed >= ((pc.raw_cp or 0.30) * 0.60)) or (ab_cd > 0.1)
+				if completed and pc.unit and Entity.IsAlive(pc.unit) then
+					local has_exact = false
+					for _, lp in pairs(state.loc_projs) do
+						if lp.source and H.same_entity(lp.source, pc.unit) and (now - (lp.created_t or 0)) <= 0.35 then
+							has_exact = true
+							break
+						end
+					end
+					if not has_exact then
+						for _, pd in pairs(state.particle_dodges) do
+							if pd.name == pc.ab_name and (now - (pd.created_t or 0)) <= 0.35 then
+								has_exact = true
+								break
+							end
+						end
+					end
+					if not has_exact then
+						state.delayed_impacts[k] = {
+							pos = H.copy_vec(mp),
+							r = pc.aoe_r or 310,
+							hit_time = now + pc.delay,
+							ab_name = pc.ab_name,
+							caster = pc.unit,
+							created_t = now,
+						}
+						H.dbg_throttled("dodge_delay_" .. tostring(pc.ab_name), 0.4,
+							"Dodger promoted delayed impact: " .. tostring(pc.ab_name) .. " in " .. string.format("%.2fs", pc.delay))
+					end
+				end
+			end
 			state.phase_casts[k] = nil
 		end
 	end
@@ -9581,18 +10129,20 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 						))
 					local is_ally = lp.source and Entity.IsSameTeam(me, lp.source)
 					if not is_our_orb and not is_ally and not state.linear_projs[lp.handle] and lp.position and lp.velocity then
-						if vlen >= 250 and lp.start_position and H.dist2d(lp.start_position, mp) > 80 then
+						local min_start_ok = (lp.source ~= nil) or (lp.start_position and H.dist2d(lp.start_position, mp) > 80)
+						if vlen >= 120 and lp.start_position and min_start_ok then
 							local dist = (lp.max_dist and lp.max_dist > 0) and lp.max_dist or 1600
+							local lp_name = lp.fullName or lp.name or ("linear_" .. tostring(lp.handle))
 							state.linear_projs[lp.handle] = {
 								source = lp.source,
-								name = "linear_" .. tostring(lp.handle),
+								name = lp_name,
 								origin = lp.start_position,
 								live_pos = lp.position,
 								velocity = lp.velocity,
 								dir = Vector(lp.velocity.x / vlen, lp.velocity.y / vlen, 0),
 								dist = dist,
 								speed = vlen,
-								radius = math.max(100, math.min(220, (lp.fow_radius or 140) * 0.45)),
+								radius = H.linear_proj_radius(lp_name, lp),
 								created_t = now,
 								max_life = dist / vlen,
 							}
@@ -9618,6 +10168,29 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 	for idx, at in pairs(state.anim_threats) do
 		if now > (at.hit_time + 0.15) or not at.unit or not Entity.IsAlive(at.unit) then
 			state.anim_threats[idx] = nil
+		end
+	end
+	for k, lp in pairs(state.loc_projs) do
+		if now > ((lp.impact_t or 0) + 0.18) then
+			state.loc_projs[k] = nil
+		end
+	end
+	for k, di in pairs(state.delayed_impacts) do
+		if now > ((di.hit_time or 0) + 0.16) then
+			state.delayed_impacts[k] = nil
+		elseif di.follow_unit and Entity.IsEntity(di.follow_unit) and Entity.IsAlive(di.follow_unit) then
+			local fp = Entity.GetAbsOrigin(di.follow_unit)
+			if fp then di.pos = fp end
+		end
+	end
+	for k, pd in pairs(state.particle_dodges) do
+		if now > ((pd.hit_time or 0) + 0.16) then
+			state.particle_dodges[k] = nil
+		end
+	end
+	for k, md in pairs(state.mod_dodges) do
+		if now > ((md.hit_time or 0) + 0.15) or not NPC.HasModifier(me, md.mod_name) then
+			state.mod_dodges[k] = nil
 		end
 	end
 
@@ -9660,6 +10233,39 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 					local eta = at.hit_time - now
 					if eta <= 0.25 and eta >= -0.05 then still_danger = true; break end
 				end
+			end
+			if not still_danger then
+				for _, lp in pairs(state.loc_projs) do
+					if lp.target_pos and H.dist2d(mp, lp.target_pos) <= ((lp.radius or 290) + hull) then
+						local eta = (lp.impact_t or now) - now
+						if eta <= 0.28 and eta >= -0.05 then still_danger = true; break end
+					end
+				end
+			end
+			if not still_danger then
+				for _, di in pairs(state.delayed_impacts) do
+					if di.pos and H.dist2d(mp, di.pos) <= ((di.r or 310) + hull) then
+						local eta = (di.hit_time or now) - now
+						if eta <= 0.28 and eta >= -0.05 then still_danger = true; break end
+					end
+				end
+			end
+			if not still_danger then
+				for _, pd in pairs(state.particle_dodges) do
+					if pd.pos and H.dist2d(mp, pd.pos) <= ((pd.r or 280) + hull) then
+						local eta = (pd.hit_time or now) - now
+						if eta <= 0.28 and eta >= -0.05 then still_danger = true; break end
+					end
+				end
+			end
+			if not still_danger then
+				for _, md in pairs(state.mod_dodges) do
+					local eta = (md.hit_time or now) - now
+					if eta <= 0.28 and eta >= -0.05 then still_danger = true; break end
+				end
+			end
+			if not still_danger and H.has_active_shriek_threat(me, mp, now) then
+				still_danger = true
 			end
 			if not still_danger then
 				local my_mods = NPC.GetModifiers(me)
@@ -9813,7 +10419,75 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 		end
 	end
 
-	-- 3. Dangerous Casts via Real-Time Ability.IsInAbilityPhase Scanner (unit-independent facing check!)
+	-- 2B. Lobbed Ground-Targeted Projectiles (OnProjectileLoc — e.g. Bex Cosmic Horrors!)
+	if ui.dodge_spells:Get() or ui.dodge_linear:Get() then
+		for k, lp in pairs(state.loc_projs) do
+			if lp.target_pos and H.dist2d(mp, lp.target_pos) <= ((lp.radius or 290) + hull) then
+				local eta = (lp.impact_t or now) - now
+				if eta <= lead and eta >= -0.05 then
+					if H.trigger_dodge(me, mp, eta, 0.28, "Lobbed AoE proj (" .. tostring(lp.name) .. ")", true, now, allow_phase) then
+						state.loc_projs[k] = nil
+						return true
+					end
+				end
+			end
+		end
+	end
+
+	-- 2C. Instant-Latch / Delayed Debuff Modifiers (OnModifierCreate — e.g. Bex Eldritch Grasp / Howling Mass tentacle!)
+	if ui.dodge_spells:Get() then
+		for k, md in pairs(state.mod_dodges) do
+			local eta = (md.hit_time or now) - now
+			if eta <= lead and eta >= -0.05 then
+				if H.trigger_dodge(me, mp, eta, md.pad or 0.26, "Latch mod (" .. tostring(md.mod_name) .. ")", true, now, allow_phase) then
+					state.mod_dodges[k] = nil
+					return true
+				end
+			end
+		end
+	end
+
+	-- 2D. Delayed Ground Impacts (promoted casts + zero-cast-point enemy AoE buffs like Bex Eldritch Grasp)
+	if ui.dodge_anim:Get() or ui.dodge_spells:Get() then
+		for k, di in pairs(state.delayed_impacts) do
+			if di.pos and H.dist2d(mp, di.pos) <= ((di.r or 310) + hull) then
+				local eta = (di.hit_time or now) - now
+				if eta <= lead and eta >= -0.05 then
+					if H.trigger_dodge(me, mp, eta, 0.28, "Delayed impact (" .. tostring(di.ab_name) .. ")", true, now, allow_phase) then
+						state.delayed_impacts[k] = nil
+						return true
+					end
+				end
+			end
+		end
+	end
+
+	-- 2E. Particle Warning Ground AoEs (OnParticleCreate / OnParticleUpdate)
+	if ui.dodge_anim:Get() or ui.dodge_spells:Get() then
+		for k, pd in pairs(state.particle_dodges) do
+			if pd.pos and H.dist2d(mp, pd.pos) <= ((pd.r or 280) + hull) then
+				local eta = (pd.hit_time or now) - now
+				if eta <= lead and eta >= -0.05 then
+					if H.trigger_dodge(me, mp, eta, 0.28, "Particle AoE (" .. tostring(pd.name) .. ")", true, now, allow_phase) then
+						state.particle_dodges[k] = nil
+						return true
+					end
+				end
+			end
+		end
+	end
+
+	-- 2F. Active Channeled Cone / Radial Waves (e.g. Bex Shriek 4s channel)
+	if ui.dodge_anim:Get() or ui.dodge_linear:Get() then
+		local shriek_hit, shriek_u, shriek_d = H.has_active_shriek_threat(me, mp, now)
+		if shriek_hit then
+			if H.trigger_dodge(me, mp, 0.05, 0.55, "Active Bex Shriek d=" .. tostring(math.floor(shriek_d)), true, now, allow_phase) then
+				return true
+			end
+		end
+	end
+
+	-- 3. Dangerous Casts via Real-Time Ability.IsInAbilityPhase Scanner (distance-adaptive facing check!)
 	if ui.dodge_anim:Get() then
 		for key, pc in pairs(state.phase_casts) do
 			if pc.unit and Entity.IsAlive(pc.unit) and not Entity.IsDormant(pc.unit) then
@@ -9821,9 +10495,9 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 				if up then
 					local d = H.dist2d(mp, up)
 					local eta = pc.hit_time - now
-					local angle_ok = (not pc.dir) or H.is_facing_pos(pc.unit, mp, 0.72)
+					local angle_ok = H.cast_angle_ok(pc.unit, mp, d, pc.dir, pc.min_cos)
 					if angle_ok and d <= pc.radius and eta <= lead and eta >= -0.05 then
-						if H.trigger_dodge(me, mp, eta, 0.28, "Cast phase (" .. tostring(pc.ab_name) .. ")", true, now, allow_phase) then
+						if H.trigger_dodge(me, mp, eta, pc.hold_dur or 0.28, "Cast phase (" .. tostring(pc.ab_name) .. ")", true, now, allow_phase) then
 							state.phase_casts[key] = nil
 							return true
 						end
@@ -9839,9 +10513,9 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 				if up then
 					local d = H.dist2d(mp, up)
 					local eta = at.hit_time - now
-					local angle_ok = (not at.dir) or H.is_facing_pos(at.unit, mp, 0.72)
+					local angle_ok = H.cast_angle_ok(at.unit, mp, d, at.dir, at.min_cos)
 					if angle_ok and d <= at.radius and eta <= lead and eta >= -0.04 then
-						if H.trigger_dodge(me, mp, eta, 0.26, "Enemy AoE anim (" .. tostring(at.ab_name) .. ")", true, now, allow_phase) then
+						if H.trigger_dodge(me, mp, eta, at.hold_dur or 0.26, "Enemy AoE anim (" .. tostring(at.ab_name) .. ")", true, now, allow_phase) then
 							state.anim_threats[idx] = nil
 							return true
 						end
@@ -11171,6 +11845,12 @@ function H.reset_state()
 	state.last_dodge_tick = 0
 	state.targeted_projs = {}
 	state.linear_projs = {}
+	state.loc_projs = {}
+	state.delayed_impacts = {}
+	state.particle_dodges = {}
+	state.mod_dodges = {}
+	state.dynamic_cast_cache = {}
+	state.last_summon_cast_scan = 0
 	state.anim_threats = {}
 	state.phase_casts = {}
 	state.best_coil = nil
@@ -12643,6 +13323,12 @@ function script.OnUpdate()
 		state.eblade_flight = nil
 		state.dodge_phase_until = 0
 		state.dodge_release_until = 0
+		state.loc_projs = {}
+		state.delayed_impacts = {}
+		state.particle_dodges = {}
+		state.mod_dodges = {}
+		state.phase_casts = {}
+		state.anim_threats = {}
 		state.fountain_jaunt = nil
 		state.was_in_combo = false
 		state.was_in_poke = false
@@ -12965,7 +13651,7 @@ function script.OnLinearProjectileCreate(data)
 	local looks_like_orb = fname:find("illusory_orb", 1, true) ~= nil
 		or fname:find("puck_orb", 1, true) ~= nil
 		or (H.same_entity(data.source, me) and (fname:find("puck", 1, true) ~= nil or (speed >= 450 and speed <= 1250)))
-		or ((not data.source) and near_me and speed >= 500 and speed <= 1200 and (state.orb ~= nil or recent_orb_cast))
+		or ((not data.source) and near_me and speed >= 500 and speed <= 1200 and ((not state.orb) and recent_orb_cast))
 
 	if looks_like_orb and (H.same_entity(data.source, me) or ((not data.source) and near_me)) then
 		local prev = state.orb
@@ -13016,18 +13702,74 @@ function script.OnLinearProjectileCreate(data)
 	if vlen < 10 then return end
 
 	local lkey = data.handle or ("l_" .. tostring(now) .. "_" .. tostring(vlen))
+	local lrad = H.linear_proj_radius(fname ~= "" and fname or (data.name or ""), data)
 	state.linear_projs[lkey] = {
 		source = data.source,
-		name = data.name or "",
+		name = fname ~= "" and fname or (data.name or ""),
 		origin = data.origin,
 		velocity = data.velocity,
 		dir = Vector(data.velocity.x / vlen, data.velocity.y / vlen, 0),
 		dist = dist,
 		speed = vlen,
-		radius = math.max(95, math.min(220, (data.fowRadius or 120) * 0.45)),
+		radius = lrad,
 		created_t = now,
 		max_life = dist / vlen,
 	}
+	H.dbg_throttled("dodge_lin_" .. tostring(fname ~= "" and fname or "anon"), 0.5,
+		"Dodger linear proj: " .. tostring(fname ~= "" and fname or data.name) .. " spd=" .. tostring(math.floor(vlen)) .. " r=" .. tostring(math.floor(lrad)))
+end
+
+function script.OnProjectileLoc(data)
+	if not ui.enable:Get() or not ui.auto_dodge:Get() or not data then return end
+	local me = H.get_me()
+	if not me then return end
+	if data.source and Entity.IsEntity(data.source) and Entity.IsSameTeam(me, data.source) then return end
+
+	local target_pos = data.targetLoc or data.target_loc or data.endPosition or data.position
+	if not target_pos then return end
+	local origin = data.origin or data.startPosition or (data.source and Entity.IsEntity(data.source) and Entity.GetAbsOrigin(data.source)) or nil
+	local now = H.now()
+	local speed = (data.moveSpeed and data.moveSpeed > 0) and data.moveSpeed
+		or (data.speed and data.speed > 0 and data.speed)
+		or 0
+
+	local impact_t = nil
+	if data.expireTime and data.expireTime > now and data.expireTime <= (now + 4.0) then
+		impact_t = data.expireTime
+	elseif data.maxImpactTime and data.maxImpactTime > now and data.maxImpactTime <= (now + 4.0) then
+		impact_t = data.maxImpactTime
+	elseif speed > 50 and origin then
+		impact_t = now + (H.dist2d(origin, target_pos) / speed)
+	else
+		impact_t = now + 0.72
+	end
+
+	local fname = tostring(data.fullName or data.name or ""):lower()
+	local rad = (type(data.radius) == "number" and data.radius > 0) and data.radius
+		or (fname:find("bex", 1, true) and 310 or 290)
+	local lkey = data.handle or ("loc_" .. tostring(now) .. "_" .. tostring(math.floor(target_pos.x)) .. "_" .. tostring(math.floor(target_pos.y)))
+	state.loc_projs[lkey] = {
+		source = data.source,
+		name = fname ~= "" and fname or "loc_proj",
+		origin = origin and H.copy_vec(origin) or nil,
+		target_pos = H.copy_vec(target_pos),
+		speed = speed,
+		radius = rad,
+		created_t = now,
+		impact_t = impact_t,
+	}
+
+	-- Clear cast-promoted fallback from the same caster so exact OnProjectileLoc landing point wins
+	if data.source and Entity.IsEntity(data.source) then
+		for k, di in pairs(state.delayed_impacts) do
+			if di.caster and H.same_entity(di.caster, data.source) and (now - (di.created_t or 0)) <= 0.45 then
+				state.delayed_impacts[k] = nil
+			end
+		end
+	end
+
+	H.dbg_throttled("dodge_loc_" .. tostring(fname ~= "" and fname or "anon"), 0.4,
+		"Dodger loc proj: " .. tostring(fname ~= "" and fname or "loc_proj") .. " r=" .. tostring(math.floor(rad)) .. " eta=" .. string.format("%.2fs", impact_t - now))
 end
 
 function script.OnLinearProjectileDestroy(data)
@@ -13040,32 +13782,105 @@ end
 
 function script.OnUnitAnimation(data)
 	if not ui.enable:Get() or not ui.auto_dodge:Get() or not ui.dodge_anim:Get() then return end
-	if not data or not data.unit then return end
+	if not data or not data.unit or not Entity.IsEntity(data.unit) then return end
 	local me = H.get_me()
 	if not me then return end
-	if Entity.IsSameTeam(me, data.unit) or not NPC.IsHero(data.unit) or NPC.IsIllusion(data.unit) then return end
+	if Entity.IsSameTeam(me, data.unit) or NPC.IsIllusion(data.unit) then return end
+	if (Entity.IsBuilding and Entity.IsBuilding(data.unit))
+		or (NPC.IsStructure and NPC.IsStructure(data.unit))
+		or (NPC.IsLaneCreep and NPC.IsLaneCreep(data.unit)) then
+		return
+	end
 
 	local ab = NPC.GetAbilityByActivity(data.unit, data.activity)
 	if not ab then return end
 	local aname = Ability.GetName(ab)
-	local info = aname and K.DANGEROUS_AOE_CASTS[aname]
+	local info = H.classify_enemy_cast(ab, aname)
 	if not info then return end
 
 	local cp = (data.castpoint and data.castpoint > 0) and data.castpoint or (Ability.GetCastPoint(ab) or 0.3)
 	cp = math.max(0.05, cp * 0.85)
+	local delay = (info.delay and info.delay > 0.15) and info.delay or 0
 	local idx = Entity.GetIndex(data.unit)
 	state.anim_threats[idx] = {
 		unit = data.unit,
 		ab_name = aname,
 		radius = info.r,
 		dir = info.dir,
-		hit_time = H.now() + cp,
+		min_cos = info.min_cos,
+		delay = delay,
+		aoe_r = info.aoe_r,
+		hold_dur = info.hold_dur,
+		hit_time = H.now() + cp + delay,
 	}
+	H.dbg_throttled("dodge_anim_" .. tostring(aname), 0.4,
+		"Dodger anim threat: " .. tostring(aname) .. (info.dynamic and " [dyn]" or "") .. (delay > 0 and (" delay=" .. string.format("%.2f", delay)) or ""))
 end
 
 function script.OnUnitAnimationEnd(data)
 	if not data or not data.unit then return end
 	state.anim_threats[Entity.GetIndex(data.unit)] = nil
+end
+
+function script.OnModifierCreate(npc, mod)
+	if not ui.enable:Get() or not ui.auto_dodge:Get() or not npc or not mod then return end
+	local me = H.get_me()
+	if not me then return end
+	local mn = Modifier.GetName(mod)
+	if not mn or mn == "" then return end
+	local mnl = mn:lower()
+	local now = H.now()
+
+	-- Case A: hostile latch / pull / delayed debuff applied directly onto Puck
+	if H.same_entity(npc, me) then
+		local caster = Modifier.GetCaster and Modifier.GetCaster(mod) or nil
+		if caster and Entity.IsEntity(caster) and Entity.IsSameTeam(me, caster) then return end
+		for i = 1, #K.MOD_DODGE_PATTERNS do
+			local p = K.MOD_DODGE_PATTERNS[i]
+			if mnl:find(p.pat, 1, true) then
+				local die_t = Modifier.GetDieTime and Modifier.GetDieTime(mod) or 0
+				local hit_t = p.immediate and (now + 0.02) or (now + (p.delay or 0.18))
+				if die_t and die_t > now and die_t < hit_t then
+					hit_t = die_t
+				end
+				state.mod_dodges[mn] = {
+					mod_name = mn,
+					hit_time = hit_t,
+					pad = 0.26,
+				}
+				H.dbg_throttled("dodge_mod_" .. mnl, 0.4,
+					"Dodger latch mod on Puck: " .. tostring(mn) .. " eta=" .. string.format("%.2fs", hit_t - now))
+				break
+			end
+		end
+		return
+	end
+
+	-- Case B: zero-cast-point AoE buff on a nearby enemy (e.g. Bex casting Eldritch Grasp on self or ally)
+	if Entity.IsEntity(npc) and not Entity.IsSameTeam(me, npc) and not NPC.IsIllusion(npc) then
+		local mp = Entity.GetAbsOrigin(me)
+		local np = Entity.GetAbsOrigin(npc)
+		if mp and np and H.dist2d(mp, np) <= 680 then
+			for i = 1, #K.ENEMY_AURA_CAST_MODS do
+				local p = K.ENEMY_AURA_CAST_MODS[i]
+				if mnl:find(p.pat, 1, true) then
+					local key = "mod_" .. tostring(Entity.GetIndex(npc)) .. "_" .. mnl
+					state.delayed_impacts[key] = {
+						follow_unit = npc,
+						pos = H.copy_vec(np),
+						r = p.r or 610,
+						hit_time = now + (p.delay or 0.24),
+						ab_name = mn,
+						caster = npc,
+						created_t = now,
+					}
+					H.dbg_throttled("dodge_emod_" .. mnl, 0.4,
+						"Dodger enemy aura mod: " .. tostring(mn) .. " d=" .. tostring(math.floor(H.dist2d(mp, np))))
+					break
+				end
+			end
+		end
+	end
 end
 
 function script.OnModifierDestroy(npc, mod)
@@ -13089,39 +13904,97 @@ end
 
 function script.OnParticleCreate(data)
 	if not ui.enable:Get() or not data then return end
-	if not (ui.pos_threat_blink and ui.pos_threat_blink:Get()) and not (ui.pos_anti_cluster_rift and ui.pos_anti_cluster_rift:Get()) then
+	local want_pos = (ui.pos_threat_blink and ui.pos_threat_blink:Get()) or (ui.pos_anti_cluster_rift and ui.pos_anti_cluster_rift:Get())
+	local want_dodge = ui.auto_dodge and ui.auto_dodge:Get()
+	if (not want_pos) and (not want_dodge) then
 		return
 	end
 	local pname = (data.fullName or data.name or ""):lower()
 	if pname == "" then return end
-	local matched = nil
-	for i = 1, #K.PARTICLE_HAZARDS do
-		if pname:find(K.PARTICLE_HAZARDS[i].pat, 1, true) then
-			matched = K.PARTICLE_HAZARDS[i]
-			break
+
+	local matched_hz = nil
+	if want_pos then
+		for i = 1, #K.PARTICLE_HAZARDS do
+			if pname:find(K.PARTICLE_HAZARDS[i].pat, 1, true) then
+				matched_hz = K.PARTICLE_HAZARDS[i]
+				break
+			end
 		end
 	end
-	if not matched then return end
+
+	local matched_dg = nil
+	if want_dodge then
+		for i = 1, #K.PARTICLE_DODGE_PATTERNS do
+			if pname:find(K.PARTICLE_DODGE_PATTERNS[i].pat, 1, true) then
+				matched_dg = K.PARTICLE_DODGE_PATTERNS[i]
+				break
+			end
+		end
+	end
+
+	if (not matched_hz) and (not matched_dg) then return end
 
 	local me = H.get_me()
 	if not me then return end
 	if data.entity and Entity.IsEntity(data.entity) and Entity.IsSameTeam(me, data.entity) then return end
-	local pos = data.position or (data.entity and Entity.IsEntity(data.entity) and Entity.GetAbsOrigin(data.entity)) or nil
-	if not pos then return end
+	if data.entityForModifiers and Entity.IsEntity(data.entityForModifiers) and Entity.IsSameTeam(me, data.entityForModifiers) then return end
 
+	local pos = data.position
+		or (data.entity and Entity.IsEntity(data.entity) and Entity.GetAbsOrigin(data.entity))
+		or (data.entityForModifiers and Entity.IsEntity(data.entityForModifiers) and Entity.GetAbsOrigin(data.entityForModifiers))
+		or nil
 	local now = H.now()
-	local cnt = 0
-	for k, v in pairs(state.particle_hazards) do
-		if now > (v.expire_at or 0) then
-			state.particle_hazards[k] = nil
-		else
-			cnt = cnt + 1
+
+	if matched_hz and pos then
+		local cnt = 0
+		for k, v in pairs(state.particle_hazards) do
+			if now > (v.expire_at or 0) then
+				state.particle_hazards[k] = nil
+			else
+				cnt = cnt + 1
+			end
+		end
+		if cnt < 24 then
+			local key = data.index or (matched_hz.pat .. "_" .. tostring(math.floor(pos.x)) .. "_" .. tostring(math.floor(pos.y)))
+			state.particle_hazards[key] = { pos = H.copy_vec(pos), r = matched_hz.r, expire_at = now + matched_hz.dur }
 		end
 	end
-	if cnt < 24 then
-		local key = data.index or (matched.pat .. "_" .. tostring(math.floor(pos.x)) .. "_" .. tostring(math.floor(pos.y)))
-		state.particle_hazards[key] = { pos = H.copy_vec(pos), r = matched.r, expire_at = now + matched.dur }
+
+	if matched_dg then
+		local dcnt = 0
+		for k, v in pairs(state.particle_dodges) do
+			if now > ((v.hit_time or 0) + 0.16) then
+				state.particle_dodges[k] = nil
+			else
+				dcnt = dcnt + 1
+			end
+		end
+		if dcnt < 24 then
+			local valid_pos = (pos and (math.abs(pos.x) > 1 or math.abs(pos.y) > 1)) and H.copy_vec(pos) or nil
+			local key = data.index or ("pd_" .. matched_dg.pat .. "_" .. tostring(now))
+			state.particle_dodges[key] = {
+				pos = valid_pos,
+				r = matched_dg.r,
+				name = matched_dg.name or matched_dg.pat,
+				created_t = now,
+				hit_time = now + (matched_dg.delay or 0.45),
+			}
+			if valid_pos then
+				H.dbg_throttled("dodge_prt_" .. tostring(matched_dg.name or matched_dg.pat), 0.4,
+					"Dodger particle: " .. tostring(matched_dg.name or matched_dg.pat) .. " eta=" .. string.format("%.2fs", matched_dg.delay or 0.45))
+			end
+		end
 	end
+end
+
+function script.OnParticleUpdate(data)
+	if not data or not data.index then return end
+	local pd = state.particle_dodges[data.index]
+	if not pd then return end
+	if data.controlPoint ~= 0 and data.controlPoint ~= 1 then return end
+	local p = data.position
+	if not p or (math.abs(p.x) < 1 and math.abs(p.y) < 1) then return end
+	pd.pos = H.copy_vec(p)
 end
 
 pcall(H.migrate_escape_items_once)

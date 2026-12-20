@@ -1,3 +1,12 @@
+[v3.8.0]
+ru:
+- Усилен Auto Phase Shift Dodger с полной поддержкой нового героя Bex (npc_dota_hero_bex), а также Largo, Kez, Ringmaster и Dawnbreaker: добавлены касты (Cosmic Horrors с отложенным прилётом, Shriek с широким конусом и удержанием в фазе при канале, Howling Mass, Engorge, Tendril / Tendril Strike) и паттерны модификаторов/частиц (включая мгновенный захват Eldritch Grasp)
+- Добавлен динамический классификатор неизвестных вражеских скиллов (H.classify_enemy_cast) с чёрным списком K.NON_DODGE_ENEMY_CASTS и кэшированием, скан саммонов/вардов (npc_dota_bex_tendril, Stone Form, нейтралы) и адаптивный угол доджа (H.cast_angle_ok) для широких AoE и конусов
+- Добавлены коллбэки OnProjectileLoc (навесные AoE-снаряды), OnModifierCreate (мгновенные захваты/дебаффы и ауры с 0 cast point) и OnParticleUpdate (уточнение точки взрыва), а также перенесена проверка K.PARTICLE_DODGE_PATTERNS независимо от настроек позиционирования и расширены радиусы линейных волн (K.LINEAR_PROJ_RADIUS)
+en:
+- Upgraded Auto Phase Shift Dodger with full support for new hero Bex (npc_dota_hero_bex) plus Largo, Kez, Ringmaster, and Dawnbreaker: explicit casts (Cosmic Horrors delayed landing, Shriek wide cone & channel hold, Howling Mass, Engorge, Tendril / Tendril Strike) and modifier/particle patterns (including instant Eldritch Grasp latch)
+- Added dynamic unknown-spell classifier (H.classify_enemy_cast) with K.NON_DODGE_ENEMY_CASTS blacklist and memoization, non-hero summon/ward cast scanning (npc_dota_bex_tendril, Stone Form, neutrals), and distance-adaptive facing check (H.cast_angle_ok) for wide AoEs and cones
+- Added OnProjectileLoc (lobbed ground projectiles), OnModifierCreate (instant-latch debuffs & zero-cast-point enemy auras), and OnParticleUpdate (live impact position updates); decoupled K.PARTICLE_DODGE_PATTERNS from positioning toggles and added wide linear wave radii (K.LINEAR_PROJ_RADIUS)
 [v3.7.9]
 ru:
 - Векторная орба (Curveball) в H.cast_order и H.tick_pending_vec_orb: оба ордера (VECTOR_TARGET_POSITION и CAST_POSITION) теперь отправляются с executeFast = false (EF: 0), как в нативном клиенте Dota 2, а задержка между ними увеличена до 0.075с (порог 0.070с при пустой очереди и expire_at 0.45с), чтобы Humanizer не переставлял их местами
