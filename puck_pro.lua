@@ -961,7 +961,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.11",
+	VERSION = "v3.8.12",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -975,13 +975,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Фикс тайминга доджа Sand King Burrowstrike (v3.8.11): ETA теперь считается до передней кромки хитбокса (минус burrow_width + hull, а не до центра Пака), а сам Phase Shift жмётся сразу при появлении направленной волны Burrowstrike (окно <= 0.45с + удержание через волну) — больше не ждёт лишние 0.10–0.15с после прилёта пакета и не пропускает стан",
+			"Усиление против Void Spirit (v3.8.12): добавлен додж 0-cast-point Resonant Pulse (1200 u/s, Аганим-сайленс 1.75с — по расходу заряда/КД и модификатору в H.register_vs_pulse); уточнён радиус Aether Remnant (145u), отключён ложный сайдстеп для него с записью зоны активации в delayed_impacts и particle_hazards; скан слотов врага в Anti-Setup Eul Guard расширен до 0..8 и убран обход защиты в Escape на высоком HP",
 		},
 		en = {
-			"Sand King Burrowstrike timing fix (v3.8.11): ETA now measures against the leading hitbox edge (minus burrow_width + hull) instead of Puck center, and triggers Phase Shift immediately when an incoming Burrowstrike is detected (0.45s lead window + wave-pass hold) so packet/particle delay no longer causes late stuns",
+			"Void Spirit counter-play & Eul Guard fixes (v3.8.12): added 0-cast-point Resonant Pulse dodge (1200 u/s, Scepter 1.75s silence via charge/CD edge & modifier in H.register_vs_pulse); set Aether Remnant radius to 145u, excluded it from Walk Sidestep, and added landing hazard/activation tracking; expanded setup-stun ability scan to slots 0..8 and stopped Escape Step 11 from bypassing Anti-Setup Eul Guard at >25% HP",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.12",
+			ru = {
+				"Усиление против Void Spirit (v3.8.12): добавлен додж 0-cast-point Resonant Pulse (1200 u/s, Аганим-сайленс 1.75с — по расходу заряда/КД и модификатору в H.register_vs_pulse); уточнён радиус Aether Remnant (145u), отключён ложный сайдстеп для него с записью зоны активации в delayed_impacts и particle_hazards; скан слотов врага в Anti-Setup Eul Guard расширен до 0..8 и убран обход защиты в Escape на высоком HP",
+			},
+			en = {
+				"Void Spirit counter-play & Eul Guard fixes (v3.8.12): added 0-cast-point Resonant Pulse dodge (1200 u/s, Scepter 1.75s silence via charge/CD edge & modifier in H.register_vs_pulse); set Aether Remnant radius to 145u, excluded it from Walk Sidestep, and added landing hazard/activation tracking; expanded setup-stun ability scan to slots 0..8 and stopped Escape Step 11 from bypassing Anti-Setup Eul Guard at >25% HP",
+			},
+		},
 		{
 			ver = "v3.8.11",
 			ru = {
@@ -2209,6 +2218,7 @@ local K = {
 		{ pat = "fissure", r = 210 },
 		{ pat = "impale", r = 155 },
 		{ pat = "burrowstrike", r = 175 },
+		{ pat = "aether_remnant", r = 145 },
 		{ pat = "meat_hook", r = 140 },
 		{ pat = "pudge_meathook", r = 140 },
 		{ pat = "arrow", r = 140 },
@@ -3279,6 +3289,7 @@ local state = {
 	wheel_fallback_until = 0,
 	storm_ball_units = {},
 	sk_burrow_prev_cd = {},
+	vs_pulse_prev = {},
 	last_sidestep_at = 0,
 	last_wheel_turn_at = 0,
 	wheel_block_attack_until = 0,
@@ -4565,7 +4576,7 @@ function H.update_enemies(me, now)
 						if mt and mt.ab == nil then
 							melee_r = mt.r
 						end
-						for s_i = 0, 5 do
+						for s_i = 0, 8 do
 							local sab = NPC.GetAbilityByIndex(u, s_i)
 							if sab and (Ability.GetLevel(sab) or 0) > 0 then
 								local scd = Ability.GetCooldown(sab) or 0
@@ -7237,7 +7248,7 @@ function H.run_escape(me, now)
 		local eul_escape = ok_eul and (not force_turning) and (not state.orb) and (not ok_orb) and (not ok_phase)
 			and (near_danger or has_threat or has_dot or bridges_cd or hp_pct <= 75)
 		if ww_orb_bridge or ww_escape or eul_escape then
-			local last_resort = hit_imminent or ((not ok_blink) and (not ok_orb) and (not ok_phase) and (not ok_rift))
+			local last_resort = hit_imminent and (hp_pct <= 25)
 			local ok_c, cid = H.cast_self_cyclone(me, mp, now, true, last_resort)
 			if ok_c then
 				H.dbg("Escape: Cooldown Bridge -> Self " .. tostring(cid) .. "!")
@@ -10059,6 +10070,31 @@ function H.register_sk_burrow(me, mp, sk, now, reason)
 	return true
 end
 
+-- Register 0-cast-point Void Spirit Resonant Pulse (1200 u/s, 500+ radius, Scepter 1.75s silence) into delayed_impacts
+function H.register_vs_pulse(me, mp, vs, now, reason)
+	if not me or not mp or not vs or not Entity.IsEntity(vs) or not Entity.IsAlive(vs) then return false end
+	if Entity.IsSameTeam(me, vs) or NPC.IsIllusion(vs) then return false end
+	local vs_pos = Entity.GetAbsOrigin(vs)
+	if not vs_pos then return false end
+	local d = H.dist2d(mp, vs_pos)
+	if d > 560 then return false end
+	local key = "vs_pulse_" .. tostring(Entity.GetIndex(vs))
+	local prev = state.delayed_impacts[key]
+	if prev and (now - (prev.created_t or 0)) <= 0.45 then return false end
+	local eta = math.max(0.01, (d - 45) / 1200)
+	state.delayed_impacts[key] = {
+		pos = H.copy_vec(vs_pos),
+		r = 560,
+		hit_time = now + eta,
+		ab_name = "void_spirit_resonant_pulse",
+		caster = vs,
+		created_t = now,
+	}
+	H.dbg_throttled("dodge_vs_pulse_" .. tostring(Entity.GetIndex(vs)), 0.35,
+		"Dodger VS Resonant Pulse (" .. tostring(reason) .. ") d=" .. tostring(math.floor(d)) .. " eta=" .. string.format("%.2fs", eta))
+	return true
+end
+
 -- Real-time Ability.IsInAbilityPhase scanner (heroes slots 0..12, non-hero summons/wards, global Zeus & long-range Sniper, plus delayed-impact promotion!)
 function H.scan_enemy_casts(me, mp, now)
 	local seen = {}
@@ -10077,6 +10113,27 @@ function H.scan_enemy_casts(me, mp, now)
 						H.register_sk_burrow(me, mp, h, now, "cd_edge")
 					end
 					state.sk_burrow_prev_cd[idx] = { cd = cur_cd, t = now }
+				end
+			elseif uname == "npc_dota_hero_void_spirit" and d_enemy <= 580 then
+				local rp_ab = NPC.GetAbility and NPC.GetAbility(h, "void_spirit_resonant_pulse") or nil
+				if rp_ab and (Ability.GetLevel(rp_ab) or 0) > 0 then
+					local cur_cd = Ability.GetCooldown(rp_ab) or 0
+					local cur_ch = (Ability.GetCurrentCharges and Ability.GetCurrentCharges(rp_ab)) or -1
+					local has_sc = (NPC.HasScepter and NPC.HasScepter(h)) == true
+					local idx = Entity.GetIndex(h)
+					local prev = state.vs_pulse_prev[idx]
+					local used = false
+					if prev and (now - prev.t) <= 0.18 then
+						if has_sc and cur_ch >= 0 and prev.ch >= 0 and cur_ch < prev.ch then
+							used = true
+						elseif prev.cd <= 0.10 and cur_cd >= 2.0 then
+							used = true
+						end
+					end
+					if used then
+						H.register_vs_pulse(me, mp, h, now, "cd_edge")
+					end
+					state.vs_pulse_prev[idx] = { cd = cur_cd, ch = cur_ch, t = now }
 				end
 			end
 			local scan_ok = (d_enemy <= 1650)
@@ -10226,7 +10283,7 @@ end
 
 function H.is_sidestep_linear(name, rad)
 	local low = tostring(name or ""):lower()
-	if low:find("burrowstrike", 1, true) or low:find("sk_burrow", 1, true) then
+	if low:find("burrowstrike", 1, true) or low:find("sk_burrow", 1, true) or low:find("aether_remnant", 1, true) then
 		return false
 	end
 	for i = 1, #K.SIDESTEP_LINEAR_PATTERNS do
@@ -12449,6 +12506,7 @@ function H.reset_state()
 	state.wheel_fallback_until = 0
 	state.storm_ball_units = {}
 	state.sk_burrow_prev_cd = {}
+	state.vs_pulse_prev = {}
 	state.last_sidestep_at = 0
 	state.last_wheel_turn_at = 0
 	state.wheel_block_attack_until = 0
@@ -13985,6 +14043,7 @@ function script.OnUpdate()
 		state.wheel_fallback_until = 0
 		state.storm_ball_units = {}
 		state.sk_burrow_prev_cd = {}
+		state.vs_pulse_prev = {}
 		state.wheel_block_attack_until = 0
 		state.fountain_jaunt = nil
 		state.was_in_combo = false
@@ -14376,6 +14435,26 @@ function script.OnLinearProjectileCreate(data)
 	if fname:find("burrowstrike", 1, true) and data.source and Entity.IsEntity(data.source) then
 		state.linear_projs["sk_burrow_" .. tostring(Entity.GetIndex(data.source))] = nil
 	end
+	if fname:find("aether_remnant", 1, true) then
+		local dir = Vector(data.velocity.x / vlen, data.velocity.y / vlen, 0)
+		local land_p = Vector(data.origin.x + dir.x * dist, data.origin.y + dir.y * dist, data.origin.z or 0)
+		local flight_t = dist / vlen
+		state.particle_hazards["rem_" .. tostring(data.handle or math.floor(land_p.x))] = {
+			pos = H.copy_vec(land_p),
+			r = 260,
+			expire_at = now + flight_t + 5.0,
+		}
+		if mp and H.dist2d(mp, land_p) <= 230 then
+			state.delayed_impacts["vs_rem_" .. tostring(data.handle or math.floor(land_p.x))] = {
+				pos = H.copy_vec(land_p),
+				r = 185,
+				hit_time = now + flight_t + 0.36,
+				ab_name = "void_spirit_aether_remnant",
+				caster = data.source,
+				created_t = now,
+			}
+		end
+	end
 	state.linear_projs[lkey] = {
 		source = data.source,
 		name = fname ~= "" and fname or (data.name or ""),
@@ -14564,6 +14643,8 @@ function script.OnModifierCreate(npc, mod)
 		local np = Entity.GetAbsOrigin(npc)
 		if mnl:find("burrowstrike", 1, true) and mp and np and H.dist2d(mp, np) <= 1450 then
 			H.register_sk_burrow(me, mp, npc, now, "modifier:" .. mnl)
+		elseif mnl:find("resonant_pulse", 1, true) and mp and np and H.dist2d(mp, np) <= 580 then
+			H.register_vs_pulse(me, mp, npc, now, "modifier:" .. mnl)
 		end
 		if mp and np and H.dist2d(mp, np) <= 680 then
 			for i = 1, #K.ENEMY_AURA_CAST_MODS do

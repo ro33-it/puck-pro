@@ -1,3 +1,8 @@
+[v3.8.12]
+ru:
+- Усиление против Void Spirit: добавлен додж 0-cast-point Resonant Pulse (1200 u/s, Аганим-сайленс 1.75с — по расходу заряда/КД и модификатору в H.register_vs_pulse); уточнён радиус Aether Remnant (145u), отключён ложный сайдстеп для него с записью зоны активации в delayed_impacts и particle_hazards; скан слотов врага в Anti-Setup Eul Guard расширен до 0..8 и убран обход защиты в Escape Step 11 при HP > 25%
+en:
+- Void Spirit counter-play & Eul Guard fixes: added 0-cast-point Resonant Pulse dodge (1200 u/s, Scepter 1.75s silence via charge/CD edge & modifier in H.register_vs_pulse); set Aether Remnant radius to 145u, excluded it from Walk Sidestep, and added landing hazard/activation tracking; expanded setup-stun scan to slots 0..8 and stopped Escape Step 11 from bypassing Anti-Setup Eul Guard above 25% HP
 [v3.8.11]
 ru:
 - Фикс тайминга доджа Sand King Burrowstrike: ETA теперь считается до передней кромки хитбокса (минус burrow_width + hull, а не до центра Пака), а Phase Shift жмётся сразу при появлении направленной волны Burrowstrike (окно <= 0.45с + удержание до прохода волны), чтобы задержка пакета/частицы не приводила к опозданию
