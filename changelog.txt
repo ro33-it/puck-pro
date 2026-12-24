@@ -1,3 +1,8 @@
+[v3.8.11]
+ru:
+- Фикс тайминга доджа Sand King Burrowstrike: ETA теперь считается до передней кромки хитбокса (минус burrow_width + hull, а не до центра Пака), а Phase Shift жмётся сразу при появлении направленной волны Burrowstrike (окно <= 0.45с + удержание до прохода волны), чтобы задержка пакета/частицы не приводила к опозданию
+en:
+- Sand King Burrowstrike timing fix: ETA now calculates against the leading hitbox edge (minus burrow_width + hull) instead of Puck center and triggers Phase Shift immediately when an incoming Burrowstrike is detected (0.45s lead window + wave-pass hold) so packet/particle delay does not cause missed dodges
 [v3.8.10]
 ru:
 - Фикс доджа Sand King Burrowstrike: убрана заморозка cur_pos в lp.live_pos (волна рывка теперь реально летит на 2000/3000 u/s и ETA доходит до окна Phase Shift), дистанция расширена до cast_range + rad + 60, смягчён angle_ok (0.50, в упор <= 220u без проверки угла) и добавлен дебаг-лог пропуска

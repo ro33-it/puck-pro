@@ -961,7 +961,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.10",
+	VERSION = "v3.8.11",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -975,13 +975,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Фикс доджа Sand King Burrowstrike (v3.8.10): убрана заморозка cur_pos в lp.live_pos (из-за которой волна рывка стояла на стартовой точке и ETA не опускался до окна Phase Shift), расширена дистанция до cast_range + rad + 60, смягчён angle_ok (0.50, в упор <= 220u без проверки угла) и добавлен троттленный дебаг-лог пропуска",
+			"Фикс тайминга доджа Sand King Burrowstrike (v3.8.11): ETA теперь считается до передней кромки хитбокса (минус burrow_width + hull, а не до центра Пака), а сам Phase Shift жмётся сразу при появлении направленной волны Burrowstrike (окно <= 0.45с + удержание через волну) — больше не ждёт лишние 0.10–0.15с после прилёта пакета и не пропускает стан",
 		},
 		en = {
-			"Sand King Burrowstrike dodge fix (v3.8.10): removed frozen lp.live_pos initialization/overwrite so wave tracking properly advances at 2000/3000 u/s to trigger Phase Shift when ETA enters lead window; extended range to cast_range + rad + 60, relaxed initial angle_ok to 0.50 (bypassed <= 220u), and added throttled skip diagnostics",
+			"Sand King Burrowstrike timing fix (v3.8.11): ETA now measures against the leading hitbox edge (minus burrow_width + hull) instead of Puck center, and triggers Phase Shift immediately when an incoming Burrowstrike is detected (0.45s lead window + wave-pass hold) so packet/particle delay no longer causes late stuns",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.11",
+			ru = {
+				"Фикс тайминга доджа Sand King Burrowstrike (v3.8.11): ETA теперь считается до передней кромки хитбокса (минус burrow_width + hull, а не до центра Пака), а сам Phase Shift жмётся сразу при появлении направленной волны Burrowstrike (окно <= 0.45с + удержание через волну) — больше не ждёт лишние 0.10–0.15с после прилёта пакета и не пропускает стан",
+			},
+			en = {
+				"Sand King Burrowstrike timing fix (v3.8.11): ETA now measures against the leading hitbox edge (minus burrow_width + hull) instead of Puck center, and triggers Phase Shift immediately when an incoming Burrowstrike is detected (0.45s lead window + wave-pass hold) so packet/particle delay no longer causes late stuns",
+			},
+		},
 		{
 			ver = "v3.8.10",
 			ru = {
@@ -10681,7 +10690,17 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 	if not ui.auto_dodge:Get() or H.is_self_cycloned(me) then return false end
 	local can_phase = (allow_phase ~= false) and H.can_cast_action(me, "phase", false)
 	local can_eul_bak = ui.dodge_use_eul:Get() and (H.can_cast_action(me, "wind_waker", false) or H.can_cast_action(me, "eul", false))
-	if not can_phase and not can_eul_bak then return false end
+	if not can_phase and not can_eul_bak then
+		if state.linear_projs then
+			for _, lp in pairs(state.linear_projs) do
+				if lp.sk_track then
+					H.dbg_throttled("sk_cant_cast", 0.35, "SK Burrow skip: phase/eul unavailable (stunned=" .. tostring(NPC.IsStunned(me)) .. ", silenced=" .. tostring(NPC.IsSilenced(me)) .. ")")
+					break
+				end
+			end
+		end
+		return false
+	end
 
 	local my_hp = H.hp_pct(me)
 	local my_mp = H.mp_pct(me)
@@ -10793,8 +10812,12 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 			if rem_dist > 0 then
 				local end_pos = cur_pos + lp.dir:Scaled(rem_dist)
 				local perp_d, seg_t = H.point_to_segment_dist2d(mp, cur_pos, end_pos)
-				if perp_d <= (lp.radius + hull) then
-					local eta = (seg_t * rem_dist) / math.max(1, lp.speed)
+				local sk_pad = (lp.sk_track and not lp.sk_dir_locked) and 25 or 0
+				if perp_d <= (lp.radius + hull + sk_pad) then
+					local is_burrow = lp.sk_track or tostring(lp.name or ""):lower():find("burrowstrike", 1, true) ~= nil
+					local center_dist = seg_t * rem_dist
+					local front_dist = is_burrow and math.max(0, center_dist - (lp.radius + real_hull)) or center_dist
+					local eta = front_dist / math.max(1, lp.speed)
 					local angle_ok = true
 					if lp.sk_track and (not lp.sk_dir_locked) and lp.sk_unit and Entity.IsAlive(lp.sk_unit) then
 						local d_sk = H.dist2d(mp, lp.origin)
@@ -10813,18 +10836,21 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 								eta = -999
 							end
 						end
-						local phase_lead = prefer_side and (lead * 0.80) or lead
+						local phase_lead = is_burrow and math.max(lead, 0.45) or (prefer_side and (lead * 0.80) or lead)
 						if eta <= phase_lead and eta >= -0.04 then
-							if H.trigger_dodge(me, mp, eta, lp.sk_track and 0.30 or 0.25, "Linear skillshot (" .. tostring(lp.name) .. ")", true, now, allow_phase) then
+							local hold_pad = is_burrow and math.min(0.55, math.max(0.32, (center_dist / math.max(1, lp.speed)) + 0.18)) or 0.25
+							if H.trigger_dodge(me, mp, eta, hold_pad, "Linear skillshot (" .. tostring(lp.name) .. ")", true, now, allow_phase) then
 								state.linear_projs[h] = nil
 								return true
 							end
+						elseif lp.sk_track then
+							H.dbg_throttled("sk_wait_eta", 0.25, "SK Burrow wait: eta=" .. string.format("%.2f", eta) .. " lead=" .. string.format("%.2f", phase_lead) .. " perp=" .. tostring(math.floor(perp_d)))
 						end
 					elseif lp.sk_track then
 						H.dbg_throttled("sk_skip_ang", 0.35, "SK Burrow skip: angle_ok=false perp=" .. tostring(math.floor(perp_d)) .. " eta=" .. string.format("%.2f", eta))
 					end
 				elseif lp.sk_track then
-					H.dbg_throttled("sk_skip_perp", 0.35, "SK Burrow skip: perp=" .. tostring(math.floor(perp_d)) .. " > " .. tostring(math.floor(lp.radius + hull)) .. " locked=" .. tostring(lp.sk_dir_locked))
+					H.dbg_throttled("sk_skip_perp", 0.35, "SK Burrow skip: perp=" .. tostring(math.floor(perp_d)) .. " > " .. tostring(math.floor(lp.radius + hull + sk_pad)) .. " locked=" .. tostring(lp.sk_dir_locked))
 				end
 			elseif lp.sk_track then
 				H.dbg_throttled("sk_skip_rem", 0.35, "SK Burrow skip: rem_dist=" .. tostring(math.floor(rem_dist)))
