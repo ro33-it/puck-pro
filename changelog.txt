@@ -1,3 +1,8 @@
+[v3.8.10]
+ru:
+- Фикс доджа Sand King Burrowstrike: убрана заморозка cur_pos в lp.live_pos (волна рывка теперь реально летит на 2000/3000 u/s и ETA доходит до окна Phase Shift), дистанция расширена до cast_range + rad + 60, смягчён angle_ok (0.50, в упор <= 220u без проверки угла) и добавлен дебаг-лог пропуска
+en:
+- Sand King Burrowstrike dodge fix: removed frozen lp.live_pos initialization/overwrite so wave tracking advances at 2000/3000 u/s and triggers Phase Shift when ETA enters the lead window; extended range to cast_range + rad + 60, relaxed initial angle_ok to 0.50 (bypassed <= 220u), and added skip diagnostics
 [v3.8.9]
 ru:
 - Sand King Burrowstrike (0.0 cast point, 2000/3000 u/s): добавлен трекер линейного рывка (H.register_sk_burrow — по переходу КД, OnModifierCreate, OnParticleCreate и OnLinearProjectileCreate с live-обновлением вектора), радиус 175u в K.LINEAR_PROJ_RADIUS, запрет сайдстепа в H.is_sidestep_linear и расширение радиуса в K.DANGEROUS_AOE_CASTS до 1220u

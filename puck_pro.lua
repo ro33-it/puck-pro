@@ -961,7 +961,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.9",
+	VERSION = "v3.8.10",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -975,15 +975,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Sand King Burrowstrike (0.0 cast point, 2000/3000 u/s): добавлен трекер линейного рывка (H.register_sk_burrow — по переходу КД, OnModifierCreate, OnParticleCreate и OnLinearProjectileCreate с live-обновлением вектора), радиус 175u в K.LINEAR_PROJ_RADIUS, запрет сайдстепа в H.is_sidestep_linear и расширение радиуса в K.DANGEROUS_AOE_CASTS до 1220u",
-			"Void Spirit и ловушка с обычным Eul's Scepter: добавлены void_spirit_aether_remnant, void_spirit_resonant_pulse (при наличии Aghanim's Scepter) и sandking_burrowstrike в защиту Anti-Setup Eul Guard (радиус 1050u); убран безусловный force_eul=true в H.trigger_dodge и H.run_escape 1E/5 (кроме смертельных тычек и критического HP), а state.ww_after_jaunt_until сразу сбрасывается при блокировке обычного Eul",
+			"Фикс доджа Sand King Burrowstrike (v3.8.10): убрана заморозка cur_pos в lp.live_pos (из-за которой волна рывка стояла на стартовой точке и ETA не опускался до окна Phase Shift), расширена дистанция до cast_range + rad + 60, смягчён angle_ok (0.50, в упор <= 220u без проверки угла) и добавлен троттленный дебаг-лог пропуска",
 		},
 		en = {
-			"Sand King Burrowstrike (0.0 cast point, 2000/3000 u/s): added multi-signal dash tracker (H.register_sk_burrow via cooldown-edge, OnModifierCreate, OnParticleCreate, and OnLinearProjectileCreate with live displacement-vector lock), 175u entry in K.LINEAR_PROJ_RADIUS, sidestep exclusion in H.is_sidestep_linear, and expanded 1220u Scepter range in K.DANGEROUS_AOE_CASTS",
-			"Void Spirit stationary self-Eul death trap: added void_spirit_aether_remnant, Aghanim's Scepter void_spirit_resonant_pulse (charge/CD-aware), and sandking_burrowstrike to Anti-Setup Eul Guard (1050u); stopped H.trigger_dodge and H.run_escape 1E/Step 5 from unconditionally bypassing Anti-Setup Eul Guard (except lethal attacks / critical HP), and cleared ww_after_jaunt_until when blocked",
+			"Sand King Burrowstrike dodge fix (v3.8.10): removed frozen lp.live_pos initialization/overwrite so wave tracking properly advances at 2000/3000 u/s to trigger Phase Shift when ETA enters lead window; extended range to cast_range + rad + 60, relaxed initial angle_ok to 0.50 (bypassed <= 220u), and added throttled skip diagnostics",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.10",
+			ru = {
+				"Фикс доджа Sand King Burrowstrike (v3.8.10): убрана заморозка cur_pos в lp.live_pos (из-за которой волна рывка стояла на стартовой точке и ETA не опускался до окна Phase Shift), расширена дистанция до cast_range + rad + 60, смягчён angle_ok (0.50, в упор <= 220u без проверки угла) и добавлен троттленный дебаг-лог пропуска",
+			},
+			en = {
+				"Sand King Burrowstrike dodge fix (v3.8.10): removed frozen lp.live_pos initialization/overwrite so wave tracking properly advances at 2000/3000 u/s to trigger Phase Shift when ETA enters lead window; extended range to cast_range + rad + 60, relaxed initial angle_ok to 0.50 (bypassed <= 220u), and added throttled skip diagnostics",
+			},
+		},
 		{
 			ver = "v3.8.9",
 			ru = {
@@ -9995,7 +10002,7 @@ function H.register_sk_burrow(me, mp, sk, now, reason)
 	if ab_range <= 0 then ab_range = has_scepter and 1200 or 775 end
 	local speed = has_scepter and 3000 or 2000
 	local rad = has_scepter and 190 or 165
-	local dist = ab_range + rad
+	local dist = ab_range + rad + 60
 	if H.dist2d(mp, sk_pos) > (dist + 180) then return false end
 
 	-- Real engine projectile takes priority if already tracked
@@ -10021,11 +10028,12 @@ function H.register_sk_burrow(me, mp, sk, now, reason)
 		dx, dy = H.norm2d(mp.x - sk_pos.x, mp.y - sk_pos.y)
 	end
 
+	-- Leave live_pos nil so time-based travel (origin + dir * elapsed * speed) always advances ETA even while SK is underground
 	state.linear_projs[key] = {
 		source = sk,
 		name = "sandking_burrowstrike",
 		origin = H.copy_vec(sk_pos),
-		live_pos = H.copy_vec(sk_pos),
+		live_pos = nil,
 		velocity = Vector(dx * speed, dy * speed, 0),
 		dir = Vector(dx, dy, 0),
 		dist = dist,
@@ -10519,7 +10527,6 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 					local moved = math.sqrt(mdx * mdx + mdy * mdy)
 					if moved >= 25 then
 						lp.dir = Vector(mdx / moved, mdy / moved, 0)
-						lp.live_pos = H.copy_vec(sp)
 						lp.sk_dir_locked = true
 					end
 				end
@@ -10790,7 +10797,10 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 					local eta = (seg_t * rem_dist) / math.max(1, lp.speed)
 					local angle_ok = true
 					if lp.sk_track and (not lp.sk_dir_locked) and lp.sk_unit and Entity.IsAlive(lp.sk_unit) then
-						angle_ok = H.cast_angle_ok(lp.sk_unit, mp, H.dist2d(mp, lp.origin), true, 0.65)
+						local d_sk = H.dist2d(mp, lp.origin)
+						if d_sk > 220 then
+							angle_ok = H.cast_angle_ok(lp.sk_unit, mp, d_sk, true, 0.50)
+						end
 					end
 					if angle_ok then
 						local prefer_side = ui.dodge_sidestep and ui.dodge_sidestep:Get() and H.is_sidestep_linear(lp.name, lp.radius)
@@ -10810,8 +10820,14 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 								return true
 							end
 						end
+					elseif lp.sk_track then
+						H.dbg_throttled("sk_skip_ang", 0.35, "SK Burrow skip: angle_ok=false perp=" .. tostring(math.floor(perp_d)) .. " eta=" .. string.format("%.2f", eta))
 					end
+				elseif lp.sk_track then
+					H.dbg_throttled("sk_skip_perp", 0.35, "SK Burrow skip: perp=" .. tostring(math.floor(perp_d)) .. " > " .. tostring(math.floor(lp.radius + hull)) .. " locked=" .. tostring(lp.sk_dir_locked))
 				end
+			elseif lp.sk_track then
+				H.dbg_throttled("sk_skip_rem", 0.35, "SK Burrow skip: rem_dist=" .. tostring(math.floor(rem_dist)))
 			end
 			::continue_lin_dodge::
 		end
