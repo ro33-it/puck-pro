@@ -556,7 +556,7 @@ local localization = qLocalization.new({
 		pkp_wave_clear_key_tip = "Hold to clear a creep wave safely: Illusory Orb toward safety -> Waning Rift -> Phase Shift (if enemies near) -> Ethereal Jaunt out.",
 		pkp_bind_wave_clear = "Puck Pro: Safe Wave Clear",
 		pkp_eul_anti_setup = "Anti-Setup Eul Guard",
-		pkp_eul_anti_setup_tip = "Avoid self-casting stationary Eul's Scepter when nearby enemies have ready setup stuns (Chrono, Call, RP, Hex, etc.); prefers Blink/Jaunt or Wind Waker.",
+		pkp_eul_anti_setup_tip = "Avoid self-casting stationary Eul's Scepter when nearby enemies have ready setup stuns (Chrono, Call, RP, Burrowstrike, Aether Remnant, Scepter Resonant Pulse, Hex, etc.); prefers Blink/Jaunt or Wind Waker.",
 		pkp_auto_wand_faerie = "Auto Magic Wand / Faerie Fire",
 		pkp_auto_wand_faerie_tip = "Automatically pops Magic Stick, Magic Wand, Holy Locket, or Faerie Fire on low HP or before lethal damage when Phase Shift is unavailable.",
 		pkp_wand_hp_pct = "Wand / Faerie HP%",
@@ -890,7 +890,7 @@ local localization = qLocalization.new({
 		pkp_wave_clear_key_tip = "Удерживайте для безопасного отпуша пачки: Illusory Orb в сторону базы/леса -> Waning Rift -> Phase Shift (если враги рядом) -> Ethereal Jaunt.",
 		pkp_bind_wave_clear = "Puck Pro: Сплит-пуш",
 		pkp_eul_anti_setup = "Защита от подставы под Eul",
-		pkp_eul_anti_setup_tip = "Не поднимает себя в обычный Eul, если рядом у врагов готовы станы под приземление (Chrono, Call, RP, Hex и т.д.) — предпочитает Blink/Jaunt или Wind Waker.",
+		pkp_eul_anti_setup_tip = "Не поднимает себя в обычный Eul, если рядом у врагов готовы станы/подставы под приземление (Chrono, Call, RP, Burrowstrike, Aether Remnant, Resonant Pulse с Аганимом, Hex и т.д.) — предпочитает Blink/Jaunt или Wind Waker.",
 		pkp_auto_wand_faerie = "Авто Magic Wand / Faerie Fire",
 		pkp_auto_wand_faerie_tip = "Автоматически прожимает стики, Wand, Holy Locket или Faerie Fire при низком HP или перед смертельным уроном, когда Phase Shift на КД.",
 		pkp_wand_hp_pct = "Порог HP% для стиков / фейрика",
@@ -961,7 +961,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.8",
+	VERSION = "v3.8.9",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -975,13 +975,26 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Автоматическое отключение биндов Puck Pro (ui.combo_key, ui.coil_key, ui.escape_key, ui.fountain_jaunt_key, ui.wave_clear_key) в refresh_disabled() и OnUpdate, когда в матче выбран любой герой кроме Puck (K.HERO_NAME); в главном меню и при игре на Puck бинды снова активны",
+			"Sand King Burrowstrike (0.0 cast point, 2000/3000 u/s): добавлен трекер линейного рывка (H.register_sk_burrow — по переходу КД, OnModifierCreate, OnParticleCreate и OnLinearProjectileCreate с live-обновлением вектора), радиус 175u в K.LINEAR_PROJ_RADIUS, запрет сайдстепа в H.is_sidestep_linear и расширение радиуса в K.DANGEROUS_AOE_CASTS до 1220u",
+			"Void Spirit и ловушка с обычным Eul's Scepter: добавлены void_spirit_aether_remnant, void_spirit_resonant_pulse (при наличии Aghanim's Scepter) и sandking_burrowstrike в защиту Anti-Setup Eul Guard (радиус 1050u); убран безусловный force_eul=true в H.trigger_dodge и H.run_escape 1E/5 (кроме смертельных тычек и критического HP), а state.ww_after_jaunt_until сразу сбрасывается при блокировке обычного Eul",
 		},
 		en = {
-			"Automatically disables Puck Pro keybinds (ui.combo_key, ui.coil_key, ui.escape_key, ui.fountain_jaunt_key, ui.wave_clear_key) via refresh_disabled() and OnUpdate when the local in-game hero does not match K.HERO_NAME (npc_dota_hero_puck); restores them in the main menu and on Puck",
+			"Sand King Burrowstrike (0.0 cast point, 2000/3000 u/s): added multi-signal dash tracker (H.register_sk_burrow via cooldown-edge, OnModifierCreate, OnParticleCreate, and OnLinearProjectileCreate with live displacement-vector lock), 175u entry in K.LINEAR_PROJ_RADIUS, sidestep exclusion in H.is_sidestep_linear, and expanded 1220u Scepter range in K.DANGEROUS_AOE_CASTS",
+			"Void Spirit stationary self-Eul death trap: added void_spirit_aether_remnant, Aghanim's Scepter void_spirit_resonant_pulse (charge/CD-aware), and sandking_burrowstrike to Anti-Setup Eul Guard (1050u); stopped H.trigger_dodge and H.run_escape 1E/Step 5 from unconditionally bypassing Anti-Setup Eul Guard (except lethal attacks / critical HP), and cleared ww_after_jaunt_until when blocked",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.9",
+			ru = {
+				"Sand King Burrowstrike (0.0 cast point, 2000/3000 u/s): добавлен трекер линейного рывка (H.register_sk_burrow — по переходу КД, OnModifierCreate, OnParticleCreate и OnLinearProjectileCreate с live-обновлением вектора), радиус 175u в K.LINEAR_PROJ_RADIUS, запрет сайдстепа в H.is_sidestep_linear и расширение радиуса в K.DANGEROUS_AOE_CASTS до 1220u",
+				"Void Spirit и ловушка с обычным Eul's Scepter: добавлены void_spirit_aether_remnant, void_spirit_resonant_pulse (при наличии Aghanim's Scepter) и sandking_burrowstrike в защиту Anti-Setup Eul Guard (радиус 1050u); убран безусловный force_eul=true в H.trigger_dodge и H.run_escape 1E/5 (кроме смертельных тычек и критического HP), а state.ww_after_jaunt_until сразу сбрасывается при блокировке обычного Eul",
+			},
+			en = {
+				"Sand King Burrowstrike (0.0 cast point, 2000/3000 u/s): added multi-signal dash tracker (H.register_sk_burrow via cooldown-edge, OnModifierCreate, OnParticleCreate, and OnLinearProjectileCreate with live displacement-vector lock), 175u entry in K.LINEAR_PROJ_RADIUS, sidestep exclusion in H.is_sidestep_linear, and expanded 1220u Scepter range in K.DANGEROUS_AOE_CASTS",
+				"Void Spirit stationary self-Eul death trap: added void_spirit_aether_remnant, Aghanim's Scepter void_spirit_resonant_pulse (charge/CD-aware), and sandking_burrowstrike to Anti-Setup Eul Guard (1050u); stopped H.trigger_dodge and H.run_escape 1E/Step 5 from unconditionally bypassing Anti-Setup Eul Guard (except lethal attacks / critical HP), and cleared ww_after_jaunt_until when blocked",
+			},
+		},
 		{
 			ver = "v3.8.8",
 			ru = {
@@ -2041,7 +2054,7 @@ local K = {
 		puck_dream_coil = { r = 850, dir = false },
 		puck_waning_rift = { r = 520, dir = false },
 		puck_illusory_orb = { r = 1400, dir = true },
-		sandking_burrowstrike = { r = 850, dir = true },
+		sandking_burrowstrike = { r = 1220, dir = true, min_cos = 0.65, hold_dur = 0.36 },
 		lion_impale = { r = 980, dir = true },
 		lion_finger_of_death = { r = 980, dir = true },
 		lina_laguna_blade = { r = 980, dir = true },
@@ -2179,6 +2192,7 @@ local K = {
 		{ pat = "ice_path", r = 165 },
 		{ pat = "fissure", r = 210 },
 		{ pat = "impale", r = 155 },
+		{ pat = "burrowstrike", r = 175 },
 		{ pat = "meat_hook", r = 140 },
 		{ pat = "pudge_meathook", r = 140 },
 		{ pat = "arrow", r = 140 },
@@ -2255,6 +2269,8 @@ local K = {
 		doom_bringer_doom = true,
 		centaur_hoof_stomp = true,
 		slardar_slithereen_crush = true,
+		sandking_burrowstrike = true,
+		void_spirit_aether_remnant = true,
 		item_sheepstick = true,
 	},
 
@@ -3246,6 +3262,7 @@ local state = {
 	wheel_fallback_pt = nil,
 	wheel_fallback_until = 0,
 	storm_ball_units = {},
+	sk_burrow_prev_cd = {},
 	last_sidestep_at = 0,
 	last_wheel_turn_at = 0,
 	wheel_block_attack_until = 0,
@@ -4524,6 +4541,7 @@ function H.update_enemies(me, now)
 					local wk_reinc = false
 					if H.is_real_enemy_hero(u) then
 						local uname = NPC.GetUnitName and NPC.GetUnitName(u) or ""
+						local has_scepter_u = (uname == "npc_dota_hero_void_spirit") and (NPC.HasScepter and NPC.HasScepter(u)) == true
 						local mt = K.MELEE_THREAT_HEROES[uname]
 						close_r = K.CLOSE_IN_HEROES[uname] or 0
 						local is_saver_hero = K.SAVER_HEROES[uname] == true
@@ -4536,8 +4554,12 @@ function H.update_enemies(me, now)
 							if sab and (Ability.GetLevel(sab) or 0) > 0 then
 								local scd = Ability.GetCooldown(sab) or 0
 								local san = Ability.GetName(sab)
-								if scd <= 0.6 and san then
+								local sch = (san == "void_spirit_resonant_pulse" and has_scepter_u and Ability.GetCurrentCharges) and (Ability.GetCurrentCharges(sab) or 0) or 0
+								if (scd <= 0.6 or sch > 0) and san then
 									if K.SETUP_STUNS[san] then has_ss = true end
+									if has_scepter_u and san == "void_spirit_resonant_pulse" and (NPC.GetMana(u) or 0) + 25 >= (Ability.GetManaCost(sab) or 0) then
+										has_ss = true
+									end
 									if scd <= 0.5 and K.DANGEROUS_AOE_CASTS[san] then has_nuke = true end
 									if mt and mt.ab == san then melee_r = mt.r end
 									if is_saver_hero then saver_ready = true end
@@ -6228,7 +6250,7 @@ function H.has_enemy_setup_stun(me, mp)
 	for h, tr in pairs(state.enemies) do
 		if tr.alive and not tr.dormant and tr.pos and tr.has_setup_stun
 			and not tr.stunned and not tr.is_hex and not tr.silenced
-			and H.dist2d(mp, tr.pos) <= 950 then
+			and H.dist2d(mp, tr.pos) <= 1050 then
 			return true
 		end
 	end
@@ -6249,10 +6271,10 @@ function H.cast_self_cyclone(me, mp, now, check_escape_ui, force_eul)
 	if (not check_escape_ui) or H.is_escape_item_enabled("eul") then
 		local ok_eul, eul = H.can_cast_action(me, "eul", true)
 		if ok_eul and eul and H.queue_len() < 6 then
-			-- Anti-Setup Eul Guard: skip stationary self-Eul if nearby enemies have ready setup stuns (unless critical HP <= 25% or forced dodge)
+			-- Anti-Setup Eul Guard: skip stationary self-Eul if nearby enemies have ready setup stuns (unless critical HP <= 25% or forced lethal dodge)
 			if (not force_eul) and ui.eul_anti_setup and ui.eul_anti_setup:Get() and H.hp_pct(me) > 25 and H.has_enemy_setup_stun(me, mp) then
-				H.dbg_throttled("eul_anti_setup", 0.6, "Anti-Setup Eul Guard: skipped stationary self-Eul (enemy stun ready)")
-				return false, nil
+				H.dbg_throttled("eul_anti_setup", 0.6, "Anti-Setup Eul Guard: skipped stationary self-Eul (enemy stun/silence setup ready)")
+				return false, nil, "blocked_setup"
 			end
 			if H.is_phased(me) and H.needs_stop_to_break_phase() then H.break_phase_for_cast(me) end
 			Ability.CastTarget(eul, me, false, false, true, K.ORDER_ID)
@@ -6981,7 +7003,7 @@ function H.run_escape(me, now)
 		-- 1E. Seamless 0.00s End-of-Phase Gap Bridge (last 0.14s + ping)
 		if phase_rem <= (0.14 + ping) and (not ok_blink) and (not (ok_jaunt and state.orb)) then
 			if has_cyclone_ready and (danger_close or has_threat or blink_cd <= 2.7 or orb_cd <= 2.7) then
-				local ok_c, cid = H.cast_self_cyclone(me, mp, now, true, true)
+				local ok_c, cid = H.cast_self_cyclone(me, mp, now, true, false)
 				if ok_c then
 					H.dbg("Escape: End-of-Phase -> 0-Tick Self " .. tostring(cid))
 					return true
@@ -7089,7 +7111,7 @@ function H.run_escape(me, now)
 				return true
 			end
 		elseif has_cyclone_ready then
-			local ok_c, cid = H.cast_self_cyclone(me, mp, now, true, true)
+			local ok_c, cid = H.cast_self_cyclone(me, mp, now, true, hp_pct <= 30)
 			if ok_c then
 				H.dbg("Escape: Frame-0 " .. tostring(cid) .. " Dodge (imminent hit)!")
 				return true
@@ -9367,9 +9389,9 @@ function H.run_combo(me, target, now)
 	-- 5B. IMMEDIATE Post-Jaunt Wind Waker / Eul in Main Combo (fires the exact frame Ethereal Jaunt lands!)
 	if ui.elusive_use_windwaker:Get() and (state.ww_after_jaunt_until or 0) > now and (not state.orb) and not H.is_phased(me) then
 		local mp_j = Entity.GetAbsOrigin(me)
-		local ok_c, cid = false, nil
+		local ok_c, cid, cwhy = false, nil, nil
 		if mp_j then
-			ok_c, cid = H.cast_self_cyclone(me, mp_j, now, false)
+			ok_c, cid, cwhy = H.cast_self_cyclone(me, mp_j, now, false)
 		end
 		if ok_c then
 			state.ww_after_jaunt_until = 0
@@ -9378,7 +9400,7 @@ function H.run_combo(me, target, now)
 			H.dbg("Combo: Post-Jaunt -> INSTANT Self " .. tostring(cid) .. "!")
 			return
 		end
-		if not (H.can_cast_action(me, "wind_waker", true) or H.can_cast_action(me, "eul", true)) then
+		if cwhy == "blocked_setup" or not (H.can_cast_action(me, "wind_waker", true) or H.can_cast_action(me, "eul", true)) then
 			state.ww_after_jaunt_until = 0
 		end
 	end
@@ -9957,13 +9979,89 @@ function H.has_active_shriek_threat(me, mp, now)
 	return false, nil, math.huge
 end
 
+-- Register a directional Burrowstrike dash threat (0.0 cast point, 2000/3000 u/s) into state.linear_projs
+function H.register_sk_burrow(me, mp, sk, now, reason)
+	if not me or not mp or not sk or not Entity.IsEntity(sk) or not Entity.IsAlive(sk) then return false end
+	if Entity.IsSameTeam(me, sk) or NPC.IsIllusion(sk) then return false end
+	local sk_pos = Entity.GetAbsOrigin(sk)
+	if not sk_pos then return false end
+	local has_scepter = (NPC.HasScepter and NPC.HasScepter(sk)) == true
+	local ab = NPC.GetAbility and NPC.GetAbility(sk, "sandking_burrowstrike") or nil
+	local ab_range = 0
+	if ab and Ability.GetCastRange then
+		local ok_r, rv = pcall(Ability.GetCastRange, ab)
+		if ok_r and type(rv) == "number" and rv > 100 then ab_range = rv end
+	end
+	if ab_range <= 0 then ab_range = has_scepter and 1200 or 775 end
+	local speed = has_scepter and 3000 or 2000
+	local rad = has_scepter and 190 or 165
+	local dist = ab_range + rad
+	if H.dist2d(mp, sk_pos) > (dist + 180) then return false end
+
+	-- Real engine projectile takes priority if already tracked
+	for _, lp in pairs(state.linear_projs) do
+		if (not lp.sk_track) and tostring(lp.name or ""):lower():find("burrowstrike", 1, true) then
+			if lp.source and H.same_entity(lp.source, sk) then return false end
+		end
+	end
+
+	local idx = Entity.GetIndex(sk)
+	local key = "sk_burrow_" .. tostring(idx)
+	local existing = state.linear_projs[key]
+	if existing and (now - (existing.created_t or 0)) <= 0.35 then
+		return false
+	end
+
+	local fwd = H.get_forward(sk)
+	local dx, dy, fl = 1, 0, 0
+	if fwd then
+		dx, dy, fl = H.norm2d(fwd.x, fwd.y)
+	end
+	if fl < 0.001 then
+		dx, dy = H.norm2d(mp.x - sk_pos.x, mp.y - sk_pos.y)
+	end
+
+	state.linear_projs[key] = {
+		source = sk,
+		name = "sandking_burrowstrike",
+		origin = H.copy_vec(sk_pos),
+		live_pos = H.copy_vec(sk_pos),
+		velocity = Vector(dx * speed, dy * speed, 0),
+		dir = Vector(dx, dy, 0),
+		dist = dist,
+		speed = speed,
+		radius = rad,
+		created_t = now,
+		max_life = (dist / speed) + 0.14,
+		sk_track = true,
+		sk_unit = sk,
+		sk_dir_locked = false,
+	}
+	H.dbg_throttled("dodge_sk_burrow_" .. tostring(idx), 0.4,
+		"Dodger SK Burrowstrike (" .. tostring(reason) .. ") d=" .. tostring(math.floor(H.dist2d(mp, sk_pos))) .. " spd=" .. tostring(speed) .. " r=" .. tostring(rad))
+	return true
+end
+
 -- Real-time Ability.IsInAbilityPhase scanner (heroes slots 0..12, non-hero summons/wards, global Zeus & long-range Sniper, plus delayed-impact promotion!)
 function H.scan_enemy_casts(me, mp, now)
 	local seen = {}
 	for h, tr in pairs(state.enemies) do
 		if tr.alive and not tr.dormant and tr.pos and Entity.IsHero(h) and not NPC.IsIllusion(h) then
 			local d_enemy = H.dist2d(mp, tr.pos)
-			local uname = (d_enemy > 1650 and NPC.GetUnitName) and NPC.GetUnitName(h) or nil
+			local uname = NPC.GetUnitName and NPC.GetUnitName(h) or nil
+			-- Zero-cast-point Sand King Burrowstrike cooldown-edge detector (only when continuously visible!)
+			if uname == "npc_dota_hero_sand_king" and d_enemy <= 1450 then
+				local b_ab = NPC.GetAbility and NPC.GetAbility(h, "sandking_burrowstrike") or nil
+				if b_ab and (Ability.GetLevel(b_ab) or 0) > 0 then
+					local cur_cd = Ability.GetCooldown(b_ab) or 0
+					local idx = Entity.GetIndex(h)
+					local prev = state.sk_burrow_prev_cd[idx]
+					if prev and prev.cd <= 0.10 and cur_cd >= 2.0 and (now - prev.t) <= 0.18 then
+						H.register_sk_burrow(me, mp, h, now, "cd_edge")
+					end
+					state.sk_burrow_prev_cd[idx] = { cd = cur_cd, t = now }
+				end
+			end
 			local scan_ok = (d_enemy <= 1650)
 				or (uname == "npc_dota_hero_zuus")
 				or (uname == "npc_dota_hero_sniper" and d_enemy <= 3400)
@@ -10111,6 +10209,9 @@ end
 
 function H.is_sidestep_linear(name, rad)
 	local low = tostring(name or ""):lower()
+	if low:find("burrowstrike", 1, true) or low:find("sk_burrow", 1, true) then
+		return false
+	end
 	for i = 1, #K.SIDESTEP_LINEAR_PATTERNS do
 		if low:find(K.SIDESTEP_LINEAR_PATTERNS[i], 1, true) then
 			return true
@@ -10287,7 +10388,7 @@ function H.steer_wheel_move_pos(mp, dst, now)
 	return dst
 end
 
-function H.trigger_dodge(me, mp, eta, pad, reason, allow_eul_backup, now, allow_phase)
+function H.trigger_dodge(me, mp, eta, pad, reason, allow_eul_backup, now, allow_phase, force_eul)
 	if allow_phase ~= false and (now - (state.last_dodge_phase_at or 0)) >= 0.35 then
 		local ok_p, phase = H.can_cast_action(me, "phase", false)
 		if ok_p and phase and H.queue_len() < 6 then
@@ -10303,7 +10404,7 @@ function H.trigger_dodge(me, mp, eta, pad, reason, allow_eul_backup, now, allow_
 		end
 	end
 	if allow_eul_backup and ui.dodge_use_eul:Get() and not H.is_self_cycloned(me) then
-		local ok_c, cid = H.cast_self_cyclone(me, mp, now, false, true)
+		local ok_c, cid = H.cast_self_cyclone(me, mp, now, false, force_eul == true)
 		if ok_c then
 			H.dbg("Auto Dodge [" .. tostring(cid) .. "]: " .. tostring(reason))
 			return true
@@ -10408,16 +10509,33 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 		end
 	end
 	for h, lp in pairs(state.linear_projs) do
-		local live = live_lp[h]
-		if live and live.position and live.velocity then
-			lp.live_pos = live.position
-			local vlen = live.velocity:Length2D()
-			if vlen > 10 then
-				lp.speed = vlen
-				lp.dir = Vector(live.velocity.x / vlen, live.velocity.y / vlen, 0)
+		if lp.sk_track then
+			if now > (lp.created_t + lp.max_life + 0.15) or (not lp.sk_unit) or (not Entity.IsAlive(lp.sk_unit)) then
+				state.linear_projs[h] = nil
+			elseif not Entity.IsDormant(lp.sk_unit) then
+				local sp = Entity.GetAbsOrigin(lp.sk_unit)
+				if sp and lp.origin then
+					local mdx, mdy = sp.x - lp.origin.x, sp.y - lp.origin.y
+					local moved = math.sqrt(mdx * mdx + mdy * mdy)
+					if moved >= 25 then
+						lp.dir = Vector(mdx / moved, mdy / moved, 0)
+						lp.live_pos = H.copy_vec(sp)
+						lp.sk_dir_locked = true
+					end
+				end
 			end
-		elseif now > (lp.created_t + lp.max_life + 0.3) then
-			state.linear_projs[h] = nil
+		else
+			local live = live_lp[h]
+			if live and live.position and live.velocity then
+				lp.live_pos = live.position
+				local vlen = live.velocity:Length2D()
+				if vlen > 10 then
+					lp.speed = vlen
+					lp.dir = Vector(live.velocity.x / vlen, live.velocity.y / vlen, 0)
+				end
+			elseif now > (lp.created_t + lp.max_life + 0.3) then
+				state.linear_projs[h] = nil
+			end
 		end
 	end
 	for idx, at in pairs(state.anim_threats) do
@@ -10643,7 +10761,8 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 				end
 			end
 			if should_dodge then
-				if H.trigger_dodge(me, mp, eta, 0.22, "Targeted projectile (" .. tostring(pr.name) .. ")", eul_ok, now, allow_phase) then
+				local is_force_eul = (pr.is_attack == true) and eul_ok
+				if H.trigger_dodge(me, mp, eta, 0.22, "Targeted projectile (" .. tostring(pr.name) .. ")", eul_ok, now, allow_phase, is_force_eul) then
 					state.targeted_projs[h] = nil
 					return true
 				end
@@ -10652,9 +10771,14 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 	end
 
 	-- 2. Linear Skillshots (prefer sidestepping laterally on Powershot / Impalement / arrows, falling back to Phase Shift only when genuinely inside hitbox and unable to walk out!)
-	if ui.dodge_linear:Get() then
+	-- Also runs synthetic Sand King Burrowstrike dash entries even if dodge_linear is disabled
+	local lin_dodge_on = ui.dodge_linear:Get()
+	if lin_dodge_on or next(state.linear_projs) ~= nil then
 		local real_hull = NPC.GetHullRadius(me) or 24
 		for h, lp in pairs(state.linear_projs) do
+			if not (lin_dodge_on or lp.sk_track) then
+				goto continue_lin_dodge
+			end
 			local elapsed = math.max(0, now - lp.created_t)
 			local cur_pos = lp.live_pos or (lp.origin + lp.dir:Scaled(elapsed * lp.speed))
 			local traveled = H.dist2d(lp.origin, cur_pos)
@@ -10664,29 +10788,36 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 				local perp_d, seg_t = H.point_to_segment_dist2d(mp, cur_pos, end_pos)
 				if perp_d <= (lp.radius + hull) then
 					local eta = (seg_t * rem_dist) / math.max(1, lp.speed)
-					local prefer_side = ui.dodge_sidestep and ui.dodge_sidestep:Get() and H.is_sidestep_linear(lp.name, lp.radius)
-					if prefer_side and eta > -0.04 then
-						if eta <= math.max(lead, 0.90) and H.try_sidestep_line(me, mp, cur_pos, lp.dir, lp.radius, hull, eta, now, lp.name) then
-							return true
-						end
-						-- Outside true collision radius (only outer +28 padding touched) -> no Phase Shift needed!
-						if perp_d > (lp.radius + real_hull + 10) then
-							eta = -999
-						end
+					local angle_ok = true
+					if lp.sk_track and (not lp.sk_dir_locked) and lp.sk_unit and Entity.IsAlive(lp.sk_unit) then
+						angle_ok = H.cast_angle_ok(lp.sk_unit, mp, H.dist2d(mp, lp.origin), true, 0.65)
 					end
-					local phase_lead = prefer_side and (lead * 0.80) or lead
-					if eta <= phase_lead and eta >= -0.04 then
-						if H.trigger_dodge(me, mp, eta, 0.25, "Linear skillshot (" .. tostring(lp.name) .. ")", true, now, allow_phase) then
-							state.linear_projs[h] = nil
-							return true
+					if angle_ok then
+						local prefer_side = ui.dodge_sidestep and ui.dodge_sidestep:Get() and H.is_sidestep_linear(lp.name, lp.radius)
+						if prefer_side and eta > -0.04 then
+							if eta <= math.max(lead, 0.90) and H.try_sidestep_line(me, mp, cur_pos, lp.dir, lp.radius, hull, eta, now, lp.name) then
+								return true
+							end
+							-- Outside true collision radius (only outer +28 padding touched) -> no Phase Shift needed!
+							if perp_d > (lp.radius + real_hull + 10) then
+								eta = -999
+							end
+						end
+						local phase_lead = prefer_side and (lead * 0.80) or lead
+						if eta <= phase_lead and eta >= -0.04 then
+							if H.trigger_dodge(me, mp, eta, lp.sk_track and 0.30 or 0.25, "Linear skillshot (" .. tostring(lp.name) .. ")", true, now, allow_phase) then
+								state.linear_projs[h] = nil
+								return true
+							end
 						end
 					end
 				end
 			end
+			::continue_lin_dodge::
 		end
 
 		-- 2-Pre: Proactive lateral sidestep during Windrunner Powershot 1.0s channel before the arrow even launches!
-		if ui.dodge_sidestep and ui.dodge_sidestep:Get() then
+		if lin_dodge_on and ui.dodge_sidestep and ui.dodge_sidestep:Get() then
 			for u, etr in pairs(state.enemies) do
 				if etr.alive and not etr.dormant and etr.pos then
 					local is_ps = (etr.channel_spell and etr.channel_name == "windrunner_powershot")
@@ -12275,6 +12406,7 @@ function H.reset_state()
 	state.wheel_fallback_pt = nil
 	state.wheel_fallback_until = 0
 	state.storm_ball_units = {}
+	state.sk_burrow_prev_cd = {}
 	state.last_sidestep_at = 0
 	state.last_wheel_turn_at = 0
 	state.wheel_block_attack_until = 0
@@ -13810,6 +13942,7 @@ function script.OnUpdate()
 		state.wheel_fallback_pt = nil
 		state.wheel_fallback_until = 0
 		state.storm_ball_units = {}
+		state.sk_burrow_prev_cd = {}
 		state.wheel_block_attack_until = 0
 		state.fountain_jaunt = nil
 		state.was_in_combo = false
@@ -14198,6 +14331,9 @@ function script.OnLinearProjectileCreate(data)
 
 	local lkey = data.handle or ("l_" .. tostring(now) .. "_" .. tostring(vlen))
 	local lrad = H.linear_proj_radius(fname ~= "" and fname or (data.name or ""), data)
+	if fname:find("burrowstrike", 1, true) and data.source and Entity.IsEntity(data.source) then
+		state.linear_projs["sk_burrow_" .. tostring(Entity.GetIndex(data.source))] = nil
+	end
 	state.linear_projs[lkey] = {
 		source = data.source,
 		name = fname ~= "" and fname or (data.name or ""),
@@ -14380,10 +14516,13 @@ function script.OnModifierCreate(npc, mod)
 		return
 	end
 
-	-- Case B: zero-cast-point AoE buff on a nearby enemy (e.g. Bex casting Eldritch Grasp on self or ally)
+	-- Case B: zero-cast-point AoE buff or Sand King Burrowstrike modifier on a nearby enemy
 	if Entity.IsEntity(npc) and not Entity.IsSameTeam(me, npc) and not NPC.IsIllusion(npc) then
 		local mp = Entity.GetAbsOrigin(me)
 		local np = Entity.GetAbsOrigin(npc)
+		if mnl:find("burrowstrike", 1, true) and mp and np and H.dist2d(mp, np) <= 1450 then
+			H.register_sk_burrow(me, mp, npc, now, "modifier:" .. mnl)
+		end
 		if mp and np and H.dist2d(mp, np) <= 680 then
 			for i = 1, #K.ENEMY_AURA_CAST_MODS do
 				local p = K.ENEMY_AURA_CAST_MODS[i]
@@ -14465,6 +14604,9 @@ function script.OnParticleCreate(data)
 		end
 	end
 
+	local matched_sk_burrow = want_dodge and pname:find("sandking_burrowstrike", 1, true)
+		and not pname:find("end", 1, true) and not pname:find("dust", 1, true)
+		and not pname:find("trail", 1, true) and not pname:find("ambient", 1, true)
 	local matched_dg = nil
 	if want_dodge then
 		for i = 1, #K.PARTICLE_DODGE_PATTERNS do
@@ -14475,7 +14617,7 @@ function script.OnParticleCreate(data)
 		end
 	end
 
-	if (not matched_hz) and (not matched_dg) and (not matched_wheel) then return end
+	if (not matched_hz) and (not matched_dg) and (not matched_wheel) and (not matched_sk_burrow) then return end
 
 	local me = H.get_me()
 	if not me then return end
@@ -14488,6 +14630,27 @@ function script.OnParticleCreate(data)
 		or nil
 	local pos = raw_pos or ent_pos
 	local now = H.now()
+
+	if matched_sk_burrow then
+		local mp_sk = Entity.GetAbsOrigin(me)
+		local sk_ent = (data.entity and Entity.IsEntity(data.entity) and data.entity)
+			or (data.entityForModifiers and Entity.IsEntity(data.entityForModifiers) and data.entityForModifiers)
+			or nil
+		if (not sk_ent) and pos then
+			for u, tr in pairs(state.enemies) do
+				if tr.alive and not tr.dormant and tr.pos and H.dist2d(tr.pos, pos) <= 180 then
+					local un = NPC.GetUnitName and NPC.GetUnitName(u) or ""
+					if un == "npc_dota_hero_sand_king" then
+						sk_ent = u
+						break
+					end
+				end
+			end
+		end
+		if sk_ent and mp_sk then
+			H.register_sk_burrow(me, mp_sk, sk_ent, now, "particle")
+		end
+	end
 
 	if matched_wheel then
 		local has_locked_near = false

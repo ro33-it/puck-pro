@@ -1,3 +1,7 @@
+[v3.8.9]
+ru:
+- Sand King Burrowstrike (0.0 cast point, 2000/3000 u/s): добавлен трекер линейного рывка (H.register_sk_burrow — по переходу КД, OnModifierCreate, OnParticleCreate и OnLinearProjectileCreate с live-обновлением вектора), радиус 175u в K.LINEAR_PROJ_RADIUS, запрет сайдстепа в H.is_sidestep_linear и расширение радиуса в K.DANGEROUS_AOE_CASTS до 1220u
+- Void Spirit и ловушка с обычным Eul's Scepter: добавлены void_spirit_aether_remnant, void_spirit_resonant_pulse (при наличии Aghanim's Scepter) и sandking_burrowstrike в защиту Anti-Setup Eul Guard (радиус 1050u); убран безусловный force_eul=true в H.trigger_dodge и H.run_escape 1E/5 (кроме смертельных тычек и критического HP), а state.ww_after_jaunt_until сразу сбрасывается при блокировке обычного Eul
 [v3.8.8]
 ru:
 - Автоматическое отключение биндов Puck Pro (ui.combo_key, ui.coil_key, ui.escape_key, ui.fountain_jaunt_key, ui.wave_clear_key) в refresh_disabled() и OnUpdate при игре на другом герое (отличном от npc_dota_hero_puck); в меню и при выборе Puck бинды снова активны
