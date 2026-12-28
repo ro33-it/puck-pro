@@ -479,9 +479,18 @@ local localization = qLocalization.new({
 		pkp_auto_coil_min = "Min Enemies for Auto Coil",
 		pkp_auto_coil_hp = "Don't Auto Coil if HP <",
 		pkp_auto_coil_blink = "Use Blink for Auto Coil",
+		pkp_gear_coil_blink = "Auto Coil Blink Settings",
 		pkp_auto_coil_rift = "Follow Up With Waning Rift",
 		pkp_auto_coil_block = "Block Manual Orders Briefly",
 		pkp_auto_coil_block_tip = "Briefly block accidental move clicks during Auto Coil initiation.",
+		pkp_auto_coil_need_escape = "Require Escape Ready Before Blink",
+		pkp_auto_coil_need_escape_tip = "Block Auto Coil Blink if both Illusory Orb and Phase Shift are on cooldown.",
+		pkp_auto_coil_safe_blink = "Safe Outer-Edge Blink Landing",
+		pkp_auto_coil_safe_blink_tip = "Blink to the safest outer edge within Dream Coil cast range (avoiding towers, AoE hazards, and enemy clusters) instead of center.",
+		pkp_auto_coil_safe_rift = "Safe Back-Hop Waning Rift",
+		pkp_auto_coil_safe_rift_tip = "After Auto Coil, clip enemies with the outer edge of Waning Rift and hop outward instead of jumping into the center.",
+		pkp_auto_coil_auto_escape = "Auto Escape After Auto Coil",
+		pkp_auto_coil_auto_escape_tip = "If enemies threaten nearby after Auto Coil (with or without Scepter), run Escape Orb -> Phase Shift -> Safe Jaunt (or Wind Waker / Eul).",
 
 		pkp_auto_dodge = "Auto Phase Shift Dodger",
 		pkp_auto_dodge_tip = "Automatically dodge incoming spells, skillshots, and lethal attacks with Phase Shift.",
@@ -813,9 +822,18 @@ local localization = qLocalization.new({
 		pkp_auto_coil_min = "Мин. врагов для авто-Coil",
 		pkp_auto_coil_hp = "Не давать авто-Coil при HP <",
 		pkp_auto_coil_blink = "Использовать Blink для авто-Coil",
+		pkp_gear_coil_blink = "Настройки Blink для авто-Coil",
 		pkp_auto_coil_rift = "Добивать Waning Rift после Coil",
 		pkp_auto_coil_block = "Кратко блокировать ручные клики",
 		pkp_auto_coil_block_tip = "Защита от случайной отмены каста при срабатывании авто-Coil.",
+		pkp_auto_coil_need_escape = "Проверка наличия отхода перед Blink",
+		pkp_auto_coil_need_escape_tip = "Запрещает авто-блинк в точку Coil, если и Illusory Orb, и Phase Shift одновременно на КД.",
+		pkp_auto_coil_safe_blink = "Безопасная точка для Blink",
+		pkp_auto_coil_safe_blink_tip = "Вместо центра Coil прыгает на самый безопасный внешний край в радиусе каста Dream Coil (в обход вышек, AoE и скопления врагов).",
+		pkp_auto_coil_safe_rift = "Безопасный отскок Waning Rift",
+		pkp_auto_coil_safe_rift_tip = "После авто-Coil задевает врагов краем AoE и отпрыгивает в безопасную сторону (Back-Hop) вместо прыжка внутрь.",
+		pkp_auto_coil_auto_escape = "Авто-уход после авто-Coil",
+		pkp_auto_coil_auto_escape_tip = "При угрозе рядом после авто-Coil (в т.ч. без Аганима) запускает отход: сейв-Orb -> Phase Shift -> безопасный Jaunt (либо Wind Waker / Eul).",
 
 		pkp_auto_dodge = "Авто Phase Shift (Доджер)",
 		pkp_auto_dodge_tip = "Автоматически уклоняться от скиллов, скиллшотов и смертельных атак через Phase Shift.",
@@ -961,7 +979,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.12",
+	VERSION = "v3.8.24",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -975,13 +993,94 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Усиление против Void Spirit (v3.8.12): добавлен додж 0-cast-point Resonant Pulse (1200 u/s, Аганим-сайленс 1.75с — по расходу заряда/КД и модификатору в H.register_vs_pulse); уточнён радиус Aether Remnant (145u), отключён ложный сайдстеп для него с записью зоны активации в delayed_impacts и particle_hazards; скан слотов врага в Anti-Setup Eul Guard расширен до 0..8 и убран обход защиты в Escape на высоком HP",
+			"Авто Dream Coil (v3.8.24): фикс раннего Blink из-за допуска +c_rad (2205u вместо 1840u) в H.compute_best_coil — при активном Blink цели берутся только в пределах реального долёта Blink + внешний край каста Dream Coil (total_r + 35), чтобы после Blink цель не оказывалась в 1050u вне каста",
 		},
 		en = {
-			"Void Spirit counter-play & Eul Guard fixes (v3.8.12): added 0-cast-point Resonant Pulse dodge (1200 u/s, Scepter 1.75s silence via charge/CD edge & modifier in H.register_vs_pulse); set Aether Remnant radius to 145u, excluded it from Walk Sidestep, and added landing hazard/activation tracking; expanded setup-stun ability scan to slots 0..8 and stopped Escape Step 11 from bypassing Anti-Setup Eul Guard at >25% HP",
+			"Auto Dream Coil (v3.8.24): fixed premature Blink trigger caused by +c_rad target scan window (2205u vs 1840u) in H.compute_best_coil — restricts Blink+Coil scan to real Blink+Coil reach so Blink lands cleanly on Dream Coil's outer cast rim",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.24",
+			ru = {
+				"Фикс дальнего холостого Blink в авто-Coil: при расчёте с Blink убран лишний допуск +c_rad в фильтре целей, из-за которого прыжок срабатывал за 2066–2200u и приземлялся в 1050u от врага",
+			},
+			en = {
+				"Fixed premature Blink landing ~1050u away by tightening Blink+Coil target scan window in compute_best_coil",
+			},
+		},
+		{
+			ver = "v3.8.23",
+			ru = {
+				"Фикс холостого дальнего Blink в авто-Coil: согласован total_r с дальностью Blink+Coil и усилен приоритет ближайшего безопасного внешнего края",
+			},
+			en = {
+				"Synced Blink+Coil reachability and prioritized closest safe outer cast rim in Safe Blink Position",
+			},
+		},
+		{
+			ver = "v3.8.21",
+			ru = {
+				"Запуск «Авто-уход после авто-Coil» ограничен строго наличием хотя бы одной из 6 прописанных угроз",
+			},
+			en = {
+				"Restricted Auto Escape After Auto Coil trigger strictly to the 6 specified threat rules",
+			},
+		},
+		{
+			ver = "v3.8.19",
+			ru = {
+				"Полный учёт всех 6 угроз в «Авто-уход после авто-Coil»: instant_now защита, удержание под БМ+Аганим/Carapace без Циклона, обход зон угроз сейв-орбой и отход от контринициации/перетягиваний",
+			},
+			en = {
+				"Enforced all 6 threat rules inside Auto Escape After Auto Coil: instant_now Phase shield, reflect hold without Cyclone, threat-zone Escape Orb vectoring, and counter/forced-move exit logic",
+			},
+		},
+		{
+			ver = "v3.8.18",
+			ru = {
+				"Учёт 6 типов угроз оставлен строго только внутри «Авто-уход после авто-Coil»",
+			},
+			en = {
+				"Scoped 6-threat checks strictly to Auto Escape After Auto Coil only",
+			},
+		},
+		{
+			ver = "v3.8.16",
+			ru = {
+				"Фикс Back-Hop Waning Rift в авто-Coil (без прыжка в центр) и учёт 6 типов угроз в защите и авто-уходе",
+			},
+			en = {
+				"Fixed Auto-Coil Back-Hop Waning Rift (no center dive) and added 6-threat awareness to Auto-Coil safety & escape",
+			},
+		},
+		{
+			ver = "v3.8.15",
+			ru = {
+				"Авто Dream Coil: 4 независимых тоггла защиты (проверка отхода перед Blink, безопасный внешний край Blink, Back-Hop Waning Rift и авто-уход Orb -> Phase -> Jaunt / Wind Waker / Eul)",
+			},
+			en = {
+				"Auto Dream Coil: 4 independent safety/escape toggles (escape check before Blink, safe outer-edge Blink, Back-Hop Waning Rift & post-Coil auto-escape)",
+			},
+		},
+		{
+			ver = "v3.8.14",
+			ru = {
+				"Фикс Sniper Assassinate (v3.8.14): строгий расчёт подлёта пули даже из тумана войны и игнор захвата/прицела/Шрапнели",
+			},
+			en = {
+				"Sniper Assassinate fix (v3.8.14): strict bullet impact timing even from Fog of War and ignore lock-on/Shrapnel",
+			},
+		},
+		{
+			ver = "v3.8.13",
+			ru = {
+				"Додж Centaur и Sniper (v3.8.13): (1) Centaur Hoof Stomp (0.0 cast point + 0.50с замах на ходу) — добавлен трекер H.register_centaur_stomp (по модификатору windup с точным DieTime, переходу КД и анимации, следуя за Кентавром), больше не жмёт Phase Shift на 0.05с до удара; (2) Centaur Double Edge — радиус расширен до 430u с dir=false и ускорен триггер под быстрые замахи <=0.28с (0.18с); (3) Sniper Assassinate — убран ранний триггер по замаху и дебаффу modifier_sniper_assassinate (добавлен в NON_DODGE_ENEMY_CASTS), теперь Phase Shift жмётся строго перед попаданием летящей пули из OnProjectile",
+			},
+			en = {
+				"Centaur & Sniper dodge fixes (v3.8.13): (1) Centaur Hoof Stomp (0.0 cast point + 0.50s moving windup) — added moving windup tracker H.register_centaur_stomp via windup modifier DieTime, cooldown edge & anim without firing 0.05s early; (2) Centaur Double Edge — expanded to r=430, dir=false with faster 0.72x trigger margin for <=0.28s casts; (3) Sniper Assassinate — stopped firing early on cast windup and crosshair debuff (blacklisted cast windup, removed modifier_sniper_assassinate from DELAYED_DODGE_MODS) so Phase Shift triggers right before bullet impact via OnProjectile",
+			},
+		},
 		{
 			ver = "v3.8.12",
 			ru = {
@@ -1927,7 +2026,6 @@ local K = {
 		modifier_necrolyte_reapers_scythe = true,
 		modifier_kunkka_x_marks_the_spot = true,
 		modifier_disruptor_glimpse = true,
-		modifier_sniper_assassinate = true,
 		modifier_grimstroke_ink_creature_debuff = true,
 		modifier_oracle_fortunes_end_channel_target = true,
 		modifier_bex_eldritch_grasp_latch = true,
@@ -2025,6 +2123,9 @@ local K = {
 		ringmaster_wheel = true,
 		windrunner_powershot = true,
 		storm_spirit_ball_lightning = true,
+		sniper_assassinate = true,
+		sniper_shrapnel = true,
+		sniper_take_aim = true,
 	},
 
 	DOT_BLINK_MODS = {
@@ -2067,8 +2168,8 @@ local K = {
 		tidehunter_gush = { r = 900, dir = true },
 		axe_berserkers_call = { r = 400, dir = false },
 		axe_culling_blade = { r = 340, dir = true },
-		centaur_hoof_stomp = { r = 420, dir = false },
-		centaur_double_edge = { r = 340, dir = true },
+		centaur_hoof_stomp = { r = 410, dir = false, delay = 0.48, aoe_r = 370 },
+		centaur_double_edge = { r = 430, dir = false, hold_dur = 0.28 },
 		slardar_slithereen_crush = { r = 420, dir = false },
 		earthshaker_enchant_totem = { r = 400, dir = false },
 		earthshaker_fissure = { r = 1450, dir = true },
@@ -2137,7 +2238,6 @@ local K = {
 		hoodwink_bushwhack = { r = 1150, dir = true },
 		muerta_dead_shot = { r = 1100, dir = true },
 		marci_dispose = { r = 350, dir = true },
-		sniper_assassinate = { r = 3200, dir = true },
 		lich_frost_nova = { r = 750, dir = true },
 		lich_chain_frost = { r = 850, dir = true },
 		vengefulspirit_magic_missile = { r = 780, dir = true },
@@ -2271,6 +2371,36 @@ local K = {
 		primal_beast_onslaught = true,
 		oracle_fortunes_end = true,
 		elder_titan_echo_stomp = true,
+	},
+
+	COIL_THREAT_SPELLS = {
+		lion_voodoo = { kind = "instant", r = 600, w = 240 },
+		shadow_shaman_voodoo = { kind = "instant", r = 550, w = 240 },
+		rubick_telekinesis = { kind = "instant", r = 650, w = 240 },
+		axe_berserkers_call = { kind = "instant", r = 360, w = 260 },
+		legion_commander_duel = { kind = "instant", r = 320, w = 260 },
+		skywrath_mage_ancient_seal = { kind = "instant", r = 750, w = 220 },
+		night_stalker_crippling_fear = { kind = "instant", r = 420, w = 240 },
+		riki_smoke_screen = { kind = "instant", r = 620, w = 240 },
+		item_sheepstick = { kind = "instant", r = 820, w = 260 },
+		item_orchid = { kind = "instant", r = 900, w = 220 },
+		item_bloodthorn = { kind = "instant", r = 900, w = 220 },
+		life_stealer_rage = { kind = "bkb", r = 480, w = 180 },
+		juggernaut_blade_fury = { kind = "bkb", r = 460, w = 180 },
+		abaddon_borrowed_time = { kind = "bkb", r = 420, w = 160 },
+		item_black_king_bar = { kind = "bkb", r = 520, w = 200 },
+		disruptor_static_storm = { kind = "counter", r = 900, w = 240 },
+		disruptor_kinetic_field = { kind = "counter", r = 900, w = 180 },
+		disruptor_glimpse = { kind = "counter", r = 1400, w = 180 },
+		jakiro_ice_path = { kind = "counter", r = 1100, w = 190 },
+		faceless_void_chronosphere = { kind = "counter", r = 880, w = 280 },
+		enigma_black_hole = { kind = "counter", r = 700, w = 280 },
+		nevermore_requiem = { kind = "counter", r = 650, w = 220 },
+		magnataur_skewer = { kind = "forced", r = 650, w = 230 },
+		magnataur_reverse_polarity = { kind = "forced", r = 460, w = 270 },
+		vengefulspirit_nether_swap = { kind = "forced", r = 1000, w = 230 },
+		pudge_meat_hook = { kind = "forced", r = 1200, w = 210 },
+		pudge_dismember = { kind = "forced", r = 340, w = 250 },
 	},
 
 	-- High-punish setup stuns/disables that punish stationary self-Eul landing
@@ -2868,9 +2998,18 @@ do
 	ui.auto_coil_hp = g_coil:Slider("pkp_auto_coil_hp", 0, 80, 20, "%d%%")
 	ui.auto_coil_hp:Icon("\u{f004}")
 	ui.auto_coil_blink = g_coil:Switch("pkp_auto_coil_blink", true, K.ITEMS.blink.icon)
+	local g_coil_blink = ui.auto_coil_blink:Gear("pkp_gear_coil_blink")
+	ui.auto_coil_need_escape = g_coil_blink:Switch("pkp_auto_coil_need_escape", true, "\u{f3ed}")
+	ui.auto_coil_need_escape:ToolTip("pkp_auto_coil_need_escape_tip")
+	ui.auto_coil_safe_blink = g_coil_blink:Switch("pkp_auto_coil_safe_blink", true, K.ITEMS.blink.icon)
+	ui.auto_coil_safe_blink:ToolTip("pkp_auto_coil_safe_blink_tip")
 	ui.auto_coil_rift = g_coil:Switch("pkp_auto_coil_rift", true, K.SPELLS.rift.icon)
 	ui.auto_coil_block = g_coil:Switch("pkp_auto_coil_block", true, "\u{f05e}")
 	ui.auto_coil_block:ToolTip("pkp_auto_coil_block_tip")
+	ui.auto_coil_safe_rift = g_coil:Switch("pkp_auto_coil_safe_rift", true, K.SPELLS.rift.icon)
+	ui.auto_coil_safe_rift:ToolTip("pkp_auto_coil_safe_rift_tip")
+	ui.auto_coil_auto_escape = g_coil:Switch("pkp_auto_coil_auto_escape", true, K.SPELLS.orb.icon)
+	ui.auto_coil_auto_escape:ToolTip("pkp_auto_coil_auto_escape_tip")
 	ui.auto_coil_break = g_coil:Switch("pkp_auto_coil_break", true, K.ITEMS.force_staff.icon)
 	ui.auto_coil_break:ToolTip("pkp_auto_coil_break_tip")
 
@@ -3120,11 +3259,16 @@ do
 		ui.escape_auto_jaunt:Disabled(not on)
 
 		ui.auto_coil:Disabled(not on)
+		local coil_blink_on = coil_on and ui.auto_coil_blink:Get()
 		ui.auto_coil_min:Disabled(not coil_on)
 		ui.auto_coil_hp:Disabled(not coil_on)
 		ui.auto_coil_blink:Disabled(not coil_on)
 		ui.auto_coil_rift:Disabled(not coil_on)
 		ui.auto_coil_block:Disabled(not coil_on)
+		ui.auto_coil_need_escape:Disabled(not coil_blink_on)
+		ui.auto_coil_safe_blink:Disabled(not coil_blink_on)
+		ui.auto_coil_safe_rift:Disabled(not coil_on)
+		ui.auto_coil_auto_escape:Disabled(not coil_on)
 		ui.auto_coil_break:Disabled(not on)
 
 		ui.auto_interrupt:Disabled(not on)
@@ -3203,6 +3347,7 @@ do
 	ui.elusive_auto_exit:SetCallback(refresh_disabled)
 	ui.escape_phase_blink:SetCallback(refresh_disabled)
 	ui.auto_coil:SetCallback(refresh_disabled)
+	ui.auto_coil_blink:SetCallback(refresh_disabled)
 	ui.auto_interrupt:SetCallback(refresh_disabled)
 	ui.auto_ks:SetCallback(refresh_disabled)
 	ui.auto_dodge:SetCallback(refresh_disabled)
@@ -3290,6 +3435,7 @@ local state = {
 	storm_ball_units = {},
 	sk_burrow_prev_cd = {},
 	vs_pulse_prev = {},
+	centaur_stomp_prev_cd = {},
 	last_sidestep_at = 0,
 	last_wheel_turn_at = 0,
 	wheel_block_attack_until = 0,
@@ -3327,6 +3473,11 @@ local state = {
 	wave_cache_towers = {},
 	wave_cache_at = 0,
 	auto_coil_pending_until = 0,
+	auto_coil_escape_until = 0,
+	auto_coil_phase_at = 0,
+	auto_coil_phase_dur = 0,
+	jaunted_orb_handle = nil,
+	in_auto_coil_exec = false,
 	dbg_cd = {},
 	upd = {
 		st = "idle",
@@ -3698,6 +3849,21 @@ function H.phase_remaining(me)
 	local mod = NPC.GetModifier(me, "modifier_puck_phase_shift")
 	if not mod then return 0 end
 	return math.max(0, (Modifier.GetDieTime(mod) or 0) - H.now())
+end
+
+function H.phase_duration(me)
+	local phase_ent = select(1, H.get_action_entity(me, "phase"))
+	local dur = 0
+	if phase_ent and Ability.GetLevelSpecialValueFor then
+		dur = Ability.GetLevelSpecialValueFor(phase_ent, "duration") or 0
+	end
+	if dur <= 0.1 and phase_ent and Ability.GetLevel then
+		local lvl = Ability.GetLevel(phase_ent) or 0
+		local fallback = { 1.0, 1.75, 2.5, 3.25 }
+		dur = fallback[H.clamp(lvl, 1, 4)] or 3.25
+	end
+	if dur <= 0.1 then dur = 3.25 end
+	return dur
 end
 
 function H.is_hero_channelling(me)
@@ -5053,8 +5219,20 @@ function H.tick_pending_cast(me, now)
 		local moved = pc.start_pos and mp and H.dist2d(mp, pc.start_pos) > 80
 		local deactivated = (not valid_ent) or (not Ability.IsActivated(ent))
 		if (not state.orb) or now >= pc.until_at or ((now - pc.started_at) >= 0.04 and (deactivated or moved)) then
+			if (not moved) and pc.from_phase and H.is_phased(me) and now >= pc.until_at then
+				state.phase_needs_stop = true
+				if valid_ent and state.item_cast_cd then state.item_cast_cd[ent] = nil end
+				H.break_phase_for_cast(me)
+				H.dbg("Phase Shift exit blocked (Channelled Requires Stop on Jaunt) -> auto STOP enabled!")
+			end
 			if moved or deactivated then
+				if moved and state.orb and state.orb.handle then
+					state.jaunted_orb_handle = state.orb.handle
+				end
 				state.orb = nil
+				if now < (state.auto_coil_escape_until or 0) then
+					state.auto_coil_escape_until = 0
+				end
 			end
 			state.pending_cast = nil
 			return false
@@ -6136,7 +6314,7 @@ function H.update_orb_tracker(me, now)
 			local lp = all_lp[i]
 			local spd = lp.max_speed or (lp.velocity and lp.velocity:Length2D()) or 0
 			local owned = H.same_entity(lp.source, me) or ((not lp.source) and lp.start_position and mp and H.dist2d(lp.start_position, mp) <= 950)
-			if owned and spd >= 500 and spd <= 1250 then
+			if owned and (not (lp.handle and lp.handle == state.jaunted_orb_handle)) and spd >= 500 and spd <= 1250 then
 				local dist = math.max(1000, lp.max_dist or 1950)
 				local traveled = lp.start_position and lp.position and H.dist2d(lp.start_position, lp.position) or 0
 				local is_fj = state.fountain_jaunt ~= nil
@@ -9520,15 +9698,16 @@ function H.compute_best_coil(me, allow_blink, now, force_now, use_cursor)
 	local use_b = (allow_blink == nil) and ui.auto_coil_blink:Get() or allow_blink
 	local ok_b, blink = H.can_cast_action(me, "blink", true)
 	local extra_r = (use_b and ok_b and blink and not H.is_rooted_or_leashed(me))
-		and (H.spell_cast_range(me, blink, K.ITEMS.blink, "blink") - 30) or 0
-	local total_r = c_range + extra_r
+		and math.max(0, H.spell_cast_range(me, blink, K.ITEMS.blink, "blink") - 75) or 0
+	local total_r = (extra_r > 0) and (math.max(120, c_range - 35) + extra_r) or c_range
 
 	local valid = {}
 	local bkb_pierce = H.has_coil_bkb_pierce(me)
+	local scan_r = (extra_r > 0) and (total_r + 35) or (total_r + math.max(120, c_rad - 10))
 	for h, tr in pairs(state.enemies) do
 		if tr.alive and not tr.dormant and not tr.invuln and not tr.out_of_game
 			and H.is_real_enemy_hero(h)
-			and tr.pos and H.dist2d(mp, tr.pos) <= (total_r + c_rad + 100)
+			and tr.pos and H.dist2d(mp, tr.pos) <= scan_r
 			and (not tr.immune or bkb_pierce) then
 			valid[#valid + 1] = h
 		end
@@ -9579,6 +9758,312 @@ function H.compute_best_coil(me, allow_blink, now, force_now, use_cursor)
 	return best
 end
 
+function H.has_scepter(me)
+	return (NPC.HasScepter and NPC.HasScepter(me))
+		or NPC.HasModifier(me, "modifier_item_ultimate_scepter")
+		or NPC.HasModifier(me, "modifier_item_ultimate_scepter_consumed")
+		or (NPC.GetItem(me, "item_ultimate_scepter", true) ~= nil)
+end
+
+function H.assess_coil_threats(me, check_pos, aoe_r)
+	local info = {
+		spiked_carapace = false,
+		spiked_carapace_ready = false,
+		blade_mail = false,
+		blade_mail_ready = false,
+		reflect_rem = 0,
+		bkb = false,
+		bkb_active = false,
+		instant = false,
+		instant_now = false,
+		counter = false,
+		counter_active = false,
+		forced_move = false,
+		forced_now = false,
+		reflect_units = {},
+		zones = {},
+	}
+	local now = H.now()
+	local chk = check_pos or Entity.GetAbsOrigin(me)
+	local rad = aoe_r or 700
+	local coil_pos = (state.coil_cast_pos and (now - (state.coil_cast_at or 0)) <= 6.5) and state.coil_cast_pos or nil
+
+	if me and (NPC.HasModifier(me, "modifier_disruptor_static_storm")
+		or NPC.HasModifier(me, "modifier_disruptor_kinetic_field")
+		or NPC.HasModifier(me, "modifier_enigma_black_hole_pull")
+		or NPC.HasModifier(me, "modifier_faceless_void_chronosphere_freeze")
+		or NPC.HasModifier(me, "modifier_disruptor_glimpse")) then
+		info.counter_active = true
+		info.counter = true
+	end
+	if me and (NPC.HasModifier(me, "modifier_riki_smoke_screen")
+		or NPC.HasModifier(me, "modifier_night_stalker_crippling_fear")
+		or NPC.HasModifier(me, "modifier_night_stalker_crippling_fear_aura")) then
+		info.instant = true
+		info.instant_now = true
+	end
+	if me and chk then
+		for _, pd in pairs(state.particle_dodges or {}) do
+			if pd.pos and H.dist2d(chk, pd.pos) <= ((pd.radius or 280) + 140) and (pd.hit_time or 0) >= (now - 0.15) then
+				info.counter_active = true
+				info.counter = true
+				info.zones[#info.zones + 1] = { pos = pd.pos, r = (pd.radius or 300) + 140, w = 280 }
+			end
+		end
+		for _, di in pairs(state.delayed_impacts or {}) do
+			if di.pos and H.dist2d(chk, di.pos) <= ((di.r or 300) + 120) and (di.hit_time or 0) >= (now - 0.15) then
+				info.counter_active = true
+				info.counter = true
+				info.zones[#info.zones + 1] = { pos = di.pos, r = (di.r or 300) + 120, w = 260 }
+			end
+		end
+	end
+
+	for h, tr in pairs(state.enemies) do
+		if tr.alive and not tr.dormant and tr.pos and H.is_real_enemy_hero(h) then
+			local d_chk = chk and H.dist2d(chk, tr.pos) or 9999
+			local in_aoe = (chk and d_chk <= (rad + 35)) or (coil_pos and H.dist2d(coil_pos, tr.pos) <= 560) or (tr.is_coiled == true)
+			local sc_mod = NPC.GetModifier and NPC.GetModifier(h, "modifier_nyx_assassin_spiked_carapace") or nil
+			if in_aoe and (sc_mod ~= nil or NPC.HasModifier(h, "modifier_nyx_assassin_spiked_carapace")) then
+				info.spiked_carapace = true
+				local r_rem = (sc_mod and Modifier.GetDieTime) and math.max(0, (Modifier.GetDieTime(sc_mod) or 0) - now) or 1.5
+				if r_rem > info.reflect_rem then info.reflect_rem = r_rem end
+				info.reflect_units[#info.reflect_units + 1] = { pos = tr.pos, r = 420 }
+				info.zones[#info.zones + 1] = { pos = tr.pos, r = 520, w = 270 }
+			end
+			if d_chk <= 1150 or in_aoe then
+				local bm_mod = NPC.GetModifier and NPC.GetModifier(h, "modifier_item_blade_mail_reflect") or nil
+				if bm_mod ~= nil or NPC.HasModifier(h, "modifier_item_blade_mail_reflect") then
+					info.blade_mail = true
+					local b_rem = (bm_mod and Modifier.GetDieTime) and math.max(0, (Modifier.GetDieTime(bm_mod) or 0) - now) or 2.0
+					if b_rem > info.reflect_rem then info.reflect_rem = b_rem end
+					info.reflect_units[#info.reflect_units + 1] = { pos = tr.pos, r = 420 }
+					info.zones[#info.zones + 1] = { pos = tr.pos, r = 540, w = 280 }
+				end
+			end
+			if d_chk <= 1150 or (tr.is_coiled == true) then
+				if tr.immune or NPC.HasModifier(h, "modifier_black_king_bar_immune")
+					or NPC.HasModifier(h, "modifier_minotaur_horn")
+					or NPC.HasModifier(h, "modifier_life_stealer_rage")
+					or NPC.HasModifier(h, "modifier_juggernaut_blade_fury")
+					or NPC.HasModifier(h, "modifier_abaddon_borrowed_time") then
+					info.bkb = true
+					info.bkb_active = true
+					info.zones[#info.zones + 1] = { pos = tr.pos, r = 600, w = 260 }
+				end
+				if NPC.HasModifier(h, "modifier_night_stalker_crippling_fear_aura")
+					or NPC.HasModifier(h, "modifier_riki_smoke_screen") then
+					info.instant = true
+					if d_chk <= 540 then info.instant_now = true end
+					info.zones[#info.zones + 1] = { pos = tr.pos, r = 520, w = 270 }
+				end
+
+				local mana = NPC.GetMana(h) or 0
+				local can_cast_items = (not tr.stunned) and (not tr.is_hex)
+				local can_cast_spells = can_cast_items and (not tr.silenced)
+
+				-- Items like BKB and Blade Mail work or remain dangerous even if Waning Rift silenced the enemy
+				if can_cast_items or in_aoe then
+					for _, iname in ipairs({ "item_sheepstick", "item_orchid", "item_bloodthorn", "item_black_king_bar", "item_minotaur_horn", "item_blade_mail", "item_cyclone", "item_wind_waker" }) do
+						local it = NPC.GetItem(h, iname, true)
+						if it and (Ability.GetCooldown(it) or 0) <= 0.6 and mana >= (Ability.GetManaCost(it) or 0) then
+							if iname == "item_blade_mail" then
+								if in_aoe or d_chk <= 950 then info.blade_mail_ready = true end
+							elseif iname == "item_black_king_bar" or iname == "item_minotaur_horn" then
+								info.bkb = true
+								info.zones[#info.zones + 1] = { pos = tr.pos, r = 540, w = 210 }
+							elseif (iname == "item_cyclone" or iname == "item_wind_waker") and can_cast_items then
+								if d_chk <= 900 and NPC.GetAbility(h, "nevermore_requiem") then
+									info.counter = true
+									info.zones[#info.zones + 1] = { pos = tr.pos, r = 680, w = 240 }
+								end
+							elseif can_cast_items then
+								local spec = K.COIL_THREAT_SPELLS[iname]
+								if spec then
+									info.instant = true
+									if d_chk <= (spec.r + 110) then info.instant_now = true end
+									info.zones[#info.zones + 1] = { pos = tr.pos, r = spec.r, w = spec.w }
+								end
+							end
+						end
+					end
+				end
+
+				local is_sf = false
+				for idx = 0, 8 do
+					local ab = NPC.GetAbilityByIndex(h, idx)
+					if ab and (Ability.GetLevel(ab) or 0) > 0 then
+						local aname = Ability.GetName(ab) or ""
+						if aname == "nevermore_requiem" then is_sf = true end
+						local in_cast = (Ability.IsInAbilityPhase and Ability.IsInAbilityPhase(ab))
+							or (Ability.IsChannelling and Ability.IsChannelling(ab))
+						local ab_ready = (Ability.GetCooldown(ab) or 0) <= 0.6 and mana >= (Ability.GetManaCost(ab) or 0)
+						-- Abaddon Borrowed Time auto-procs through stun/silence!
+						local force_check = (aname == "abaddon_borrowed_time" and (Ability.GetCooldown(ab) or 0) <= 0.6)
+						if in_cast or ((can_cast_spells or force_check) and ab_ready) then
+							if aname == "nyx_assassin_spiked_carapace" and in_aoe then
+								info.spiked_carapace_ready = true
+							end
+							local spec = K.COIL_THREAT_SPELLS[aname]
+							if spec then
+								if spec.kind == "instant" then
+									info.instant = true
+									if can_cast_spells and d_chk <= (spec.r + 120) then info.instant_now = true end
+									if aname == "rubick_telekinesis" then
+										info.forced_move = true
+										if can_cast_spells and d_chk <= (spec.r + 100) then info.forced_now = true end
+									end
+								elseif spec.kind == "bkb" then
+									info.bkb = true
+								elseif spec.kind == "counter" then
+									info.counter = true
+									if in_cast and d_chk <= (spec.r + 120) then info.counter_active = true end
+								elseif spec.kind == "forced" then
+									info.forced_move = true
+									if (can_cast_spells or in_cast) and d_chk <= (spec.r + 110) then info.forced_now = true end
+								end
+								info.zones[#info.zones + 1] = { pos = tr.pos, r = spec.r, w = spec.w }
+							end
+						end
+					end
+				end
+				if is_sf and d_chk <= 720 and can_cast_items then
+					local eul_sf = NPC.GetItem(h, "item_cyclone", true) or NPC.GetItem(h, "item_wind_waker", true)
+					if eul_sf and (Ability.GetCooldown(eul_sf) or 0) <= 1.2 then
+						info.counter = true
+						info.zones[#info.zones + 1] = { pos = tr.pos, r = 680, w = 230 }
+					end
+				end
+			end
+		end
+	end
+	return info
+end
+
+function H.score_coil_threat_zones(pt, zones)
+	if not pt or not zones or #zones == 0 then return 0 end
+	local pen = 0
+	for i = 1, #zones do
+		local z = zones[i]
+		if z.pos then
+			local d = H.dist2d(pt, z.pos)
+			if d < z.r then
+				pen = pen + z.w + (z.r - d) * 0.45
+			end
+		end
+	end
+	return pen
+end
+
+function H.find_safe_coil_blink_pos(me, mp, best, b_range, now)
+	if not mp or not best or not best.pos then return nil end
+	H.refresh_pos_hazards(me, mp, now)
+	local coil_pos = best.pos
+	local esc_pos = H.get_escape_target_pos(me)
+	local max_b = b_range - 16
+	local reach_r = math.max(120, (best.c_range or 750) - 30)
+	if best.dist > (max_b + reach_r) then return nil end
+	local outer_r1 = math.max(120, reach_r - 12)
+	local outer_r2 = math.max(120, reach_r - 70)
+	local min_rim = math.max(120, reach_r - 130)
+	local base_ang = H.atan2(mp.y - coil_pos.y, mp.x - coil_pos.x)
+	local best_pt, best_sc = nil, -1e9
+	local opts = { use_hg_fog = true, use_triangle = false, anti_cluster = true }
+
+	local function eval_arc(ang_offs)
+		for _, ring_off in ipairs({ outer_r1, outer_r2 }) do
+			for i = 1, #ang_offs do
+				local ang = base_ang + ang_offs[i]
+				local cx = coil_pos.x + math.cos(ang) * ring_off
+				local cy = coil_pos.y + math.sin(ang) * ring_off
+				local cz = H.ground_z(cx, cy, coil_pos.z)
+				local raw = Vector(cx, cy, cz)
+				if H.dist2d(mp, raw) <= max_b then
+					local cand = H.find_traversable_near(mp, raw, max_b)
+					if cand then
+						local dm = H.dist2d(mp, cand)
+						local dc = H.dist2d(cand, coil_pos)
+						if dm <= max_b and dc <= reach_r and dc >= min_rim then
+							local sc = H.score_position(me, cand, best.primary_target, coil_pos, esc_pos, now, opts)
+							-- Prefer closest safe outer cast-range rim; HG/trees alone never pull Puck far sideways, only real hazards (tower/AoE/cluster) do
+							sc = sc + dc * 0.55 - dm * 0.85
+							if sc > best_sc then
+								best_sc = sc
+								best_pt = cand
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+
+	-- 1. Puck-side outer rim arc (+-80 deg around approach axis)
+	eval_arc({ 0, 0.32, -0.32, 0.65, -0.65, 1.00, -1.00, 1.38, -1.38 })
+	-- 2. Only widen to flanks (+-130 deg) if all near outer rim candidates hit severe tower/AoE/cluster hazards
+	if (not best_pt) or best_sc < -350 then
+		eval_arc({ 1.80, -1.80, 2.25, -2.25 })
+	end
+	if best_pt then return best_pt end
+	local edge_d = math.max(0, math.min(best.dist - outer_r1, max_b))
+	local fb = H.find_traversable_near(mp, H.extend2d(mp, coil_pos, edge_d, H.get_forward(me)), max_b)
+	if fb and H.dist2d(fb, coil_pos) <= reach_r then return fb end
+	return nil
+end
+
+function H.find_safe_coil_rift_pos(me, mp, coil_pos, d_aim, r_dist, r_rad, target, now)
+	if not mp or not coil_pos then return nil end
+	H.refresh_pos_hazards(me, mp, now)
+	local esc_pos = H.get_escape_target_pos(me)
+	local hit_r = r_rad - 30
+	local max_hop = math.max(50, r_dist - 10)
+	local ax, ay, al = H.norm2d(mp.x - coil_pos.x, mp.y - coil_pos.y)
+	if al < 1 then ax, ay = 1, 0 end
+	local min_safe_r = math.max(190, math.min(d_aim - 20, hit_r - 75))
+	local opts = { use_hg_fog = true, use_triangle = false, anti_cluster = true, ignore_target_threat = false }
+	local best_pt, best_sc = nil, -1e9
+
+	local function eval_cand(raw)
+		if H.dist2d(raw, coil_pos) > (hit_r + 85) then return end
+		local cand = H.find_traversable_near(mp, raw, r_dist - 5)
+		if cand and H.dist2d(mp, cand) <= (r_dist - 3) then
+			local dc = H.dist2d(cand, coil_pos)
+			if dc <= hit_r and dc >= min_safe_r then
+				local sc = H.score_position(me, cand, target, coil_pos, esc_pos, now, opts) + dc * 0.85
+				if sc > best_sc then
+					best_sc = sc
+					best_pt = cand
+				end
+			end
+		end
+	end
+
+	-- Strict outward Back-Hop half-circle (NEVER inward toward Coil center!)
+	for _, ang in ipairs({ 0, 0.45, -0.45, 0.90, -0.90, 1.35, -1.35 }) do
+		local ca, sa = math.cos(ang), math.sin(ang)
+		local rx, ry = ax * ca - ay * sa, ax * sa + ay * ca
+		for _, frac in ipairs({ 1.0, 0.65, 0.35 }) do
+			eval_cand(Vector(mp.x + rx * (max_hop * frac), mp.y + ry * (max_hop * frac), mp.z))
+		end
+	end
+
+	if d_aim <= hit_r then
+		return best_pt or mp
+	end
+
+	-- When Blink already placed Puck safely outside Rift AoE, only clip the outer rim if landing stays safe
+	local edge_r = math.max(min_safe_r, hit_r - 22)
+	for _, off in ipairs({ 0, 0.45, -0.45, 0.90, -0.90 }) do
+		local ca, sa = math.cos(off), math.sin(off)
+		local rx, ry = ax * ca - ay * sa, ax * sa + ay * ca
+		eval_cand(Vector(coil_pos.x + rx * edge_r, coil_pos.y + ry * edge_r, coil_pos.z))
+	end
+	if best_pt and best_sc >= -250 then
+		return best_pt
+	end
+	return nil
+end
+
 function H.execute_best_coil(me, min_enemies, allow_blink, allow_rift, now, use_cursor)
 	if H.tick_pending_cast(me, now) then return true end
 	if H.is_phased(me) and (state.dodge_phase_until or 0) > now then return false end
@@ -9590,13 +10075,27 @@ function H.execute_best_coil(me, min_enemies, allow_blink, allow_rift, now, use_
 
 	local mp = Entity.GetAbsOrigin(me)
 	if not mp then return false end
+	local is_auto = (state.in_auto_coil_exec == true)
 	if best.needs_blink then
 		local ok_b, blink = H.can_cast_action(me, "blink", true)
 		if not allow_blink or not ok_b or not blink or H.is_rooted_or_leashed(me) then
 			return false
 		end
+		if is_auto and ui.auto_coil_need_escape and ui.auto_coil_need_escape:Get() then
+			local ok_o = H.can_cast_action(me, "orb", true)
+			local ok_p = H.can_cast_action(me, "phase", false)
+			if (not ok_o) and (not ok_p) then
+				return false
+			end
+		end
 		local b_range = H.spell_cast_range(me, blink, K.ITEMS.blink, "blink") - 25
-		local blink_pt = H.find_traversable_near(mp, H.extend2d(mp, best.pos, math.min(best.dist, b_range)), b_range + 10)
+		local blink_pt
+		if is_auto and ui.auto_coil_safe_blink and ui.auto_coil_safe_blink:Get() then
+			blink_pt = H.find_safe_coil_blink_pos(me, mp, best, b_range, now)
+		else
+			blink_pt = H.find_traversable_near(mp, H.extend2d(mp, best.pos, math.min(best.dist, b_range)), b_range + 10)
+		end
+		if not blink_pt then return false end
 		if ui.auto_coil_block:Get() then state.block_orders_until = now + 0.35 end
 		local sent, sent_ent, used_pos = H.cast_order(me, "blink", nil, blink_pt, true)
 		if sent then
@@ -9623,6 +10122,9 @@ function H.execute_best_coil(me, min_enemies, allow_blink, allow_rift, now, use_
 		state.coil_cast_pos = H.copy_vec(used_pos or best.pos)
 		state.coil_cast_at = now
 		state.coil_combo_cast_at = now
+		if is_auto and ui.auto_coil_auto_escape and ui.auto_coil_auto_escape:Get() then
+			state.auto_coil_escape_until = now + 4.5
+		end
 		H.begin_pending_cast(me, "coil", sent_ent, nil, used_pos, now, true)
 		H.dbg("Best Coil: Dream Coil x" .. best.count)
 		if allow_rift then
@@ -9632,7 +10134,14 @@ function H.execute_best_coil(me, min_enemies, allow_blink, allow_rift, now, use_
 				local rooted_me = H.is_rooted_or_leashed(me)
 				local max_r = rooted_me and (r_rad - 25) or (r_dist + r_rad - 30)
 				if best.dist <= max_r then
-					local r_pt = rooted_me and mp or H.find_traversable_near(mp, H.extend2d(mp, best.pos, math.min(best.dist, r_dist - 10)), r_dist)
+					local r_pt
+					if rooted_me then
+						r_pt = mp
+					elseif is_auto and ui.auto_coil_safe_rift and ui.auto_coil_safe_rift:Get() then
+						r_pt = H.find_safe_coil_rift_pos(me, mp, best.pos, best.dist, r_dist, r_rad, best.primary_target, now)
+					else
+						r_pt = H.find_traversable_near(mp, H.extend2d(mp, best.pos, math.min(best.dist, r_dist - 10)), r_dist)
+					end
 					if r_pt then
 						Ability.CastPosition(rift, r_pt, true, false, false, K.ORDER_ID, false)
 					end
@@ -9672,16 +10181,303 @@ end
 function H.run_auto_coil(me, now)
 	if not ui.auto_coil:Get() then return false end
 	local latched = now < (state.auto_coil_pending_until or 0)
+	if (not latched) and ui.auto_coil_auto_escape and ui.auto_coil_auto_escape:Get()
+		and now < (state.auto_coil_escape_until or 0) and (now - (state.coil_cast_at or 0)) < 2.2 then
+		return false
+	end
 	if (not latched) and H.is_manual_paused(now) then return false end
 	if H.is_phased(me) and ui.keep_phase:Get() then return false end
 	if (not latched) and H.hp_pct(me) < (ui.auto_coil_hp:Get() or 20) then return false end
 	if not H.can_issue_auto_order() then return false end
 	local min_e = latched and math.max(1, (ui.auto_coil_min:Get() or 3) - 1) or (ui.auto_coil_min:Get() or 3)
+	state.in_auto_coil_exec = true
 	local fired = H.execute_best_coil(me, min_e, ui.auto_coil_blink:Get(), ui.auto_coil_rift:Get(), now)
+	state.in_auto_coil_exec = false
 	if fired then
 		H.mark_auto_order_tick()
 	end
 	return fired
+end
+
+function H.cast_coil_escape_orb(me, mp, esc_pos, fwd, now, allow_in_phase, closest_enemy, closest_tp, th)
+	local ok_o, orb_ent = H.can_cast_action(me, "orb", allow_in_phase == true)
+	if not ok_o or not orb_ent then return false end
+	H.refresh_pos_hazards(me, mp, now)
+
+	local base_pt = H.compute_smart_escape_orb_pos(me, mp, esc_pos, closest_enemy, closest_tp)
+	local bx, by, bl = H.norm2d(base_pt.x - mp.x, base_pt.y - mp.y)
+	if bl < 1 then
+		if fwd then
+			local fx, fy, fl = H.norm2d(fwd.x, fwd.y)
+			if fl > 0.001 then bx, by = fx, fy else bx, by = 1, 0 end
+		else
+			bx, by = 1, 0
+		end
+	end
+
+	local my_team = Entity.GetTeamNum(me)
+	local enemy_fountain = (my_team == Enum.TeamNum.TEAM_RADIANT) and K.FOUNTAIN_DIRE or K.FOUNTAIN_RADIANT
+	local towers = state.pos_towers or {}
+	local has_gn = GridNav and type(GridNav.IsTraversable) == "function"
+	local zones = (th and th.zones) or {}
+	local ref_u = (th and th.reflect_units) or {}
+	local angles = { 0, 0.36, -0.36, 0.72, -0.72, 1.08, -1.08, 1.48, -1.48, 2.05, -2.05 }
+	local best_dx, best_dy = bx, by
+	local best_sc = -1e9
+
+	for i = 1, #angles do
+		local a = angles[i]
+		local ca, sa = math.cos(a), math.sin(a)
+		local dx = bx * ca - by * sa
+		local dy = bx * sa + by * ca
+		local sc = math.cos(a) * 230
+		local mid_p = Vector(mp.x + dx * 650, mp.y + dy * 650, mp.z)
+		local far_p = Vector(mp.x + dx * 1150, mp.y + dy * 1150, mp.z)
+		local end_p = Vector(mp.x + dx * 1550, mp.y + dy * 1550, mp.z)
+
+		if enemy_fountain and (H.dist2d(end_p, enemy_fountain) <= 1350 or H.dist2d(mid_p, enemy_fountain) <= 1350) then
+			sc = sc - 1500
+		end
+		for ti = 1, #towers do
+			if H.dist2d(end_p, towers[ti]) <= 840 then sc = sc - 720 end
+			if H.dist2d(far_p, towers[ti]) <= 800 then sc = sc - 420 end
+			if H.dist2d(mid_p, towers[ti]) <= 760 then sc = sc - 320 end
+		end
+		for _, htr in pairs(state.enemies) do
+			if htr.alive and not htr.dormant and htr.pos then
+				local de = H.dist2d(end_p, htr.pos)
+				if de < 680 then sc = sc - (680 - de) * 1.45 end
+				local dm = H.dist2d(mid_p, htr.pos)
+				if dm < 480 then sc = sc - (480 - dm) * 0.95 end
+			end
+		end
+		-- Avoid all 6 Auto-Coil threat zones along flight path & landing spot (BKB, Counter-init, Forced Move, Instant CC)
+		if #zones > 0 then
+			sc = sc - H.score_coil_threat_zones(end_p, zones) * 1.35
+			sc = sc - H.score_coil_threat_zones(far_p, zones) * 0.90
+			sc = sc - H.score_coil_threat_zones(mid_p, zones) * 0.55
+		end
+		-- Avoid shooting Escape Orb through active Blade Mail / Spiked Carapace heroes
+		for ri = 1, #ref_u do
+			local ru = ref_u[ri]
+			if ru.pos and H.point_to_segment_dist2d(ru.pos, mp, end_p) <= (ru.r or 360) then
+				sc = sc - 620
+			end
+		end
+		if has_gn and not GridNav.IsTraversable(mid_p) and GridNav.IsTraversable(end_p) then
+			sc = sc + 210
+		end
+		if sc > best_sc then
+			best_sc = sc
+			best_dx, best_dy = dx, dy
+		end
+	end
+
+	local cast_pt = Vector(mp.x + best_dx * 1200, mp.y + best_dy * 1200, H.ground_z(mp.x + best_dx * 1200, mp.y + best_dy * 1200, mp.z))
+	local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, cast_pt, true)
+	if sent then
+		state.escape_orb_thrown_at = now
+		state.combo_orb_thrown_at = 0
+		state.wave_clear_orb_thrown_at = 0
+		H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
+		return true
+	end
+	return false
+end
+
+function H.run_auto_coil_escape(me, now)
+	if not ui.auto_coil:Get() or not (ui.auto_coil_auto_escape and ui.auto_coil_auto_escape:Get()) then return false end
+	if now >= (state.auto_coil_escape_until or 0) then return false end
+	if H.is_hero_channelling(me) or H.tick_pending_cast(me, now) then return false end
+	if H.is_hard_disabled(me, H.is_phased(me)) then return false end
+	local mp = Entity.GetAbsOrigin(me)
+	if not mp then return false end
+
+	if H.is_self_cycloned(me) then
+		if H.has_wind_waker_cyclone(me) and (now - state.last_move_at) >= 0.10 and H.queue_len() < 2 then
+			NPC.MoveTo(me, H.get_escape_target_pos(me), false, false, false, false, K.ORDER_ID, false)
+			state.last_move_at = now
+		end
+		return true
+	end
+
+	if not H.can_issue_auto_order() then return false end
+
+	local closest_enemy, closest_tp, closest_d = nil, nil, math.huge
+	for h, tr in pairs(state.enemies) do
+		if tr.alive and not tr.dormant and tr.pos and H.is_real_enemy_hero(h) then
+			local d = H.dist2d(mp, tr.pos)
+			if d < closest_d then
+				closest_d = d
+				closest_enemy = h
+				closest_tp = tr.pos
+			end
+		end
+	end
+	local imminent_eta, has_threat = H.escape_imminent_threat_eta(me, mp, now)
+	local th = H.assess_coil_threats(me, mp, 950)
+	local bm_scepter = th.blade_mail and H.has_scepter(me)
+	local carapace_danger = th.spiked_carapace
+	local reflect_now = bm_scepter or carapace_danger
+	local cc_urgent = reflect_now or th.blade_mail or th.blade_mail_ready or th.spiked_carapace_ready
+		or th.instant or th.instant_now or th.bkb_active or th.counter or th.counter_active or th.forced_move or th.forced_now
+	local any_spec_threat = cc_urgent or th.bkb
+	if not any_spec_threat then
+		state.auto_coil_escape_until = 0
+		return false
+	end
+
+	local esc_pos = H.get_escape_target_pos(me)
+	local fwd = H.get_forward(me)
+	local phased = H.is_phased(me)
+	local ok_o = H.can_cast_action(me, "orb", phased)
+	local ok_p = H.can_cast_action(me, "phase", false)
+	local phase_dur = H.phase_duration(me)
+	local phase_rem = phased and H.phase_remaining(me) or 0
+	local eff_dur = phased and (((state.auto_coil_phase_dur or 0) > 0.1 and (state.auto_coil_phase_at or 0) > 0 and (now - state.auto_coil_phase_at) <= 4.5) and state.auto_coil_phase_dur or phase_dur) or phase_dur
+	local phase_elapsed = phased and math.max(0, eff_dur - phase_rem) or 0
+	local half_dur = eff_dur * 0.50
+	local ping_pad = math.min(0.10, H.ping() * 0.5)
+	local half_reached = phased and ((phase_elapsed >= (half_dur - ping_pad)) or (phase_rem <= (half_dur + ping_pad)))
+
+	if (phased and reflect_now) or (state.orb and state.orb.is_escape) then
+		state.auto_coil_escape_until = math.max(state.auto_coil_escape_until or 0, now + 1.5)
+	end
+
+	local ok_ww = H.can_cast_action(me, "wind_waker", true)
+	local ok_eul = H.can_cast_action(me, "eul", true)
+	local cyc_ready = ok_ww or ok_eul
+
+	-- Rule 2 & 3 protection: while Spiked Carapace or BM+Scepter is actively ticking and we have NO Cyclone to replace Phase Shift invulnerability, stay safely phased until reflect ends!
+	local hold_phase_for_reflect = phased and reflect_now and (not cyc_ready) and (th.reflect_rem > 0.12) and (phase_rem > (0.22 + H.ping()))
+
+	-- 0. Immediate Phase Shift before Orb when active BM+Scepter, Spiked Carapace, in-range instant CC/silence (Hex/Call/Duel/Silence), or counter/forced/BKB threat hits before Orb castpoint
+	if (not phased) and ok_p and (not state.orb) and (reflect_now or th.instant_now or ((th.counter_active or th.bkb_active or th.forced_now) and imminent_eta <= (0.22 + H.ping()))) then
+		local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
+		if sent then
+			state.auto_coil_phase_at = now
+			state.auto_coil_phase_dur = phase_dur
+			H.mark_auto_order_tick()
+			H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
+			H.dbg("Auto Coil Escape: Emergency Phase Shift (InstantCC/BM/Carapace)!")
+			return true
+		end
+	end
+
+	-- 1. Launch defensive Escape Orb toward safety avoiding all 6 threat zones (unphased immediately, or after half Phase Shift if Step 0 shielded first)
+	if (not state.orb) and ok_o and (not hold_phase_for_reflect) and ((not phased) or (half_reached and not (reflect_now and cyc_ready))) then
+		if H.cast_coil_escape_orb(me, mp, esc_pos, fwd, now, phased, closest_enemy, closest_tp, th) then
+			H.mark_auto_order_tick()
+			H.dbg("Auto Coil Escape: Safe Illusory Orb!")
+			return true
+		end
+	end
+
+	-- 2. Orb is flying -> Phase Shift (measure duration -> cancel at ~50% cast) -> Safe Ethereal Jaunt (or Wind Waker / Eul)
+	if state.orb then
+		local orb_rem = H.orb_remaining_time(now)
+		local orb_dist = state.orb.pos and H.dist2d(mp, state.orb.pos) or 0
+		local orb_max_d = state.orb.max_dist or 1950
+		local min_unphased_d = (th.counter or th.forced_move or th.bkb) and 680 or 540
+		local ok_j = H.can_cast_action(me, "jaunt", true)
+
+		-- 2A. Enter Phase Shift first if ready and not phased yet
+		if (not phased) and ok_p and (state.auto_coil_phase_at or 0) < (state.coil_cast_at or 0) and orb_rem > (0.24 + H.ping()) then
+			local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
+			if sent then
+				state.auto_coil_phase_at = now
+				state.auto_coil_phase_dur = phase_dur
+				H.mark_auto_order_tick()
+				H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
+				H.dbg(string.format("Auto Coil Escape: Phase Shift (dur=%.2fs, half=%.2fs)!", phase_dur, phase_dur * 0.5))
+				return true
+			end
+		end
+
+		-- 2B. Cancel Phase Shift at half cast (or before Orb expires / if counter-trap or forced pull threatens spot) -> Safe Ethereal Jaunt
+		if ok_j and state.orb.pos and (not hold_phase_for_reflect) then
+			local orb_expiring = (orb_rem <= (0.34 + H.ping())) or (orb_dist >= (orb_max_d - 180))
+			local urgent_trap = phased and (th.counter_active or th.bkb_active or th.forced_now) and (orb_dist >= 520)
+			local ready_jaunt = phased and (half_reached or orb_expiring or urgent_trap)
+				or ((not phased) and ((orb_dist >= min_unphased_d) or orb_expiring))
+			if ready_jaunt then
+				local orb_safe, orb_better = H.is_escape_orb_point_safe(me, mp, state.orb.pos, now)
+				local my_zone_pen = H.score_coil_threat_zones(mp, th.zones)
+				local zone_pen = H.score_coil_threat_zones(state.orb.pos, th.zones)
+				local zone_ok = (zone_pen <= 260) or (orb_better and my_zone_pen > 0 and zone_pen < (my_zone_pen * 0.78))
+				local defer_to_cyc = reflect_now and cyc_ready and (not orb_safe or zone_pen > 180)
+				if (not defer_to_cyc) and ((orb_safe and zone_ok)
+					or (orb_better and zone_ok and (H.hp_pct(me) <= 45 or any_spec_threat or half_reached or orb_expiring))) then
+					local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
+					if sent then
+						state.auto_coil_escape_until = math.min(state.auto_coil_escape_until or 0, now + 0.35)
+						H.mark_auto_order_tick()
+						H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
+						H.dbg(string.format("Auto Coil Escape: Safe Ethereal Jaunt (half=%s, dist=%d)!", tostring(half_reached), math.floor(orb_dist)))
+						return true
+					end
+				end
+			end
+		end
+	end
+
+	-- Hold Phase Shift while awaiting 50% cast OR waiting out active BM+Scepter / Spiked Carapace without Cyclone
+	if phased and (hold_phase_for_reflect or ((not half_reached) and phase_rem > (0.20 + H.ping()))) then
+		return true
+	end
+
+	-- 3. Fallback / Chain continuation: Phase Shift (if unphased) -> cancel at 50% -> self Wind Waker / Eul's Scepter -> Blink fallback
+	if (not phased) and ok_p and (not state.orb) and (state.auto_coil_phase_at or 0) < (state.coil_cast_at or 0)
+		and any_spec_threat then
+		local sent, sent_ent = H.cast_order(me, "phase", nil, nil, true)
+		if sent then
+			state.auto_coil_phase_at = now
+			state.auto_coil_phase_dur = phase_dur
+			H.mark_auto_order_tick()
+			H.begin_pending_cast(me, "phase", sent_ent, nil, nil, now, false)
+			H.dbg(string.format("Auto Coil Escape: Threat Phase Shift (dur=%.2fs)!", phase_dur))
+			return true
+		end
+	end
+
+	-- Against active counter-init / forced-move when no Orb/Jaunt exists, break immediately into Wind Waker (never waste stationary Eul under Chrono/Storm/Black Hole unless reflecting lethal damage!)
+	local cyclone_now = ((not phased) or half_reached or (phased and ok_ww and (th.counter_active or th.forced_now)))
+	if cyclone_now and cyc_ready then
+		local force_eul = reflect_now or th.instant_now or imminent_eta <= 0.45 or H.hp_pct(me) <= 30
+		local ok_c, cid = H.cast_self_cyclone(me, mp, now, false, force_eul)
+		if ok_c then
+			if cid ~= "wind_waker" then
+				state.auto_coil_escape_until = 0
+			end
+			H.mark_auto_order_tick()
+			H.dbg("Auto Coil Escape: Self " .. tostring(cid) .. "!")
+			return true
+		end
+	end
+
+	-- 4. Last-resort Blink / Fallen Sky escape if engaged without Blink (Orb/Phase unavailable) against BKB reversal / Counter-init / Forced-move
+	if (not state.orb) and ((not phased) or half_reached) and (not H.is_rooted_or_leashed(me)) and (not reflect_now) then
+		for _, bid in ipairs({ "blink", "fallen_sky" }) do
+			local ok_b, bent, bdef = H.can_cast_action(me, bid, phased)
+			if ok_b and bent and bdef then
+				local b_range = H.spell_cast_range(me, bent, bdef, bid) - 25
+				if b_range < 400 then b_range = 1150 end
+				local b_pt = H.find_best_escape_point(me, mp, esc_pos, b_range, now)
+				if b_pt and H.score_coil_threat_zones(b_pt, th.zones) <= H.score_coil_threat_zones(mp, th.zones) then
+					local sent, sent_ent, used_pos = H.cast_order(me, bid, nil, b_pt, true)
+					if sent then
+						state.auto_coil_escape_until = 0
+						H.mark_auto_order_tick()
+						H.begin_pending_cast(me, bid, sent_ent, nil, used_pos, now, false)
+						H.dbg("Auto Coil Escape: Threat Blink (" .. bid .. ")!")
+						return true
+					end
+				end
+			end
+		end
+	end
+
+	return false
 end
 
 -- Check whether Aghanim's Scepter Dream Coil is currently active on any enemy (returns active, coiled_pos)
@@ -10070,6 +10866,43 @@ function H.register_sk_burrow(me, mp, sk, now, reason)
 	return true
 end
 
+-- Register moving Centaur Hoof Stomp (0.0 cast point, 0.50s windup, 325+ AoE) into delayed_impacts
+function H.register_centaur_stomp(me, mp, centaur, now, die_t, reason, mod_name)
+	if not me or not mp or not centaur or not Entity.IsEntity(centaur) or not Entity.IsAlive(centaur) then return false end
+	if Entity.IsSameTeam(me, centaur) or NPC.IsIllusion(centaur) then return false end
+	local c_pos = Entity.GetAbsOrigin(centaur)
+	if not c_pos then return false end
+	if H.dist2d(mp, c_pos) > 740 then return false end
+
+	local key = "centaur_stomp_" .. tostring(Entity.GetIndex(centaur))
+	local exact_hit = (die_t and die_t > now and (die_t - now) <= 1.0) and die_t or nil
+	local prev = state.delayed_impacts[key]
+	if prev and (now - (prev.created_t or 0)) <= 0.55 then
+		if exact_hit and (not prev.has_exact) then
+			prev.hit_time = exact_hit
+			prev.has_exact = true
+			if mod_name then prev.need_mod = mod_name end
+		end
+		return true
+	end
+
+	local hit_t = exact_hit or (now + 0.48)
+	state.delayed_impacts[key] = {
+		follow_unit = centaur,
+		pos = H.copy_vec(c_pos),
+		r = 370,
+		hit_time = hit_t,
+		has_exact = exact_hit ~= nil,
+		need_mod = mod_name,
+		ab_name = "centaur_hoof_stomp",
+		caster = centaur,
+		created_t = now,
+	}
+	H.dbg_throttled("dodge_centaur_stomp_" .. tostring(Entity.GetIndex(centaur)), 0.4,
+		"Dodger Centaur Hoof Stomp (" .. tostring(reason) .. ") d=" .. tostring(math.floor(H.dist2d(mp, c_pos))) .. " eta=" .. string.format("%.2fs", hit_t - now))
+	return true
+end
+
 -- Register 0-cast-point Void Spirit Resonant Pulse (1200 u/s, 500+ radius, Scepter 1.75s silence) into delayed_impacts
 function H.register_vs_pulse(me, mp, vs, now, reason)
 	if not me or not mp or not vs or not Entity.IsEntity(vs) or not Entity.IsAlive(vs) then return false end
@@ -10135,10 +10968,20 @@ function H.scan_enemy_casts(me, mp, now)
 					end
 					state.vs_pulse_prev[idx] = { cd = cur_cd, ch = cur_ch, t = now }
 				end
+			elseif uname == "npc_dota_hero_centaur" and d_enemy <= 740 then
+				local hs_ab = NPC.GetAbility and NPC.GetAbility(h, "centaur_hoof_stomp") or nil
+				if hs_ab and (Ability.GetLevel(hs_ab) or 0) > 0 then
+					local cur_cd = Ability.GetCooldown(hs_ab) or 0
+					local idx = Entity.GetIndex(h)
+					local prev = state.centaur_stomp_prev_cd[idx]
+					if prev and prev.cd <= 0.10 and cur_cd >= 2.0 and (now - prev.t) <= 0.18 then
+						H.register_centaur_stomp(me, mp, h, now, nil, "cd_edge")
+					end
+					state.centaur_stomp_prev_cd[idx] = { cd = cur_cd, t = now }
+				end
 			end
 			local scan_ok = (d_enemy <= 1650)
 				or (uname == "npc_dota_hero_zuus")
-				or (uname == "npc_dota_hero_sniper" and d_enemy <= 3400)
 			if scan_ok then
 				local max_slot = (d_enemy <= 1650) and 12 or 5
 				for idx = 0, max_slot do
@@ -10152,7 +10995,7 @@ function H.scan_enemy_casts(me, mp, now)
 							local rec = state.phase_casts[key]
 							if not rec then
 								local raw_cp = Ability.GetCastPoint(ab) or 0.30
-								local cp = math.max(0.05, raw_cp * 0.85)
+								local cp = math.max(0.04, raw_cp * (raw_cp <= 0.28 and 0.72 or 0.85))
 								local delay = (info.delay and info.delay > 0.15) and info.delay or 0
 								state.phase_casts[key] = {
 									unit = h,
@@ -10544,7 +11387,9 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 							local dist = (lp.max_dist and lp.max_dist > 0) and lp.max_dist or 1600
 							local lp_name = lp.fullName or lp.name or ("linear_" .. tostring(lp.handle))
 							local lp_low = tostring(lp_name):lower()
-							if lp_low:find("ringmaster_wheel_projectile", 1, true) and not lp_low:find("dagger", 1, true) then
+							if lp_low:find("assassinate", 1, true) or lp_low:find("crosshair", 1, true) then
+								-- Ignore Sniper Assassinate aim/tracer visuals; bullet is tracked via OnProjectile
+							elseif lp_low:find("ringmaster_wheel_projectile", 1, true) and not lp_low:find("dagger", 1, true) then
 								if ui.dodge_turn_wheel and ui.dodge_turn_wheel:Get() then
 									local wkey = "lin_" .. tostring(lp.handle)
 									local end_p = Vector(
@@ -10622,7 +11467,10 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 		end
 	end
 	for k, di in pairs(state.delayed_impacts) do
-		if now > ((di.hit_time or 0) + 0.16) then
+		local dead_follow = di.follow_unit and ((not Entity.IsEntity(di.follow_unit)) or (not Entity.IsAlive(di.follow_unit)))
+		local lost_windup = di.need_mod and di.follow_unit and now < ((di.hit_time or 0) - 0.12)
+			and (now - (di.created_t or 0)) >= 0.06 and not NPC.HasModifier(di.follow_unit, di.need_mod)
+		if now > ((di.hit_time or 0) + 0.16) or dead_follow or lost_windup then
 			state.delayed_impacts[k] = nil
 		elseif di.follow_unit and Entity.IsEntity(di.follow_unit) and Entity.IsAlive(di.follow_unit) then
 			local fp = Entity.GetAbsOrigin(di.follow_unit)
@@ -10845,7 +11693,15 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 			end
 			if should_dodge then
 				local is_force_eul = (pr.is_attack == true) and eul_ok
-				if H.trigger_dodge(me, mp, eta, 0.22, "Targeted projectile (" .. tostring(pr.name) .. ")", eul_ok, now, allow_phase, is_force_eul) then
+				local pad = 0.22
+				if pr.is_assassinate then
+					if pr.fog_unknown and pr.max_impact_t then
+						pad = math.max(0.36, (pr.max_impact_t - now) + 0.18)
+					else
+						pad = 0.34
+					end
+				end
+				if H.trigger_dodge(me, mp, eta, pad, "Targeted projectile (" .. tostring(pr.name) .. ")", eul_ok, now, allow_phase, is_force_eul) then
 					state.targeted_projs[h] = nil
 					return true
 				end
@@ -11331,6 +12187,7 @@ function H.run_orb_helper(me, now)
 	if H.is_stealth_protected(me, now) then return false end
 	if H.is_phased(me) and (state.dodge_phase_until or 0) > now then return false end
 	if not state.orb then return false end
+	if now < (state.auto_coil_escape_until or 0) and state.orb.is_escape then return false end
 	local ok_j, jaunt = H.can_cast_action(me, "jaunt", true)
 	if not ok_j or not jaunt then return false end
 
@@ -12481,6 +13338,7 @@ function H.reset_state()
 	state.eul_flight = nil
 	state.atos_flight = nil
 	state.orb = nil
+	state.jaunted_orb_handle = nil
 	state.last_orb_cd = 0
 	state.last_orb_cast_at = 0
 	state.coil_cast_at = 0
@@ -12507,6 +13365,7 @@ function H.reset_state()
 	state.storm_ball_units = {}
 	state.sk_burrow_prev_cd = {}
 	state.vs_pulse_prev = {}
+	state.centaur_stomp_prev_cd = {}
 	state.last_sidestep_at = 0
 	state.last_wheel_turn_at = 0
 	state.wheel_block_attack_until = 0
@@ -12544,6 +13403,10 @@ function H.reset_state()
 	state.wave_cache_towers = {}
 	state.wave_cache_at = 0
 	state.auto_coil_pending_until = 0
+	state.auto_coil_escape_until = 0
+	state.auto_coil_phase_at = 0
+	state.auto_coil_phase_dur = 0
+	state.in_auto_coil_exec = false
 	state.dbg_cd = {}
 	R.inv_badge_cache_at = -1
 end
@@ -14044,6 +14907,7 @@ function script.OnUpdate()
 		state.storm_ball_units = {}
 		state.sk_burrow_prev_cd = {}
 		state.vs_pulse_prev = {}
+		state.centaur_stomp_prev_cd = {}
 		state.wheel_block_attack_until = 0
 		state.fountain_jaunt = nil
 		state.was_in_combo = false
@@ -14195,6 +15059,7 @@ function script.OnUpdate()
 	if H.try_neutral_saves(me, false, now, false) then return end
 	if H.run_auto_coil(me, now) then return end
 	if H.run_auto_coil_break(me, now) then return end
+	if H.run_auto_coil_escape(me, now) then return end
 	if H.run_auto_scepter_windwaker(me, now) then return end
 	if H.run_auto_interrupt(me, now) then return end
 	if H.run_auto_ks(me, now) then return end
@@ -14310,28 +15175,68 @@ function script.OnProjectile(data)
 	if not H.same_entity(data.target, me) then return end
 	if data.source and Entity.IsSameTeam(me, data.source) then return end
 
-	local speed = (data.moveSpeed and data.moveSpeed > 0) and data.moveSpeed or 1000
-	local src_pos = (data.source and Entity.IsEntity(data.source)) and Entity.GetAbsOrigin(data.source) or nil
+	local ab_name = (data.ability and Entity.IsEntity(data.ability) and Ability.GetName and Ability.GetName(data.ability)) or ""
+	local pname = tostring(data.fullName or data.name or ""):lower()
+	local is_sniper_src = (data.source and Entity.IsEntity(data.source) and (NPC.GetUnitName and NPC.GetUnitName(data.source) == "npc_dota_hero_sniper")) == true
+	local is_assassinate = (ab_name == "sniper_assassinate")
+		or (pname:find("assassinate", 1, true) ~= nil)
+		or ((not data.isAttack) and is_sniper_src and ab_name ~= "sniper_concussive_grenade" and ab_name ~= "sniper_shrapnel")
+	if is_assassinate and ((not data.moveSpeed) or data.moveSpeed <= 0) then
+		return
+	end
+
 	local mp = Entity.GetAbsOrigin(me)
 	if not mp then return end
-	local dist = src_pos and H.dist2d(src_pos, mp) or 600
 	local now = H.now()
-	local impact_t = now + (dist / speed)
-	if data.maxImpactTime and data.maxImpactTime > now and (data.maxImpactTime - now) < 6.0 then
-		impact_t = math.min(impact_t, data.maxImpactTime)
+	local speed = (data.moveSpeed and data.moveSpeed > 0) and data.moveSpeed or 1000
+	local src_pos = (data.position and (math.abs(data.position.x) > 1 or math.abs(data.position.y) > 1)) and data.position or nil
+	local src_dormant = data.source and Entity.IsEntity(data.source) and Entity.IsDormant(data.source)
+	if (not src_pos) and data.source and Entity.IsEntity(data.source) and (not src_dormant) then
+		src_pos = Entity.GetAbsOrigin(data.source)
+	end
+	if (not src_pos) and data.source and state.enemies[data.source] then
+		local tr = state.enemies[data.source]
+		if tr.pos and (now - (tr.last_seen or 0)) <= 2.5 then
+			src_pos = H.copy_vec(tr.pos)
+		end
+	end
+
+	local fog_unknown = false
+	local impact_t, max_impact_t
+	if src_pos then
+		local dist = H.dist2d(src_pos, mp)
+		impact_t = now + (dist / speed)
+		if (not is_assassinate) and data.maxImpactTime and data.maxImpactTime > now and (data.maxImpactTime - now) < 6.0 then
+			impact_t = math.min(impact_t, data.maxImpactTime)
+		end
+	elseif data.maxImpactTime and data.maxImpactTime > now and (data.maxImpactTime - now) < 6.0 then
+		impact_t = data.maxImpactTime
+	else
+		fog_unknown = true
+		local min_d = is_assassinate and 1150 or 600
+		local max_d = is_assassinate and 3150 or 1400
+		impact_t = now + (min_d / speed)
+		max_impact_t = now + (max_d / speed)
 	end
 
 	local hkey = data.handle or ("p_" .. tostring(now) .. "_" .. tostring(speed))
 	state.targeted_projs[hkey] = {
 		source = data.source,
-		name = data.name or "",
+		name = (ab_name ~= "" and ab_name) or (data.name or ""),
 		speed = speed,
 		is_attack = data.isAttack == true,
+		is_assassinate = is_assassinate,
+		fog_unknown = fog_unknown,
+		max_impact_t = max_impact_t,
 		dodgeable = data.dodgeable ~= false,
 		created_t = now,
 		cur_pos = src_pos,
 		impact_t = impact_t,
 	}
+	if is_assassinate then
+		H.dbg_throttled("dodge_sniper_ult", 0.4,
+			string.format("Dodger Sniper Assassinate: spd=%d eta=%.2fs fog=%s", math.floor(speed), impact_t - now, tostring(fog_unknown)))
+	end
 end
 
 function script.OnTargetProjectileDestroy(data)
@@ -14410,6 +15315,9 @@ function script.OnLinearProjectileCreate(data)
 	local vlen = data.velocity:Length2D()
 	if vlen < 10 then return end
 
+	if fname:find("assassinate", 1, true) or fname:find("crosshair", 1, true) then
+		return
+	end
 	if fname:find("ringmaster_wheel_projectile", 1, true) and not fname:find("dagger", 1, true) then
 		if ui.dodge_turn_wheel and ui.dodge_turn_wheel:Get() then
 			local end_p = Vector(
@@ -14497,6 +15405,9 @@ function script.OnProjectileLoc(data)
 	end
 
 	local fname = tostring(data.fullName or data.name or ""):lower()
+	if fname:find("assassinate", 1, true) or fname:find("crosshair", 1, true) then
+		return
+	end
 	if fname:find("base_attack", 1, true) or fname:match("_attack%.vpcf$") or ((not data.source) and fname:find("puck", 1, true)) then
 		return
 	end
@@ -14563,11 +15474,17 @@ function script.OnUnitAnimation(data)
 	local ab = NPC.GetAbilityByActivity(data.unit, data.activity)
 	if not ab then return end
 	local aname = Ability.GetName(ab)
+	if aname and aname:lower():find("assassinate", 1, true) then return end
+	if aname == "centaur_hoof_stomp" then
+		local mp = Entity.GetAbsOrigin(me)
+		if mp then H.register_centaur_stomp(me, mp, data.unit, H.now(), nil, "anim") end
+		return
+	end
 	local info = H.classify_enemy_cast(ab, aname)
 	if not info then return end
 
-	local cp = (data.castpoint and data.castpoint > 0) and data.castpoint or (Ability.GetCastPoint(ab) or 0.3)
-	cp = math.max(0.05, cp * 0.85)
+	local raw_cp = (data.castpoint and data.castpoint > 0) and data.castpoint or (Ability.GetCastPoint(ab) or 0.3)
+	local cp = math.max(0.04, raw_cp * (raw_cp <= 0.28 and 0.72 or 0.85))
 	local delay = (info.delay and info.delay > 0.15) and info.delay or 0
 	local idx = Entity.GetIndex(data.unit)
 	state.anim_threats[idx] = {
@@ -14645,6 +15562,9 @@ function script.OnModifierCreate(npc, mod)
 			H.register_sk_burrow(me, mp, npc, now, "modifier:" .. mnl)
 		elseif mnl:find("resonant_pulse", 1, true) and mp and np and H.dist2d(mp, np) <= 580 then
 			H.register_vs_pulse(me, mp, npc, now, "modifier:" .. mnl)
+		elseif mnl:find("hoof_stomp", 1, true) and mp and np and H.dist2d(mp, np) <= 740 then
+			local die_t = Modifier.GetDieTime and Modifier.GetDieTime(mod) or 0
+			H.register_centaur_stomp(me, mp, npc, now, die_t, "mod:" .. mnl, mn)
 		end
 		if mp and np and H.dist2d(mp, np) <= 680 then
 			for i = 1, #K.ENEMY_AURA_CAST_MODS do

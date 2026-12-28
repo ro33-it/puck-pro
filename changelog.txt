@@ -1,3 +1,53 @@
+[v3.8.24]
+ru:
+- Фикс дальнего холостого Blink в авто-Coil: при расчёте с Blink убран лишний допуск +c_rad в фильтре целей, из-за которого прыжок срабатывал за 2066–2200u и приземлялся в 1050u от врага
+en:
+- Fixed premature Blink landing ~1050u away by tightening Blink+Coil target scan window in compute_best_coil
+[v3.8.23]
+ru:
+- Переключатели «Проверка наличия отхода перед Blink» и «Безопасная точка для Blink» перенесены в шестерёнку «Использовать Blink для авто-Coil»
+en:
+- Moved Require Escape Ready Before Blink and Safe Outer-Edge Blink Landing into Use Blink for Auto Coil gear
+[v3.8.22]
+ru:
+- Фикс холостого дальнего Blink в авто-Coil: согласован total_r с дальностью Blink+Coil и усилен приоритет ближайшего безопасного внешнего края
+en:
+- Synced Blink+Coil reachability and prioritized closest safe outer cast rim in Safe Blink Position
+[v3.8.21]
+ru:
+- Запуск «Авто-уход после авто-Coil» ограничен строго наличием хотя бы одной из 6 прописанных угроз
+en:
+- Restricted Auto Escape After Auto Coil trigger strictly to the 6 specified threat rules
+[v3.8.19]
+ru:
+- Полный учёт всех 6 угроз в «Авто-уход после авто-Coil»: instant_now защита, удержание под БМ+Аганим/Carapace без Циклона, обход зон угроз сейв-орбой и отход от контринициации/перетягиваний
+en:
+- Enforced all 6 threat rules inside Auto Escape After Auto Coil: instant_now Phase shield, reflect hold without Cyclone, threat-zone Escape Orb vectoring, and counter/forced-move exit logic
+[v3.8.18]
+ru:
+- Определение длительности Phase Shift и отмена на половине (50%) для связки Orb -> Phase -> Jaunt / Wind Waker / Eul в «Авто-уход после авто-Coil», фикс Hold/Stop при выходе через Jaunt и учёт 6 типов угроз строго внутри авто-ухода
+en:
+- Phase Shift duration detection & 50% cancel into Safe Jaunt / Wind Waker / Eul inside Auto Escape After Auto Coil, Hold/Stop Jaunt fix, and scoped 6-threat enforcement
+[v3.8.16]
+ru:
+- Фикс Back-Hop Waning Rift в авто-Coil (без прыжка в центр) и учёт 6 типов угроз в защите и авто-уходе
+en:
+- Fixed Auto-Coil Back-Hop Waning Rift (no center dive) and added 6-threat awareness to Auto-Coil safety & escape
+[v3.8.15]
+ru:
+- Авто Dream Coil: 4 независимых тоггла защиты (проверка отхода перед Blink, безопасный внешний край Blink, Back-Hop Waning Rift и авто-уход Orb -> Phase -> Jaunt / Wind Waker / Eul)
+en:
+- Auto Dream Coil: 4 independent safety/escape toggles (escape check before Blink, safe outer-edge Blink, Back-Hop Waning Rift & post-Coil auto-escape)
+[v3.8.14]
+ru:
+- Фикс Sniper Assassinate: строгий расчёт подлёта пули даже из тумана войны и игнор захвата/прицела/Шрапнели
+en:
+- Sniper Assassinate fix: strict bullet impact timing even from Fog of War and ignore lock-on/Shrapnel
+[v3.8.13]
+ru:
+- Додж Centaur и Sniper: (1) Centaur Hoof Stomp (0.0 cast point + 0.50с замах на ходу) — добавлен трекер H.register_centaur_stomp; (2) Centaur Double Edge — расширен радиус до 430u и ускорен триггер под быстрые замахи <=0.28с; (3) Sniper Assassinate — убран ранний триггер по замаху и дебаффу, Phase Shift жмётся строго перед попаданием летящей пули из OnProjectile
+en:
+- Centaur & Sniper dodge fixes: (1) added moving windup tracker H.register_centaur_stomp; (2) expanded Centaur Double Edge to r=430, dir=false with faster 0.72x trigger margin; (3) Sniper Assassinate triggers Phase Shift right before bullet impact via OnProjectile
 [v3.8.12]
 ru:
 - Усиление против Void Spirit: добавлен додж 0-cast-point Resonant Pulse (1200 u/s, Аганим-сайленс 1.75с — по расходу заряда/КД и модификатору в H.register_vs_pulse); уточнён радиус Aether Remnant (145u), отключён ложный сайдстеп для него с записью зоны активации в delayed_impacts и particle_hazards; скан слотов врага в Anti-Setup Eul Guard расширен до 0..8 и убран обход защиты в Escape Step 11 при HP > 25%
