@@ -979,7 +979,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.24",
+	VERSION = "v3.8.26",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -993,13 +993,31 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Авто Dream Coil (v3.8.24): фикс раннего Blink из-за допуска +c_rad (2205u вместо 1840u) в H.compute_best_coil — при активном Blink цели берутся только в пределах реального долёта Blink + внешний край каста Dream Coil (total_r + 35), чтобы после Blink цель не оказывалась в 1050u вне каста",
+			"Трекер летящей Illusory Orb (v3.8.26): добавлено живое отслеживание частицы орбы через OnParticleCreate/OnParticleUpdate/OnParticleUpdateEntity/OnParticleDestroy (реальная позиция и след закрученной Curveball-орбы без смещения к vec_end) + прогноз дальнейшей дуги по живой угловой скорости поворота",
 		},
 		en = {
-			"Auto Dream Coil (v3.8.24): fixed premature Blink trigger caused by +c_rad target scan window (2205u vs 1840u) in H.compute_best_coil — restricts Blink+Coil scan to real Blink+Coil reach so Blink lands cleanly on Dream Coil's outer cast rim",
+			"Live Illusory Orb Tracker (v3.8.26): added real-time Orb particle tracking via OnParticleCreate/OnParticleUpdate/OnParticleUpdateEntity/OnParticleDestroy for true Curveball arc & position (fixes straight chord & crooked vec_end pullback) plus live angular-rate Curveball forecast",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.26",
+			ru = {
+				"Фикс трекера Illusory Orb при закручивании (Curveball): живой трекинг частицы орбы в реальном времени и прогноз дуги по фактической угловой скорости",
+			},
+			en = {
+				"Fixed Curveball Illusory Orb tracker: real-time particle tracking and live turn-rate arc projection",
+			},
+		},
+		{
+			ver = "v3.8.25",
+			ru = {
+				"Фикс визуала «Трекер летящей Illusory Orb»: реальная траектория орбы (в т.ч. Curveball), единая плоскость ground_z, интерполяция в OnDraw и фикс Render.Circle",
+			},
+			en = {
+				"Fixed Live Illusory Orb Tracker visuals: true Orb & Curveball trajectory, unified ground_z alignment, OnDraw interpolation, and Render.Circle fix",
+			},
+		},
 		{
 			ver = "v3.8.24",
 			ru = {
@@ -3452,6 +3470,7 @@ local state = {
 	post_phase_fast_until = 0,
 	last_dodge_tick = 0,
 	last_dodge_phase_at = 0,
+	orb_particles = {},
 	targeted_projs = {},
 	linear_projs = {},
 	loc_projs = {},
@@ -5286,7 +5305,10 @@ function H.tick_pending_cast(me, now)
 					handle = nil,
 					origin = mp and H.copy_vec(mp) or nil,
 					pos = mp and H.copy_vec(mp) or nil,
+					pos_at = now,
 					velocity = Vector(dx * orb_speed, dy * orb_speed, 0),
+					init_velocity = Vector(dx * orb_speed, dy * orb_speed, 0),
+					trail = mp and { H.copy_vec(mp) } or nil,
 					curve_end = is_curved and state.last_orb_vec_end and H.copy_vec(state.last_orb_vec_end) or nil,
 					is_curveball = is_curved,
 					max_dist = orb_max,
@@ -5345,7 +5367,10 @@ function H.tick_pending_cast(me, now)
 					handle = nil,
 					origin = mp and H.copy_vec(mp) or nil,
 					pos = mp and H.copy_vec(mp) or nil,
+					pos_at = now,
 					velocity = Vector(dx * orb_speed, dy * orb_speed, 0),
+					init_velocity = Vector(dx * orb_speed, dy * orb_speed, 0),
+					trail = mp and { H.copy_vec(mp) } or nil,
 					curve_end = is_curved and state.last_orb_vec_end and H.copy_vec(state.last_orb_vec_end) or nil,
 					is_curveball = is_curved,
 					max_dist = orb_max,
@@ -6228,13 +6253,16 @@ function H.update_orb_tracker(me, now)
 			local is_esc = (not is_fj) and (not is_wave_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.85)
 			local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 0.65
 			local is_manual_orb = (manual_fired or not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o)
-			local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85)
+			local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - math.max(state.last_orb_cast_at or 0, state.manual_orb_vec_at or 0)) <= 0.85)
 			local life_est = is_curved and (is_fj and 4.95 or 3.60) or (orb_max / orb_speed)
 			state.orb = {
 				handle = nil,
 				origin = mp and H.copy_vec(mp) or nil,
 				pos = mp and H.copy_vec(mp) or nil,
+				pos_at = now,
 				velocity = Vector(dx * orb_speed, dy * orb_speed, 0),
+				init_velocity = Vector(dx * orb_speed, dy * orb_speed, 0),
+				trail = mp and { H.copy_vec(mp) } or nil,
 				curve_end = is_curved and state.last_orb_vec_end and H.copy_vec(state.last_orb_vec_end) or nil,
 				is_curveball = is_curved,
 				max_dist = orb_max,
@@ -6270,7 +6298,23 @@ function H.update_orb_tracker(me, now)
 					state.orb.handle = lp.handle
 					state.orb.origin = lp.start_position or state.orb.origin
 					state.orb.pos = lp.position or state.orb.pos
-					state.orb.velocity = lp.velocity or state.orb.velocity
+					state.orb.pos_at = now
+					if lp.velocity then
+						if not state.orb.init_velocity then
+							state.orb.init_velocity = H.copy_vec(lp.velocity)
+						end
+						state.orb.velocity = lp.velocity
+					end
+					if state.orb.pos then
+						state.orb.trail = state.orb.trail or {}
+						local tr = state.orb.trail
+						local last_pt = tr[#tr]
+						if (not last_pt) or H.dist2d(last_pt, state.orb.pos) >= 45 then
+							if #tr < 56 then
+								tr[#tr + 1] = H.copy_vec(state.orb.pos)
+							end
+						end
+					end
 					if lp.max_dist and lp.max_dist > 500 then state.orb.max_dist = lp.max_dist end
 					if lp.max_speed and lp.max_speed > 400 then
 						state.orb.speed = lp.max_speed
@@ -6283,20 +6327,73 @@ function H.update_orb_tracker(me, now)
 				end
 			end
 		end
-		if not found and state.orb.origin and state.orb.velocity then
+		if state.orb.prt_index and not (state.orb_particles and state.orb_particles[state.orb.prt_index]) then
+			state.orb.prt_index = nil
+		end
+		if (not state.orb.prt_index) and state.orb_particles then
+			local best_idx, best_d = nil, 420
+			for idx, pt in pairs(state.orb_particles) do
+				if (now - (pt.created_t or 0)) <= 0.90 then
+					local d = (pt.last_pos and state.orb.origin) and H.dist2d(pt.last_pos, state.orb.origin) or 150
+					if d <= best_d then
+						best_d = d
+						best_idx = idx
+					end
+				end
+			end
+			if best_idx then
+				state.orb.prt_index = best_idx
+				local pt = state.orb_particles[best_idx]
+				if (not found) and pt.last_pos and (now - (pt.last_t or 0)) <= 0.16 then
+					state.orb.pos = H.copy_vec(pt.last_pos)
+					state.orb.pos_at = pt.last_t or now
+					state.orb.prt_live = true
+				end
+			end
+		end
+
+		local prt_fresh = state.orb.prt_live == true and ((now - (state.orb.pos_at or 0)) <= 0.22)
+		if (not found) and (not prt_fresh) and state.orb.origin and (state.orb.init_velocity or state.orb.velocity) then
 			local elapsed = math.max(0, now - state.orb.cast_time)
-			if state.orb.is_curveball and state.orb.curve_end then
-				-- Approximate quadratic Bezier curve position when engine doesn't expose curved projectile in LinearProjectiles
-				local t = H.clamp(elapsed / math.max(1.2, state.orb.max_life or 4.2), 0, 1)
-				local p0 = state.orb.origin
-				local p1 = state.orb.origin + state.orb.velocity:Scaled(math.min(1.1, (state.orb.max_life or 4.2) * 0.35))
-				local p2 = state.orb.curve_end
-				local omt = 1 - t
-				local bx = omt * omt * p0.x + 2 * omt * t * p1.x + t * t * p2.x
-				local by = omt * omt * p0.y + 2 * omt * t * p1.y + t * t * p2.y
-				state.orb.pos = Vector(bx, by, p0.z)
+			state.orb.pos_at = now
+			local iv = state.orb.init_velocity or state.orb.velocity
+			if state.orb.is_curveball then
+				local ivx, ivy, ivl = H.norm2d(iv.x, iv.y)
+				if ivl > 10 then
+					local spd = state.orb.speed or math.max(600, math.min(900, ivl))
+					local init_ang = H.atan2(ivy, ivx)
+					local omega = 0
+					if state.orb.curve_end then
+						local tx = state.orb.curve_end.x - state.orb.origin.x
+						local ty = state.orb.curve_end.y - state.orb.origin.y
+						local cross = ivx * ty - ivy * tx
+						omega = (cross >= 0) and 0.68 or -0.68
+					end
+					local px, py = state.orb.origin.x, state.orb.origin.y
+					local ang = init_ang
+					local steps = 6
+					local dt_s = elapsed / steps
+					for _ = 1, steps do
+						ang = ang + omega * (dt_s * 0.5)
+						px = px + math.cos(ang) * spd * dt_s
+						py = py + math.sin(ang) * spd * dt_s
+						ang = ang + omega * (dt_s * 0.5)
+					end
+					state.orb.pos = Vector(px, py, state.orb.origin.z)
+					state.orb.velocity = Vector(math.cos(ang) * spd, math.sin(ang) * spd, 0)
+					if state.orb.pos then
+						state.orb.trail = state.orb.trail or {}
+						local tr = state.orb.trail
+						local last_pt = tr[#tr]
+						if (not last_pt) or H.dist2d(last_pt, state.orb.pos) >= 35 then
+							if #tr < 72 then
+								tr[#tr + 1] = H.copy_vec(state.orb.pos)
+							end
+						end
+					end
+				end
 			else
-				state.orb.pos = state.orb.origin + state.orb.velocity:Scaled(elapsed)
+				state.orb.pos = state.orb.origin + iv:Scaled(elapsed)
 			end
 		end
 
@@ -6305,7 +6402,7 @@ function H.update_orb_tracker(me, now)
 		-- Drop tracked Orb cleanly once Ethereal Jaunt deactivates (>=0.45s after launch), never while Jaunt is still active!
 		if (elapsed >= 0.45 and jaunt ~= nil and not jaunt_active)
 			or (elapsed > (max_life + (state.orb.is_curveball and 1.1 or 0.35)) and not jaunt_active)
-			or (elapsed > 0.95 and not jaunt_active and not found)
+			or (elapsed > 0.95 and not jaunt_active and not found and not prt_fresh)
 			or elapsed > 5.8 then
 			state.orb = nil
 		end
@@ -6323,13 +6420,16 @@ function H.update_orb_tracker(me, now)
 				local is_esc = (not is_fj) and (not is_wave_o) and (not is_combo_orb) and ((now - (state.escape_orb_thrown_at or 0)) <= 0.85)
 				local is_script_orb = (now - (state.last_orb_cast_at or 0)) <= 1.2
 				local is_manual_orb = (not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o)
-				local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 1.2)
+				local is_curved = is_vec_orb and (state.last_orb_is_curved == true) and ((now - math.max(state.last_orb_cast_at or 0, state.manual_orb_vec_at or 0)) <= 1.2)
 				local rl = is_curved and (is_fj and 4.95 or 3.60) or (dist / spd)
 				state.orb = {
 					handle = lp.handle,
 					origin = lp.start_position or lp.position,
 					pos = lp.position,
+					pos_at = now,
 					velocity = lp.velocity,
+					init_velocity = lp.velocity and H.copy_vec(lp.velocity) or nil,
+					trail = (lp.start_position or lp.position) and { H.copy_vec(lp.start_position or lp.position) } or nil,
 					curve_end = is_curved and state.last_orb_vec_end and H.copy_vec(state.last_orb_vec_end) or nil,
 					is_curveball = is_curved,
 					max_dist = dist,
@@ -6343,6 +6443,87 @@ function H.update_orb_tracker(me, now)
 					is_manual = is_manual_orb,
 				}
 				break
+			end
+		end
+	end
+end
+
+function H.handle_orb_particle_update(idx, cp, p, now)
+	if not idx or not p or not state.orb_particles then return end
+	local op = state.orb_particles[idx]
+	if not op then return end
+	local cpn = (cp == nil) and 0 or cp
+	if cpn ~= 0 and cpn ~= 3 then return end
+	if math.abs(p.x) < 50 and math.abs(p.y) < 50 then return end
+
+	local orb = state.orb
+	if orb and orb.prt_index and orb.prt_index ~= idx then return end
+
+	local ref = (orb and (orb.pos or orb.origin)) or op.last_pos
+	if not ref then
+		local me = H.get_me()
+		ref = me and Entity.GetAbsOrigin(me) or nil
+	end
+	if ref and H.dist2d(ref, p) > 420 then return end
+
+	if op.cp == nil then
+		op.cand = op.cand or {}
+		local prev_c = op.cand[cpn]
+		if prev_c and H.dist2d(prev_c, p) >= 6 then
+			op.cp = cpn
+		else
+			op.cand[cpn] = H.copy_vec(p)
+			if cpn == 0 and (now - (op.created_t or now)) >= 0.04 then
+				op.cp = 0
+			elseif prev_c == nil and cpn ~= 0 then
+				return
+			end
+		end
+	elseif cpn ~= op.cp then
+		return
+	end
+
+	op.last_pos = H.copy_vec(p)
+	op.last_t = now
+	if not op.vel_pos then
+		op.vel_pos = H.copy_vec(p)
+		op.vel_t = now
+	end
+
+	if orb then
+		orb.prt_index = idx
+		orb.prt_live = true
+		orb.pos = H.copy_vec(p)
+		orb.pos_at = now
+		local dt = now - (op.vel_t or now)
+		if dt >= 0.022 and op.vel_pos then
+			local d = H.dist2d(op.vel_pos, p)
+			if d >= 4 and d <= 360 then
+				local vx = (p.x - op.vel_pos.x) / dt
+				local vy = (p.y - op.vel_pos.y) / dt
+				local spd = math.sqrt(vx * vx + vy * vy)
+				if spd >= 250 and spd <= 1450 then
+					local prev_v = orb.velocity
+					if prev_v and op.vel_ready then
+						orb.velocity = Vector(prev_v.x * 0.45 + vx * 0.55, prev_v.y * 0.45 + vy * 0.55, 0)
+					else
+						orb.velocity = Vector(vx, vy, 0)
+						op.vel_ready = true
+					end
+					if (not orb.init_velocity) or (now - (orb.cast_time or now)) <= 0.08 then
+						orb.init_velocity = H.copy_vec(orb.velocity)
+					end
+				end
+			end
+			op.vel_pos = H.copy_vec(p)
+			op.vel_t = now
+		end
+		orb.trail = orb.trail or {}
+		local tr = orb.trail
+		local last_pt = tr[#tr]
+		if (not last_pt) or H.dist2d(last_pt, p) >= 32 then
+			if #tr < 80 then
+				tr[#tr + 1] = H.copy_vec(p)
 			end
 		end
 	end
@@ -12913,6 +13094,38 @@ function R.draw_world_ring(center, radius, color, thickness, segments, z_off, sc
 	flush()
 end
 
+function R.draw_clipped_world_path(pts, color, thickness, scr, now)
+	if not pts or #pts < 2 then return end
+	local mr = scr and R.refresh_minimap_rect(scr, now or H.now()) or nil
+	local sx_max = scr and (scr.x + 8) or 1e9
+	local sy_max = scr and (scr.y + 8) or 1e9
+	local run = {}
+	local n_run = 0
+	local function flush()
+		if n_run >= 2 then
+			Render.PolyLine(run, color, thickness or 1.6)
+		end
+		if n_run > 0 then
+			run = {}
+			n_run = 0
+		end
+	end
+	for i = 1, #pts do
+		local w = pts[i]
+		if w then
+			local sp, vis = Render.WorldToScreen(w)
+			if vis and sp.x >= -8 and sp.x <= sx_max and sp.y >= -8 and sp.y <= sy_max
+				and not (mr and sp.x >= mr.x0 and sp.x <= mr.x1 and sp.y >= mr.y0 and sp.y <= mr.y1) then
+				n_run = n_run + 1
+				run[n_run] = sp
+			else
+				flush()
+			end
+		end
+	end
+	flush()
+end
+
 function R.draw_world_pill(cx, cy, text, accent, icon_img, sub_text, sub_col)
 	local th = R.get_theme()
 	local fsz = 12
@@ -13069,7 +13282,7 @@ function R.draw_world_visuals(me, scr, now)
 			end
 		end
 
-		-- 2. Live Illusory Orb Tracker (Trajectory + Endpoint + Glowing Ring + Timer Pill)
+		-- 2. Live Illusory Orb Tracker (True Path/Curveball + Endpoint + Aligned Ground Ring + Smooth Timer Pill)
 		if ui.vis_orb:Get() and state.orb and state.orb.pos then
 			local rem = H.orb_remaining_time(now)
 			local max_life = math.max(0.1, state.orb.max_life or 2.6)
@@ -13078,43 +13291,130 @@ function R.draw_world_visuals(me, scr, now)
 			local o_col = urgent and Color(255, 108, 108, 240)
 				or (state.orb.is_escape and Color(100, 245, 175, 235) or Color(117, 240, 255, 235))
 
-			local p_sp, p_vis = Render.WorldToScreen(Vector(mp.x, mp.y, mp.z + 25))
-			local o_pos = state.orb.pos
-			local oz = (o_pos.z and o_pos.z ~= 0) and o_pos.z or mp.z
-			local o_sp, o_vis = Render.WorldToScreen(Vector(o_pos.x, o_pos.y, oz + 25))
-			p_vis = p_vis and not R.is_in_minimap(p_sp, scr, now)
+			local raw_pos = state.orb.pos
+			local o_pos = raw_pos
+			local vis_dt = (rem > 0 and state.orb.velocity) and H.clamp(now - (state.orb.pos_at or state.orb.cast_time or now), 0, 0.045) or 0
+			if vis_dt > 0.001 and state.orb.velocity then
+				o_pos = Vector(raw_pos.x + state.orb.velocity.x * vis_dt, raw_pos.y + state.orb.velocity.y * vis_dt, raw_pos.z)
+			end
+			local gz = H.ground_z(o_pos.x, o_pos.y, mp.z)
+			local orb_anchor = Vector(o_pos.x, o_pos.y, gz + 14)
+			local o_sp, o_vis = Render.WorldToScreen(orb_anchor)
 			o_vis = o_vis and not R.is_in_minimap(o_sp, scr, now)
 
-			if p_vis and o_vis then
-				Render.Line(p_sp, o_sp, Color(o_col.r, o_col.g, o_col.b, 55), 4.0)
-				Render.Line(p_sp, o_sp, Color(o_col.r, o_col.g, o_col.b, 185), 1.6)
-			end
-			-- Projected endpoint marker showing where Orb will expire
-			if state.orb.origin and state.orb.velocity and state.orb.max_dist and not state.orb.is_curveball then
-				local vx, vy, vl = H.norm2d(state.orb.velocity.x, state.orb.velocity.y)
-				if vl > 10 then
-					local eff_d = state.orb.is_combo and math.min(state.orb.max_dist, (state.orb.speed or 750) * (state.orb.max_life or 3.0)) or state.orb.max_dist
-					local ex = state.orb.origin.x + vx * eff_d
-					local ey = state.orb.origin.y + vy * eff_d
-					local ez = oz
-					local e_sp, e_vis = Render.WorldToScreen(Vector(ex, ey, ez + 18))
-					e_vis = e_vis and not R.is_in_minimap(e_sp, scr, now)
-					if o_vis and e_vis then
-						Render.Line(o_sp, e_sp, Color(o_col.r, o_col.g, o_col.b, 70), 1.2)
+			-- Flown trajectory (live Curveball trail or straight origin -> Orb along terrain)
+			local orig = state.orb.origin
+			if orig then
+				local flew = {}
+				if state.orb.trail and #state.orb.trail >= 2 then
+					for i = 1, #state.orb.trail do
+						local tp = state.orb.trail[i]
+						local tz = H.ground_z(tp.x, tp.y, gz)
+						flew[#flew + 1] = Vector(tp.x, tp.y, tz + 12)
 					end
-					if e_vis then
-						Render.Circle(e_sp, 8, Color(o_col.r, o_col.g, o_col.b, 130), 1.4, 0, 1.0, false, 16)
-					end
+					flew[#flew + 1] = Vector(o_pos.x, o_pos.y, gz + 12)
+				elseif (not state.orb.is_curveball) or H.dist2d(orig, o_pos) <= 220 then
+					local oz0 = H.ground_z(orig.x, orig.y, gz)
+					flew[1] = Vector(orig.x, orig.y, oz0 + 12)
+					flew[2] = Vector((orig.x + o_pos.x) * 0.5, (orig.y + o_pos.y) * 0.5, H.ground_z((orig.x + o_pos.x) * 0.5, (orig.y + o_pos.y) * 0.5, gz) + 12)
+					flew[3] = Vector(o_pos.x, o_pos.y, gz + 12)
+				end
+				if #flew >= 2 then
+					R.draw_clipped_world_path(flew, Color(o_col.r, o_col.g, o_col.b, 55), 3.6, scr, now)
+					R.draw_clipped_world_path(flew, Color(o_col.r, o_col.g, o_col.b, 180), 1.6, scr, now)
 				end
 			end
 
-			R.draw_world_ring(Vector(o_pos.x, o_pos.y, oz), 145, Color(o_col.r, o_col.g, o_col.b, 120), 1.6, 20, 10, scr, now)
+			-- Projected remaining trajectory & endpoint (supports straight Orb + live angular-rate Curveball!)
+			local end_pt = nil
+			local proj = { Vector(o_pos.x, o_pos.y, gz + 12) }
+			if state.orb.is_curveball and (state.orb.velocity or state.orb.init_velocity) and rem > 0.05 then
+				local vel = state.orb.velocity or state.orb.init_velocity
+				local vx, vy, vl = H.norm2d(vel.x, vel.y)
+				if vl > 10 then
+					local cur_ang = H.atan2(vy, vx)
+					local spd = H.clamp(vl, 450, 1050)
+					local elapsed = math.max(0.05, now - (state.orb.cast_time or now))
+					local omega = 0
+					if state.orb.init_velocity and elapsed >= 0.16 then
+						local iv = state.orb.init_velocity
+						local ivx, ivy, ivl = H.norm2d(iv.x, iv.y)
+						if ivl > 10 then
+							local init_ang = H.atan2(ivy, ivx)
+							local d_ang = H.atan2(math.sin(cur_ang - init_ang), math.cos(cur_ang - init_ang))
+							if math.abs(d_ang) >= 0.04 then
+								omega = H.clamp(d_ang / elapsed, -1.35, 1.35)
+							end
+						end
+					end
+					if omega == 0 and state.orb.curve_end and orig then
+						local iv = state.orb.init_velocity or vel
+						local ivx, ivy, ivl = H.norm2d(iv.x, iv.y)
+						if ivl > 10 then
+							local cross = ivx * (state.orb.curve_end.y - orig.y) - ivy * (state.orb.curve_end.x - orig.x)
+							omega = (cross >= 0) and 0.68 or -0.68
+						end
+					end
+					local proj_t = math.min(rem, 1.65)
+					local steps = 8
+					local step_dt = proj_t / steps
+					local px, py = o_pos.x, o_pos.y
+					local ang = cur_ang
+					for _ = 1, steps do
+						ang = ang + omega * (step_dt * 0.5)
+						px = px + math.cos(ang) * spd * step_dt
+						py = py + math.sin(ang) * spd * step_dt
+						ang = ang + omega * (step_dt * 0.5)
+						proj[#proj + 1] = Vector(px, py, H.ground_z(px, py, gz) + 12)
+					end
+					end_pt = proj[#proj]
+				end
+			elseif (not state.orb.is_curveball) and orig and state.orb.velocity and state.orb.max_dist then
+				local vx, vy, vl = H.norm2d(state.orb.velocity.x, state.orb.velocity.y)
+				if vl > 10 then
+					local eff_d = state.orb.is_combo and math.min(state.orb.max_dist, (state.orb.speed or 750) * (state.orb.max_life or 3.0)) or state.orb.max_dist
+					local cur_d = H.dist2d(orig, o_pos)
+					if eff_d > cur_d + 25 then
+						local steps = 6
+						for s = 1, steps do
+							local d = cur_d + (eff_d - cur_d) * (s / steps)
+							local px = orig.x + vx * d
+							local py = orig.y + vy * d
+							proj[#proj + 1] = Vector(px, py, H.ground_z(px, py, gz) + 12)
+						end
+						end_pt = proj[#proj]
+					end
+				end
+			elseif state.orb.velocity and rem > 0.05 then
+				local vx, vy, vl = H.norm2d(state.orb.velocity.x, state.orb.velocity.y)
+				if vl > 10 then
+					local rem_d = math.min(950, (state.orb.speed or 750) * rem)
+					for s = 1, 4 do
+						local d = rem_d * (s / 4)
+						local px = o_pos.x + vx * d
+						local py = o_pos.y + vy * d
+						proj[#proj + 1] = Vector(px, py, H.ground_z(px, py, gz) + 12)
+					end
+					end_pt = proj[#proj]
+				end
+			end
+			if #proj >= 2 then
+				R.draw_clipped_world_path(proj, Color(o_col.r, o_col.g, o_col.b, 85), 1.3, scr, now)
+			end
+			if end_pt then
+				local e_sp, e_vis = Render.WorldToScreen(end_pt)
+				if e_vis and not R.is_in_minimap(e_sp, scr, now) then
+					Render.Circle(e_sp, 8, Color(o_col.r, o_col.g, o_col.b, 155), 1.5, 0, 1.0, false, 16)
+				end
+			end
+
+			R.draw_world_ring(Vector(o_pos.x, o_pos.y, gz), 145, Color(o_col.r, o_col.g, o_col.b, 125), 1.6, 20, 10, scr, now)
 			if o_vis then
-				Render.Circle(o_sp, 20, Color(0, 0, 0, 135), 4.0, 270, 1.0, true, 28)
+				Render.Circle(o_sp, 20, Color(0, 0, 0, 145), 4.0, 0, 1.0, false, 28)
 				Render.Circle(o_sp, 20, o_col, 2.5, 270, frac, true, 28)
 				local tag = state.orb.is_escape and L("pkp_hud_escape_orb") or L("pkp_hud_orb_tag")
 				local d_txt = string.format("%.1fs", rem)
-				R.draw_world_pill(o_sp.x, o_sp.y - 34, tag, o_col, R.orb_img, d_txt, o_col)
+				R.draw_world_pill(o_sp.x, o_sp.y - 36, tag, o_col, R.orb_img, d_txt, o_col)
 			end
 		end
 
@@ -13360,6 +13660,7 @@ function H.reset_state()
 	state.pos_hazards_at = 0
 	state.particle_hazards = {}
 	state.wheel_hazards = {}
+	state.orb_particles = {}
 	state.wheel_fallback_pt = nil
 	state.wheel_fallback_until = 0
 	state.storm_ball_units = {}
@@ -14902,6 +15203,7 @@ function script.OnUpdate()
 		state.phase_casts = {}
 		state.anim_threats = {}
 		state.wheel_hazards = {}
+		state.orb_particles = {}
 		state.wheel_fallback_pt = nil
 		state.wheel_fallback_until = 0
 		state.storm_ball_units = {}
@@ -15113,6 +15415,13 @@ function script.OnPrepareUnitOrders(data)
 	if now < state.block_orders_until then return false end
 
 	local ord = data.order
+	if ord == Enum.UnitOrder.DOTA_UNIT_ORDER_VECTOR_TARGET_POSITION
+		and data.ability and Entity.IsAbility(data.ability) and data.position
+		and Ability.GetName(data.ability) == K.SPELLS.orb.ability then
+		state.manual_orb_vec_at = now
+		state.last_orb_vec_end = H.copy_vec(data.position)
+		state.last_orb_is_curved = true
+	end
 	if ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_POSITION
 		or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_TARGET
 		or ord == Enum.UnitOrder.DOTA_UNIT_ORDER_CAST_NO_TARGET then
@@ -15129,6 +15438,10 @@ function script.OnPrepareUnitOrders(data)
 			local aname = Ability.GetName(data.ability)
 			if aname == K.SPELLS.orb.ability then
 				state.manual_orb_cast_at = now
+				if (now - (state.manual_orb_vec_at or 0)) > 0.35 then
+					state.last_orb_is_curved = false
+					state.last_orb_vec_end = nil
+				end
 				local mp = Entity.GetAbsOrigin(me)
 				if mp then
 					local dx, dy, len = H.norm2d(data.position.x - mp.x, data.position.y - mp.y)
@@ -15281,7 +15594,7 @@ function script.OnLinearProjectileCreate(data)
 		local is_vec_o = orb_ab ~= nil and H.has_behavior(orb_ab, Enum.AbilityBehavior.DOTA_ABILITY_BEHAVIOR_VECTOR_TARGETING)
 		local is_curved = (prev and prev.is_curveball == true)
 			or (state.fountain_jaunt ~= nil and state.fountain_jaunt.orb_is_curved == true)
-			or (is_vec_o and (state.last_orb_is_curved == true) and ((now - (state.last_orb_cast_at or 0)) <= 0.85))
+			or (is_vec_o and (state.last_orb_is_curved == true) and ((now - math.max(state.last_orb_cast_at or 0, state.manual_orb_vec_at or 0)) <= 0.85))
 		local raw_life = dist / speed
 		if is_curved then
 			raw_life = math.max(raw_life, is_fj and 4.95 or (is_combo_orb and 3.60 or 4.20))
@@ -15290,16 +15603,23 @@ function script.OnLinearProjectileCreate(data)
 		local is_manual_orb = (prev and prev.is_manual == true)
 			or ((now - (state.manual_orb_cast_at or 0)) <= 0.85)
 			or ((not is_script_orb) and (not is_esc) and (not is_fj) and (not is_combo_orb) and (not is_wave_o))
+		local keep_prev = prev ~= nil and (now - (prev.cast_time or 0)) <= 0.45
+			and ((not data.origin) or (not prev.origin) or H.dist2d(prev.origin, data.origin) <= 320)
 		state.orb = {
 			handle = data.handle,
-			origin = data.origin,
-			pos = data.origin,
-			velocity = data.velocity,
+			origin = (keep_prev and prev.origin) or data.origin,
+			pos = (keep_prev and prev.prt_live and prev.pos) or data.origin,
+			pos_at = (keep_prev and prev.prt_live and prev.pos_at) or now,
+			velocity = (keep_prev and prev.prt_live and prev.velocity) or data.velocity,
+			init_velocity = (prev and prev.init_velocity) or (data.velocity and H.copy_vec(data.velocity) or nil),
+			trail = (keep_prev and prev.trail and #prev.trail > 1) and prev.trail or (data.origin and { H.copy_vec(data.origin) } or nil),
+			prt_index = keep_prev and prev.prt_index or nil,
+			prt_live = keep_prev and prev.prt_live or false,
 			curve_end = (prev and prev.curve_end) or (is_curved and state.last_orb_vec_end and H.copy_vec(state.last_orb_vec_end)) or nil,
 			is_curveball = is_curved,
 			max_dist = dist,
 			speed = speed,
-			cast_time = now,
+			cast_time = (keep_prev and prev.cast_time) or now,
 			max_life = raw_life,
 			is_escape = is_esc,
 			is_wave_clear = is_wave_o,
@@ -15625,14 +15945,55 @@ end
 
 function script.OnParticleCreate(data)
 	if not ui.enable:Get() or not data then return end
+	local pname = (data.fullName or data.name or ""):lower()
+	if pname == "" then return end
+
+	if data.index and ((ui.vis_orb and ui.vis_orb:Get()) or state.orb ~= nil)
+		and pname:find("illusory_orb", 1, true)
+		and not pname:find("end", 1, true) and not pname:find("hit", 1, true)
+		and not pname:find("impact", 1, true) and not pname:find("explod", 1, true)
+		and not pname:find("death", 1, true) and not pname:find("cast", 1, true)
+		and not pname:find("destroy", 1, true) and not pname:find("jaunt", 1, true)
+		and not pname:find("damage", 1, true) then
+		local me = H.get_me()
+		if me then
+			local enemy_owned = (data.entity and Entity.IsEntity(data.entity) and not Entity.IsSameTeam(me, data.entity))
+				or (data.entityForModifiers and Entity.IsEntity(data.entityForModifiers) and not Entity.IsSameTeam(me, data.entityForModifiers))
+			if not enemy_owned then
+				local now = H.now()
+				for k, v in pairs(state.orb_particles) do
+					if (now - (v.created_t or 0)) > 6.5 then
+						state.orb_particles[k] = nil
+					end
+				end
+				local raw_p = data.position
+				local valid_p = (raw_p and (math.abs(raw_p.x) > 50 or math.abs(raw_p.y) > 50)) and H.copy_vec(raw_p) or nil
+				local mp = Entity.GetAbsOrigin(me)
+				local ref = (state.orb and (state.orb.pos or state.orb.origin)) or mp
+				if (not valid_p) or (not ref) or H.dist2d(ref, valid_p) <= 480 then
+					state.orb_particles[data.index] = {
+						created_t = now,
+						cp = nil,
+						cand = valid_p and { [0] = H.copy_vec(valid_p) } or {},
+						last_pos = valid_p,
+						last_t = now,
+						vel_pos = valid_p,
+						vel_t = now,
+					}
+					if state.orb and not state.orb.prt_index then
+						state.orb.prt_index = data.index
+					end
+				end
+			end
+		end
+	end
+
 	local want_pos = (ui.pos_threat_blink and ui.pos_threat_blink:Get()) or (ui.pos_anti_cluster_rift and ui.pos_anti_cluster_rift:Get())
 	local want_dodge = ui.auto_dodge and ui.auto_dodge:Get()
 	local want_wheel = want_dodge and ui.dodge_turn_wheel and ui.dodge_turn_wheel:Get()
 	if (not want_pos) and (not want_dodge) then
 		return
 	end
-	local pname = (data.fullName or data.name or ""):lower()
-	if pname == "" then return end
 
 	local matched_wheel = want_wheel and pname:find("ringmaster_wheel", 1, true)
 		and not pname:find("cast", 1, true) and not pname:find("proj", 1, true)
@@ -15771,6 +16132,9 @@ end
 
 function script.OnParticleUpdate(data)
 	if not data or not data.index then return end
+	if state.orb_particles and state.orb_particles[data.index] then
+		H.handle_orb_particle_update(data.index, data.controlPoint, data.position, H.now())
+	end
 	local wh = state.wheel_hazards[data.index]
 	local pd = state.particle_dodges[data.index]
 	if (not wh) and (not pd or pd.pos) then return end
@@ -15788,6 +16152,20 @@ function script.OnParticleUpdate(data)
 	if pd and not pd.pos then
 		pd.pos = H.copy_vec(p)
 	end
+end
+
+function script.OnParticleUpdateEntity(data)
+	if not data or not data.index then return end
+	if not (state.orb_particles and state.orb_particles[data.index]) then return end
+	local p = data.position or (data.entity and Entity.IsEntity(data.entity) and Entity.GetAbsOrigin(data.entity))
+	if p then
+		H.handle_orb_particle_update(data.index, data.controlPoint, p, H.now())
+	end
+end
+
+function script.OnParticleDestroy(data)
+	if not data or not data.index or not state.orb_particles then return end
+	state.orb_particles[data.index] = nil
 end
 
 pcall(H.migrate_escape_items_once)
