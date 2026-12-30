@@ -1,3 +1,10 @@
+[v3.8.38]
+ru:
+- Фикс доджера: отложенный сидстеп больше не глушит остальные угрозы под Phase Shift и не режет ping, мгновенная очистка сбитых линейных снарядов, сохранение серверного maxImpactTime, фикс двойного таймера Centaur Hoof Stomp, 64-битный H.has_behavior и прямые проверки API без защитных обёрток
+- Stifling Dagger (Phantom Assassin) и Sacred Arrow (Mirana) переданы встроенному доджеру Umbrella
+en:
+- Dodger fixes: deferred sidestepping no longer starves Phase Shift checks or trims ping, immediate dead linear projectile cleanup, preserved server maxImpactTime, Centaur Hoof Stomp phase-scan dedupe, 64-bit H.has_behavior and direct API guards
+- Delegated Stifling Dagger (Phantom Assassin) and Sacred Arrow (Mirana) to Umbrella's built-in dodger
 [v3.8.37]
 ru:
 - Обновлено описание (ToolTip) бинда «Харасс без ульта (Poke Combo)»

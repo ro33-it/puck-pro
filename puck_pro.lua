@@ -985,7 +985,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.37",
+	VERSION = "v3.8.38",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -999,13 +999,22 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Обновлено описание (ToolTip) бинда «Харасс без ульта (Poke Combo)» (v3.8.37)",
+			"Фикс доджера (v3.8.38): отложенный сидстеп без блокировки остальных угроз и без урезания ping, очистка пропавших линейных снарядов, сохранение server_max_t, фикс Centaur Hoof Stomp в scan_enemy_casts, 64-битный has_behavior + прямые проверки API, а также передача Stifling Dagger (PA) и Sacred Arrow (Mirana) встроенному доджеру Umbrella",
 		},
 		en = {
-			"Updated tooltip description for Harass Without Ult (Poke Combo) (v3.8.37)",
+			"Dodger fixes (v3.8.38): deferred sidestepping without blocking Phase Shift threats or trimming ping, ghost linear-projectile cleanup, server_max_t preservation, Centaur Hoof Stomp scan dedupe, 64-bit has_behavior + direct API guards, and delegated Stifling Dagger & Sacred Arrow to Umbrella's built-in dodger",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.38",
+			ru = {
+				"Фикс приоритета сидстепа и ping в доджере, очистка мёртвых линейных снарядов, 64-битный has_behavior без защитных обёрток, а также исключение Stifling Dagger (PA) и Sacred Arrow (Mirana) под встроенный доджер Umbrella",
+			},
+			en = {
+				"Fixed sidestep priority & ping lead in Auto Dodge, ghost linear cleanup, 64-bit has_behavior without wrapper guards, and delegated Stifling Dagger & Sacred Arrow to Umbrella's built-in dodger",
+			},
+		},
 		{
 			ver = "v3.8.37",
 			ru = {
@@ -2222,6 +2231,8 @@ local K = {
 		sniper_assassinate = true,
 		sniper_shrapnel = true,
 		sniper_take_aim = true,
+		phantom_assassin_stifling_dagger = true,
+		mirana_arrow = true,
 	},
 
 	DOT_BLINK_MODS = {
@@ -2318,7 +2329,6 @@ local K = {
 		crystal_maiden_crystal_nova = { r = 1050, dir = true },
 		crystal_maiden_frostbite = { r = 720, dir = true },
 		nyx_assassin_impale = { r = 880, dir = true },
-		mirana_arrow = { r = 1450, dir = true },
 		windrunner_shackleshot = { r = 920, dir = true },
 		invoker_tornado = { r = 1500, dir = true },
 		invoker_deafening_blast = { r = 1150, dir = true },
@@ -2443,8 +2453,6 @@ local K = {
 	SIDESTEP_LINEAR_PATTERNS = {
 		"powershot",
 		"impalement",
-		"mirana_arrow",
-		"spell_arrow",
 		"pudge_meathook",
 		"meat_hook",
 		"mars_spear",
@@ -3841,15 +3849,18 @@ function H.same_entity(a, b)
 end
 
 function H.has_behavior(ent, flag)
-	if not ent or not flag then return false end
-	local ok, raw = pcall(Ability.GetBehavior, ent)
-	if not ok or type(raw) ~= "number" then return false end
-	if bit and type(bit.band) == "function" then
-		local ok_b, res_b = pcall(bit.band, raw, flag)
-		if ok_b and type(res_b) == "number" then return res_b ~= 0 end
+	if not ent or type(flag) ~= "number" then return false end
+	if not Ability or type(Ability.GetBehavior) ~= "function" then return false end
+	if Entity and type(Entity.IsAbility) == "function" and not Entity.IsAbility(ent) then return false end
+	local raw = Ability.GetBehavior(ent)
+	if type(raw) ~= "number" then return false end
+	local raw_i = math.floor(raw)
+	local flag_i = math.floor(flag)
+	if _VERSION == "Lua 5.1" and bit and type(bit.band) == "function" then
+		local res_b = bit.band(raw_i, flag_i)
+		return type(res_b) == "number" and res_b ~= 0
 	end
-	local ok2, res = pcall(function() return (raw & flag) ~= 0 end)
-	return ok2 and res == true
+	return (raw_i & flag_i) ~= 0
 end
 
 function H.is_order_for_me(me, data)
@@ -4615,15 +4626,21 @@ function H.is_target_type_allowed(unit)
 end
 
 local function decode_cc_bits(raw_es)
+	if type(raw_es) ~= "number" then return false, false, false end
+	local ms = Enum and Enum.ModifierState
+	if not ms then return false, false, false end
+	local s_bit = type(ms.MODIFIER_STATE_STUNNED) == "number" and ms.MODIFIER_STATE_STUNNED or nil
+	local h_bit = type(ms.MODIFIER_STATE_HEXED) == "number" and ms.MODIFIER_STATE_HEXED or nil
+	local r_bit = type(ms.MODIFIER_STATE_ROOTED) == "number" and ms.MODIFIER_STATE_ROOTED or nil
 	local n = math.floor(raw_es)
 	if bit and type(bit.band) == "function" and type(bit.rshift) == "function" then
-		return bit.band(bit.rshift(n, Enum.ModifierState.MODIFIER_STATE_STUNNED), 1) ~= 0,
-			bit.band(bit.rshift(n, Enum.ModifierState.MODIFIER_STATE_HEXED), 1) ~= 0,
-			bit.band(bit.rshift(n, Enum.ModifierState.MODIFIER_STATE_ROOTED), 1) ~= 0
+		return (s_bit ~= nil and bit.band(bit.rshift(n, s_bit), 1) ~= 0) or false,
+			(h_bit ~= nil and bit.band(bit.rshift(n, h_bit), 1) ~= 0) or false,
+			(r_bit ~= nil and bit.band(bit.rshift(n, r_bit), 1) ~= 0) or false
 	end
-	return ((n >> Enum.ModifierState.MODIFIER_STATE_STUNNED) & 1) ~= 0,
-		((n >> Enum.ModifierState.MODIFIER_STATE_HEXED) & 1) ~= 0,
-		((n >> Enum.ModifierState.MODIFIER_STATE_ROOTED) & 1) ~= 0
+	return (s_bit ~= nil and ((n >> s_bit) & 1) ~= 0) or false,
+		(h_bit ~= nil and ((n >> h_bit) & 1) ~= 0) or false,
+		(r_bit ~= nil and ((n >> r_bit) & 1) ~= 0) or false
 end
 
 function H.update_enemies(me, now)
@@ -4769,12 +4786,10 @@ function H.update_enemies(me, now)
 						end
 						local raw_es = Modifier.GetState(m)
 						if type(raw_es) == "number" and raw_es ~= 0 then
-							local ok_st, m_stun, m_hex, m_root = pcall(decode_cc_bits, raw_es)
-							if ok_st then
-								if m_hex then is_hex = true end
-								if (m_stun or m_hex) and die_t > hard_end then hard_end = die_t end
-								if (m_stun or m_hex or m_root) and die_t > cc_end then cc_end = die_t end
-							end
+							local m_stun, m_hex, m_root = decode_cc_bits(raw_es)
+							if m_hex then is_hex = true end
+							if (m_stun or m_hex) and die_t > hard_end then hard_end = die_t end
+							if (m_stun or m_hex or m_root) and die_t > cc_end then cc_end = die_t end
 						end
 					end
 				end
@@ -4799,9 +4814,10 @@ function H.update_enemies(me, now)
 					lotus = true
 					reflect_end = math.max(reflect_end, now + 0.5)
 				end
-				if tr.immune and bkb_end <= now and NPC.GetStatesDuration then
-					local ok_sd, st_d = pcall(NPC.GetStatesDuration, u, K.IMMUNE_STATE_MAP)
-					if ok_sd and type(st_d) == "table" then
+				if tr.immune and bkb_end <= now and NPC and type(NPC.GetStatesDuration) == "function"
+					and type(K.IMMUNE_STATE_MAP) == "table" and Entity.IsEntity(u) then
+					local st_d = NPC.GetStatesDuration(u, K.IMMUNE_STATE_MAP)
+					if type(st_d) == "table" then
 						local d1 = st_d[Enum.ModifierState.MODIFIER_STATE_DEBUFF_IMMUNE] or 0
 						local d2 = st_d[Enum.ModifierState.MODIFIER_STATE_MAGIC_IMMUNE] or 0
 						local max_imm = math.max(type(d1) == "number" and d1 or 0, type(d2) == "number" and d2 or 0)
@@ -7858,14 +7874,16 @@ function H.start_fountain_jaunt(me, now)
 	local sent, sent_ent, used_pos = H.cast_order(me, "orb", nil, cast_pos, true, vec_end)
 	if sent then
 		H.begin_pending_cast(me, "orb", sent_ent, nil, used_pos, now, false)
-		local ok_b, raw_behav = pcall(Ability.GetBehavior, orb)
+		local raw_behav = (orb and Entity.IsAbility(orb) and Ability and type(Ability.GetBehavior) == "function")
+			and Ability.GetBehavior(orb) or nil
+		local behav_str = (raw_behav ~= nil) and tostring(raw_behav) or "nil"
 		local cp_log = used_pos or cast_pos
 		if is_vec and vec_end then
 			H.dbg(string.format("Fountain-Jaunt: is_vec=true behav=%s ang=%.2f cast=(%.0f,%.0f) vec=(%.0f,%.0f)",
-				ok_b and tostring(raw_behav) or "err", curve_ang, cp_log.x, cp_log.y, vec_end.x, vec_end.y))
+				behav_str, curve_ang, cp_log.x, cp_log.y, vec_end.x, vec_end.y))
 		else
 			H.dbg(string.format("Fountain-Jaunt: is_vec=false behav=%s cast=(%.0f,%.0f) vec=nil",
-				ok_b and tostring(raw_behav) or "err", cp_log.x, cp_log.y))
+				behav_str, cp_log.x, cp_log.y))
 		end
 		return true
 	end
@@ -8549,15 +8567,15 @@ function H.score_position(me, pt, target, tp, esc_pos, now, opts)
 		elseif dz <= -60 then
 			score = score - 95
 		end
-		if Trees and type(Trees.InRadius) == "function" then
-			local ok_t, tlist = pcall(Trees.InRadius, pt, 240, true)
-			if ok_t and type(tlist) == "table" then
+		if pt ~= nil and Trees and type(Trees.InRadius) == "function" then
+			local tlist = Trees.InRadius(pt, 240, true)
+			if type(tlist) == "table" then
 				if #tlist >= 2 then
 					score = score + 145
 					if tags then tags.trees = true end
 				end
-			elseif not ok_t then
-				H.dbg_throttled("trees_api_err", 10.0, "Pos [HG/Fog]: Trees.InRadius error: " .. tostring(tlist))
+			else
+				H.dbg_throttled("trees_api_err", 10.0, "Pos [HG/Fog]: Trees.InRadius returned " .. type(tlist))
 			end
 		else
 			H.dbg_throttled("trees_api_miss", 15.0, "Pos [HG/Fog]: Trees.InRadius unavailable in API")
@@ -11138,6 +11156,108 @@ function H.cast_angle_ok(unit, mp, d, dir, min_cos)
 	return H.is_facing_pos(unit, mp, req)
 end
 
+local function classify_enemy_cast_impl(ab)
+	if not ab or not Ability then return false end
+	if Entity and type(Entity.IsAbility) == "function" and not Entity.IsAbility(ab) then
+		return false
+	end
+	local eb = Enum and Enum.AbilityBehavior or nil
+	if eb then
+		if (eb.DOTA_ABILITY_BEHAVIOR_PASSIVE and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_PASSIVE))
+			or (eb.DOTA_ABILITY_BEHAVIOR_TOGGLE and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_TOGGLE))
+			or (eb.DOTA_ABILITY_BEHAVIOR_AURA and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_AURA))
+			or (eb.DOTA_ABILITY_BEHAVIOR_HIDDEN and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_HIDDEN)) then
+			return false
+		end
+	end
+
+	if Enum and Enum.TargetTeam and type(Ability.GetTargetTeam) == "function" then
+		local tt = Ability.GetTargetTeam(ab)
+		if tt ~= nil and tt == Enum.TargetTeam.DOTA_UNIT_TARGET_TEAM_FRIENDLY then
+			return false
+		end
+	end
+
+	local hostile = false
+	if type(Ability.GetDamageType) == "function" then
+		local dt = Ability.GetDamageType(ab)
+		if type(dt) == "number" and dt > 0 then
+			hostile = true
+		end
+	end
+	if (not hostile) and type(Ability.GetDamage) == "function" then
+		local dmg = Ability.GetDamage(ab)
+		if type(dmg) == "number" and dmg > 0 then
+			hostile = true
+		end
+	end
+	if (not hostile) and type(Ability.GetLevelSpecialValueFor) == "function" then
+		local check_keys = {
+			"damage", "impact_damage", "stun_duration", "root_duration",
+			"silence_duration", "engorge_damage", "pull_damage", "burst_damage", "fear_duration",
+		}
+		for i = 1, #check_keys do
+			local sv = Ability.GetLevelSpecialValueFor(ab, check_keys[i])
+			if type(sv) == "number" and sv > 0 then
+				hostile = true
+				break
+			end
+		end
+	end
+	if not hostile then return false end
+
+	local cast_r = 0
+	if type(Ability.GetCastRange) == "function" then
+		local cr = Ability.GetCastRange(ab)
+		if type(cr) == "number" and cr > 0 then cast_r = cr end
+	end
+	local aoe_r = 0
+	if type(Ability.GetAOERadius) == "function" then
+		local ar = Ability.GetAOERadius(ab)
+		if type(ar) == "number" and ar > 0 then aoe_r = ar end
+	end
+	if aoe_r <= 0 and type(Ability.GetLevelSpecialValueFor) == "function" then
+		local r_keys = { "radius", "impact_radius", "damage_radius", "strike_radius", "tentacle_range", "distance", "range" }
+		for i = 1, #r_keys do
+			local sv = Ability.GetLevelSpecialValueFor(ab, r_keys[i])
+			if type(sv) == "number" and sv > aoe_r and sv <= 1500 then
+				aoe_r = sv
+			end
+		end
+	end
+
+	local is_no_target = eb and eb.DOTA_ABILITY_BEHAVIOR_NO_TARGET and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_NO_TARGET)
+	local r, dir
+	if is_no_target then
+		r = H.clamp(math.max(aoe_r, cast_r, 340) + 60, 320, 1250)
+		dir = false
+	else
+		r = H.clamp(math.max(cast_r + math.min(aoe_r, 350), aoe_r + 150, 480) + 80, 420, 1450)
+		dir = true
+	end
+
+	local delay = nil
+	if type(Ability.GetLevelSpecialValueFor) == "function" then
+		local d_keys = { "projectile_travel_time", "delay", "impact_delay" }
+		for i = 1, #d_keys do
+			local sv = Ability.GetLevelSpecialValueFor(ab, d_keys[i])
+			if type(sv) == "number" and sv > 0.15 and sv <= 2.5 then
+				delay = sv
+				break
+			end
+		end
+	end
+
+	return {
+		r = r,
+		dir = dir,
+		delay = delay,
+		aoe_r = (aoe_r > 0 and (aoe_r + 45) or 300),
+		min_cos = (aoe_r >= 220 and 0.45 or nil),
+		dynamic = true,
+	}
+end
+
 -- Dynamic unknown-spell classifier with memoized cache and blacklist (handles future/new Dota 2 heroes automatically)
 function H.classify_enemy_cast(ab, aname)
 	if not ab or not aname or aname == "" then return nil end
@@ -11151,103 +11271,7 @@ function H.classify_enemy_cast(ab, aname)
 		return cached or nil
 	end
 
-	local ok_cls, res = pcall(function()
-		local eb = Enum.AbilityBehavior
-		if eb then
-			if (eb.DOTA_ABILITY_BEHAVIOR_PASSIVE and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_PASSIVE))
-				or (eb.DOTA_ABILITY_BEHAVIOR_TOGGLE and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_TOGGLE))
-				or (eb.DOTA_ABILITY_BEHAVIOR_AURA and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_AURA))
-				or (eb.DOTA_ABILITY_BEHAVIOR_HIDDEN and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_HIDDEN)) then
-				return false
-			end
-		end
-
-		if Enum.TargetTeam and Ability.GetTargetTeam then
-			local ok_tt, tt = pcall(Ability.GetTargetTeam, ab)
-			if ok_tt and tt == Enum.TargetTeam.DOTA_UNIT_TARGET_TEAM_FRIENDLY then
-				return false
-			end
-		end
-
-		local hostile = false
-		if Ability.GetDamageType then
-			local ok_dt, dt = pcall(Ability.GetDamageType, ab)
-			if ok_dt and type(dt) == "number" and dt > 0 then
-				hostile = true
-			end
-		end
-		if (not hostile) and Ability.GetDamage then
-			local ok_d, dmg = pcall(Ability.GetDamage, ab)
-			if ok_d and type(dmg) == "number" and dmg > 0 then
-				hostile = true
-			end
-		end
-		if not hostile then
-			local check_keys = {
-				"damage", "impact_damage", "stun_duration", "root_duration",
-				"silence_duration", "engorge_damage", "pull_damage", "burst_damage", "fear_duration",
-			}
-			for i = 1, #check_keys do
-				local ok_sv, sv = pcall(Ability.GetLevelSpecialValueFor, ab, check_keys[i])
-				if ok_sv and type(sv) == "number" and sv > 0 then
-					hostile = true
-					break
-				end
-			end
-		end
-		if not hostile then return false end
-
-		local cast_r = 0
-		if Ability.GetCastRange then
-			local ok_cr, cr = pcall(Ability.GetCastRange, ab)
-			if ok_cr and type(cr) == "number" and cr > 0 then cast_r = cr end
-		end
-		local aoe_r = 0
-		if Ability.GetAOERadius then
-			local ok_ar, ar = pcall(Ability.GetAOERadius, ab)
-			if ok_ar and type(ar) == "number" and ar > 0 then aoe_r = ar end
-		end
-		if aoe_r <= 0 then
-			local r_keys = { "radius", "impact_radius", "damage_radius", "strike_radius", "tentacle_range", "distance", "range" }
-			for i = 1, #r_keys do
-				local ok_sv, sv = pcall(Ability.GetLevelSpecialValueFor, ab, r_keys[i])
-				if ok_sv and type(sv) == "number" and sv > aoe_r and sv <= 1500 then
-					aoe_r = sv
-				end
-			end
-		end
-
-		local is_no_target = eb and eb.DOTA_ABILITY_BEHAVIOR_NO_TARGET and H.has_behavior(ab, eb.DOTA_ABILITY_BEHAVIOR_NO_TARGET)
-		local r, dir
-		if is_no_target then
-			r = H.clamp(math.max(aoe_r, cast_r, 340) + 60, 320, 1250)
-			dir = false
-		else
-			r = H.clamp(math.max(cast_r + math.min(aoe_r, 350), aoe_r + 150, 480) + 80, 420, 1450)
-			dir = true
-		end
-
-		local delay = nil
-		local d_keys = { "projectile_travel_time", "delay", "impact_delay" }
-		for i = 1, #d_keys do
-			local ok_sv, sv = pcall(Ability.GetLevelSpecialValueFor, ab, d_keys[i])
-			if ok_sv and type(sv) == "number" and sv > 0.15 and sv <= 2.5 then
-				delay = sv
-				break
-			end
-		end
-
-		return {
-			r = r,
-			dir = dir,
-			delay = delay,
-			aoe_r = (aoe_r > 0 and (aoe_r + 45) or 300),
-			min_cos = (aoe_r >= 220 and 0.45 or nil),
-			dynamic = true,
-		}
-	end)
-
-	local final = (ok_cls and res) or false
+	local final = classify_enemy_cast_impl(ab) or false
 	state.dynamic_cast_cache[aname] = final
 	return final or nil
 end
@@ -11299,9 +11323,9 @@ function H.register_sk_burrow(me, mp, sk, now, reason)
 	local has_scepter = (NPC.HasScepter and NPC.HasScepter(sk)) == true
 	local ab = NPC.GetAbility and NPC.GetAbility(sk, "sandking_burrowstrike") or nil
 	local ab_range = 0
-	if ab and Ability.GetCastRange then
-		local ok_r, rv = pcall(Ability.GetCastRange, ab)
-		if ok_r and type(rv) == "number" and rv > 100 then ab_range = rv end
+	if ab and Entity.IsAbility(ab) and Ability and type(Ability.GetCastRange) == "function" then
+		local rv = Ability.GetCastRange(ab)
+		if type(rv) == "number" and rv > 100 then ab_range = rv end
 	end
 	if ab_range <= 0 then ab_range = has_scepter and 1200 or 775 end
 	local speed = has_scepter and 3000 or 2000
@@ -11476,31 +11500,35 @@ function H.scan_enemy_casts(me, mp, now)
 					local ab = NPC.GetAbilityByIndex(h, idx)
 					if ab and Ability.IsInAbilityPhase(ab) then
 						local aname = Ability.GetName(ab)
-						local info = H.classify_enemy_cast(ab, aname)
-						if info and d_enemy <= (info.r + 120) then
-							local key = tostring(Entity.GetIndex(h)) .. "_" .. aname
-							seen[key] = true
-							local rec = state.phase_casts[key]
-							if not rec then
-								local raw_cp = Ability.GetCastPoint(ab) or 0.30
-								local cp = math.max(0.04, raw_cp * (raw_cp <= 0.28 and 0.72 or 0.85))
-								local delay = (info.delay and info.delay > 0.15) and info.delay or 0
-								state.phase_casts[key] = {
-									unit = h,
-									ab = ab,
-									ab_name = aname,
-									radius = info.r,
-									dir = info.dir,
-									min_cos = info.min_cos,
-									raw_cp = raw_cp,
-									delay = delay,
-									aoe_r = info.aoe_r or 310,
-									hold_dur = info.hold_dur,
-									started_at = now,
-									hit_time = now + cp + delay,
-								}
-								H.dbg_throttled("dodge_cast_" .. aname, 0.4,
-									"Dodger scan cast: " .. tostring(aname) .. (info.dynamic and " [dyn]" or "") .. " d=" .. tostring(math.floor(d_enemy)) .. (delay > 0 and (" delay=" .. string.format("%.2f", delay)) or ""))
+						if aname == "centaur_hoof_stomp" then
+							H.register_centaur_stomp(me, mp, h, now, nil, "phase")
+						else
+							local info = H.classify_enemy_cast(ab, aname)
+							if info and d_enemy <= (info.r + 120) then
+								local key = tostring(Entity.GetIndex(h)) .. "_" .. aname
+								seen[key] = true
+								local rec = state.phase_casts[key]
+								if not rec then
+									local raw_cp = Ability.GetCastPoint(ab) or 0.30
+									local cp = math.max(0.04, raw_cp * (raw_cp <= 0.28 and 0.72 or 0.85))
+									local delay = (info.delay and info.delay > 0.15) and info.delay or 0
+									state.phase_casts[key] = {
+										unit = h,
+										ab = ab,
+										ab_name = aname,
+										radius = info.r,
+										dir = info.dir,
+										min_cos = info.min_cos,
+										raw_cp = raw_cp,
+										delay = delay,
+										aoe_r = info.aoe_r or 310,
+										hold_dur = info.hold_dur,
+										started_at = now,
+										hit_time = now + cp + delay,
+									}
+									H.dbg_throttled("dodge_cast_" .. aname, 0.4,
+										"Dodger scan cast: " .. tostring(aname) .. (info.dynamic and " [dyn]" or "") .. " d=" .. tostring(math.floor(d_enemy)) .. (delay > 0 and (" delay=" .. string.format("%.2f", delay)) or ""))
+								end
 							end
 						end
 					end
@@ -11625,15 +11653,15 @@ function H.is_sidestep_linear(name, rad)
 	return (type(rad) == "number" and rad > 0 and rad <= 185)
 end
 
-function H.try_sidestep_line(me, mp, origin, dir, proj_rad, hull, eta, now, label)
-	if not ui.dodge_sidestep or not ui.dodge_sidestep:Get() then return false end
-	if not origin or not dir then return false end
+local function plan_sidestep_line(me, mp, origin, dir, proj_rad, hull, eta, min_rem)
+	if not ui.dodge_sidestep or not ui.dodge_sidestep:Get() then return false, nil, 0 end
+	if not origin or not dir then return false, nil, 0 end
 	if H.is_phased(me) or H.is_self_cycloned(me) or H.is_hero_channelling(me)
 		or H.is_rooted_or_leashed(me) or H.is_hard_disabled(me, false) or state.pending_cast then
-		return false
+		return false, nil, 0
 	end
 	local lx, ly, ll = H.norm2d(dir.x, dir.y)
-	if ll < 0.01 then return false end
+	if ll < 0.01 then return false, nil, 0 end
 
 	local dx, dy = mp.x - origin.x, mp.y - origin.y
 	local proj_len = math.max(0, dx * lx + dy * ly)
@@ -11643,7 +11671,7 @@ function H.try_sidestep_line(me, mp, origin, dir, proj_rad, hull, eta, now, labe
 	local perp_d = math.sqrt(vx * vx + vy * vy)
 	local real_hull = (NPC.GetHullRadius(me) or 24)
 	local need_r = (proj_rad or 130) + real_hull + 20
-	if perp_d >= need_r then return false end
+	if perp_d >= need_r then return false, nil, 0 end
 
 	local ms = math.max(220, NPC.GetMoveSpeed(me) or 320)
 	local ux, uy
@@ -11660,10 +11688,11 @@ function H.try_sidestep_line(me, mp, origin, dir, proj_rad, hull, eta, now, labe
 		end
 	end
 
+	local rem_guard = (min_rem ~= nil) and min_rem or (0.10 + H.ping())
 	local need_walk = math.max(60, need_r - perp_d)
-	local walk_t = (need_walk / ms) + 0.07 + H.ping()
-	if walk_t > (eta or 0) + 0.04 then
-		return false
+	local walk_t = (need_walk / ms) + 0.12 + H.ping()
+	if walk_t > ((eta or 0) - rem_guard) then
+		return false, nil, walk_t
 	end
 
 	local step_d = need_walk + 35
@@ -11671,13 +11700,18 @@ function H.try_sidestep_line(me, mp, origin, dir, proj_rad, hull, eta, now, labe
 	local dst = H.find_traversable_near(mp, raw_pt, 160)
 	if not dst or H.dist2d(mp, dst) < 45 then
 		local alt_walk = need_r + perp_d
-		if ((alt_walk / ms) + 0.07 + H.ping()) <= (eta or 0) + 0.04 then
+		if ((alt_walk / ms) + 0.12 + H.ping()) <= ((eta or 0) - rem_guard) then
 			local alt_raw = Vector(mp.x - ux * (alt_walk + 35), mp.y - uy * (alt_walk + 35), mp.z)
 			dst = H.find_traversable_near(mp, alt_raw, 160)
 		end
 	end
-	if not dst or H.dist2d(mp, dst) < 45 then return false end
+	if not dst or H.dist2d(mp, dst) < 45 then return false, nil, walk_t end
+	return true, dst, walk_t
+end
 
+function H.try_sidestep_line(me, mp, origin, dir, proj_rad, hull, eta, now, label)
+	local ok, dst, walk_t = plan_sidestep_line(me, mp, origin, dir, proj_rad, hull, eta, 0.08 + H.ping())
+	if not ok or not dst then return false end
 	if (now - (state.last_sidestep_at or 0)) >= 0.09 and H.queue_len() < 5 then
 		NPC.MoveTo(me, dst, false, false, false, false, K.ORDER_ID, false)
 		state.last_sidestep_at = now
@@ -11847,6 +11881,9 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 			else
 				pr.cur_pos = H.extend2d(pr.cur_pos, mp, step)
 				pr.impact_t = now + ((rem_d - step) / pr.speed)
+				if pr.server_max_t and pr.server_max_t > now then
+					pr.impact_t = math.min(pr.impact_t, pr.server_max_t)
+				end
 			end
 		end
 	end
@@ -11875,7 +11912,13 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 							local dist = (lp.max_dist and lp.max_dist > 0) and lp.max_dist or 1600
 							local lp_name = lp.fullName or lp.name or ("linear_" .. tostring(lp.handle))
 							local lp_low = tostring(lp_name):lower()
-							if lp_low:find("assassinate", 1, true) or lp_low:find("crosshair", 1, true) then
+							local is_mirana_arrow = lp_low:find("mirana_arrow", 1, true) ~= nil
+								or lp_low:find("mirana_spell_arrow", 1, true) ~= nil
+								or lp_low:find("spell_arrow", 1, true) ~= nil
+								or (lp.source and Entity.IsEntity(lp.source) and NPC.GetUnitName and NPC.GetUnitName(lp.source) == "npc_dota_hero_mirana") == true
+							if is_mirana_arrow then
+								-- Let Umbrella built-in dodger handle Mirana Sacred Arrow
+							elseif lp_low:find("assassinate", 1, true) or lp_low:find("crosshair", 1, true) then
 								-- Ignore Sniper Assassinate aim/tracer visuals; bullet is tracked via OnProjectile
 							elseif lp_low:find("ringmaster_wheel_projectile", 1, true) and not lp_low:find("dagger", 1, true) then
 								if ui.dodge_turn_wheel and ui.dodge_turn_wheel:Get() then
@@ -11933,13 +11976,14 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 		else
 			local live = live_lp[h]
 			if live and live.position and live.velocity then
+				lp.seen_live = true
 				lp.live_pos = live.position
 				local vlen = live.velocity:Length2D()
 				if vlen > 10 then
 					lp.speed = vlen
 					lp.dir = Vector(live.velocity.x / vlen, live.velocity.y / vlen, 0)
 				end
-			elseif now > (lp.created_t + lp.max_life + 0.3) then
+			elseif (lp.seen_live and (now - lp.created_t) >= 0.08) or (now > (lp.created_t + lp.max_life + 0.3)) then
 				state.linear_projs[h] = nil
 			end
 		end
@@ -12200,8 +12244,10 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 	-- 2. Linear Skillshots (prefer sidestepping laterally on Powershot / Impalement / arrows, falling back to Phase Shift only when genuinely inside hitbox and unable to walk out!)
 	-- Also runs synthetic Sand King Burrowstrike dash entries even if dodge_linear is disabled
 	local lin_dodge_on = ui.dodge_linear:Get()
+	local deferred_sidestep = nil
 	if lin_dodge_on or next(state.linear_projs) ~= nil then
 		local real_hull = NPC.GetHullRadius(me) or 24
+		local lead_ms_only = math.max(0.06, ((ui.dodge_lead_ms:Get() or 110) / 1000.0) * 0.80)
 		for h, lp in pairs(state.linear_projs) do
 			if not (lin_dodge_on or lp.sk_track) then
 				goto continue_lin_dodge
@@ -12228,16 +12274,19 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 					end
 					if angle_ok then
 						local prefer_side = ui.dodge_sidestep and ui.dodge_sidestep:Get() and H.is_sidestep_linear(lp.name, lp.radius)
-						if prefer_side and eta > -0.04 then
-							if eta <= math.max(lead, 0.90) and H.try_sidestep_line(me, mp, cur_pos, lp.dir, lp.radius, hull, eta, now, lp.name) then
-								return true
-							end
-							-- Outside true collision radius (only outer +28 padding touched) -> no Phase Shift needed!
-							if perp_d > (lp.radius + real_hull + 10) then
-								eta = -999
+						local phase_lead = is_burrow and math.max(lead, 0.45) or (prefer_side and (lead_ms_only + H.ping()) or lead)
+						if prefer_side and eta > (phase_lead + 0.04) then
+							if (not deferred_sidestep) and (not in_active_action or eta <= 0.65) and eta <= math.max(lead, 0.90) then
+								local ok_ss, ss_dst, ss_walk_t = plan_sidestep_line(me, mp, cur_pos, lp.dir, lp.radius, hull, eta, phase_lead)
+								if ok_ss and ss_dst then
+									deferred_sidestep = { dst = ss_dst, eta = eta, walk_t = ss_walk_t, label = lp.name }
+								end
 							end
 						end
-						local phase_lead = is_burrow and math.max(lead, 0.45) or (prefer_side and (lead * 0.80) or lead)
+						-- Outside true collision radius (only outer +28 padding touched) -> no Phase Shift needed!
+						if prefer_side and perp_d > (lp.radius + real_hull + 10) then
+							eta = -999
+						end
 						if eta <= phase_lead and eta >= -0.04 then
 							local hold_pad = is_burrow and math.min(0.55, math.max(0.32, (center_dist / math.max(1, lp.speed)) + 0.18)) or 0.25
 							if H.trigger_dodge(me, mp, eta, hold_pad, "Linear skillshot (" .. tostring(lp.name) .. ")", true, now, allow_phase) then
@@ -12279,8 +12328,11 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 								local perp_d = H.point_to_segment_dist2d(mp, etr.pos, end_p)
 								if perp_d <= (145 + hull) then
 									local est_eta = math.max(0.18, ch_rem + (d / 3000))
-									if H.try_sidestep_line(me, mp, etr.pos, fwd, 130, hull, est_eta, now, "windrunner_powershot") then
-										return true
+									if not deferred_sidestep and (not in_active_action) then
+										local ok_ss, ss_dst, ss_walk_t = plan_sidestep_line(me, mp, etr.pos, fwd, 130, hull, est_eta, 0.08 + H.ping())
+										if ok_ss and ss_dst then
+											deferred_sidestep = { dst = ss_dst, eta = est_eta, walk_t = ss_walk_t, label = "windrunner_powershot" }
+										end
 									end
 								end
 							end
@@ -12395,6 +12447,16 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 				end
 			end
 		end
+	end
+
+	if deferred_sidestep and deferred_sidestep.dst then
+		if (now - (state.last_sidestep_at or 0)) >= 0.09 and H.queue_len() < 5 then
+			NPC.MoveTo(me, deferred_sidestep.dst, false, false, false, false, K.ORDER_ID, false)
+			state.last_sidestep_at = now
+			H.dbg_throttled("dodge_sidestep_" .. tostring(deferred_sidestep.label or "line"), 0.55,
+				string.format("Auto Sidestep [%s]: eta=%.2fs walk=%.2fs", tostring(deferred_sidestep.label or "line"), deferred_sidestep.eta or 0, deferred_sidestep.walk_t or 0))
+		end
+		return true
 	end
 
 	return false
@@ -13477,9 +13539,10 @@ function H.check_builtin_puck_conflict(now)
 			or Menu.Find("Heroes", "Hero List", "Puck", "Main Settings", "Hero Settings", "Включить")
 	end
 	local on = false
-	if state.builtin_puck_widget and type(state.builtin_puck_widget.Get) == "function" then
-		local ok_g, val = pcall(function() return state.builtin_puck_widget:Get() end)
-		on = ok_g and (val == true)
+	local w = state.builtin_puck_widget
+	if w ~= nil and type(w.Get) == "function" then
+		local val = w:Get()
+		on = (val == true)
 	end
 	state.builtin_puck_conflict = on
 	return on
@@ -14145,10 +14208,10 @@ function H.upd_validate_script(body, target_ver)
 		H.upd_log("Update validate failed: missing 'return script' at EOF")
 		return false
 	end
-	if type(load) == "function" then
-		local ok_p, chunk, lerr = pcall(load, body, "puck_pro_upd", "t")
-		if not ok_p or not chunk then
-			H.upd_log("Update validate failed: Lua syntax error: " .. tostring(lerr or chunk))
+	if type(load) == "function" and type(body) == "string" then
+		local chunk, lerr = load(body, "puck_pro_upd", "t")
+		if not chunk then
+			H.upd_log("Update validate failed: Lua syntax error: " .. tostring(lerr))
 			return false
 		end
 	end
@@ -14186,31 +14249,38 @@ function H.migrate_escape_items_once()
 	if not ui.escape_items then return end
 	local done = tostring(H.upd_kv_get("esc_mig_375", "") or "")
 	if done == "1" then return end
+	if type(ui.escape_items.ListEnabled) ~= "function" or type(ui.escape_items.Set) ~= "function" then return end
 	local enabled = ui.escape_items:ListEnabled() or {}
 	if #enabled == 0 then
-		for _, id in ipairs(K.ESCAPE_ITEMS_ORDER) do
-			local d = K.ITEMS[id]
-			if d then ui.escape_items:Set(d.menu, true) end
+		for _, id in ipairs(K.ESCAPE_ITEMS_ORDER or {}) do
+			local d = K.ITEMS and K.ITEMS[id]
+			if d and d.menu then ui.escape_items:Set(d.menu, true) end
 		end
 	else
-		ui.escape_items:Set(K.ITEMS.caduceus.menu, true)
-		ui.escape_items:Set(K.ITEMS.crellas_crozier.menu, true)
+		if K.ITEMS and K.ITEMS.caduceus and K.ITEMS.caduceus.menu then
+			ui.escape_items:Set(K.ITEMS.caduceus.menu, true)
+		end
+		if K.ITEMS and K.ITEMS.crellas_crozier and K.ITEMS.crellas_crozier.menu then
+			ui.escape_items:Set(K.ITEMS.crellas_crozier.menu, true)
+		end
 	end
 	H.upd_kv_set("esc_mig_375", "1")
 end
 
 -- One-time config migration so Dream Coil is disabled by default in Auto Interrupt (user opt-in only).
 function H.migrate_interrupt_coil_once()
-	if not ui.interrupt_tools then return end
+	if not ui.interrupt_tools or type(ui.interrupt_tools.Set) ~= "function" then return end
 	local done = tostring(H.upd_kv_get("mig_int_coil_382", "") or "")
 	if done == "1" then return end
-	ui.interrupt_tools:Set(K.SPELLS.coil.menu, false)
+	if K.SPELLS and K.SPELLS.coil and K.SPELLS.coil.menu then
+		ui.interrupt_tools:Set(K.SPELLS.coil.menu, false)
+	end
 	H.upd_kv_set("mig_int_coil_382", "1")
 end
 
 -- One-time config migration so the old 50% untouched default lowers to 25% (user custom values are preserved).
 function H.migrate_exit_hp_385()
-	if not ui.elusive_exit_hp then return end
+	if not ui.elusive_exit_hp or type(ui.elusive_exit_hp.Get) ~= "function" or type(ui.elusive_exit_hp.Set) ~= "function" then return end
 	local done = tostring(H.upd_kv_get("mig_exit_hp_385", "") or "")
 	if done == "1" then return end
 	if ui.elusive_exit_hp:Get() == 50 then
@@ -15814,6 +15884,12 @@ function script.OnProjectile(data)
 
 	local ab_name = (data.ability and Entity.IsEntity(data.ability) and Ability.GetName and Ability.GetName(data.ability)) or ""
 	local pname = tostring(data.fullName or data.name or ""):lower()
+	local is_pa_src = (data.source and Entity.IsEntity(data.source) and (NPC.GetUnitName and NPC.GetUnitName(data.source) == "npc_dota_hero_phantom_assassin")) == true
+	if ab_name == "phantom_assassin_stifling_dagger"
+		or (pname:find("stifling_dagger", 1, true) ~= nil)
+		or ((not data.isAttack) and is_pa_src) then
+		return
+	end
 	local is_sniper_src = (data.source and Entity.IsEntity(data.source) and (NPC.GetUnitName and NPC.GetUnitName(data.source) == "npc_dota_hero_sniper")) == true
 	local is_assassinate = (ab_name == "sniper_assassinate")
 		or (pname:find("assassinate", 1, true) ~= nil)
@@ -15839,14 +15915,16 @@ function script.OnProjectile(data)
 	end
 
 	local fog_unknown = false
-	local impact_t, max_impact_t
+	local impact_t, max_impact_t, server_max_t
 	if src_pos then
 		local dist = H.dist2d(src_pos, mp)
 		impact_t = now + (dist / speed)
 		if (not is_assassinate) and data.maxImpactTime and data.maxImpactTime > now and (data.maxImpactTime - now) < 6.0 then
+			server_max_t = data.maxImpactTime
 			impact_t = math.min(impact_t, data.maxImpactTime)
 		end
 	elseif data.maxImpactTime and data.maxImpactTime > now and (data.maxImpactTime - now) < 6.0 then
+		server_max_t = data.maxImpactTime
 		impact_t = data.maxImpactTime
 	else
 		fog_unknown = true
@@ -15865,6 +15943,7 @@ function script.OnProjectile(data)
 		is_assassinate = is_assassinate,
 		fog_unknown = fog_unknown,
 		max_impact_t = max_impact_t,
+		server_max_t = server_max_t,
 		dodgeable = data.dodgeable ~= false,
 		created_t = now,
 		cur_pos = src_pos,
@@ -15962,6 +16041,12 @@ function script.OnLinearProjectileCreate(data)
 	if fname:find("assassinate", 1, true) or fname:find("crosshair", 1, true) then
 		return
 	end
+	if fname:find("mirana_arrow", 1, true)
+		or fname:find("mirana_spell_arrow", 1, true)
+		or fname:find("spell_arrow", 1, true)
+		or (data.source and Entity.IsEntity(data.source) and NPC.GetUnitName and NPC.GetUnitName(data.source) == "npc_dota_hero_mirana") then
+		return
+	end
 	if fname:find("ringmaster_wheel_projectile", 1, true) and not fname:find("dagger", 1, true) then
 		if ui.dodge_turn_wheel and ui.dodge_turn_wheel:Get() then
 			local end_p = Vector(
@@ -16050,6 +16135,12 @@ function script.OnProjectileLoc(data)
 
 	local fname = tostring(data.fullName or data.name or ""):lower()
 	if fname:find("assassinate", 1, true) or fname:find("crosshair", 1, true) then
+		return
+	end
+	if fname:find("mirana_arrow", 1, true)
+		or fname:find("mirana_spell_arrow", 1, true)
+		or fname:find("spell_arrow", 1, true)
+		or (data.source and Entity.IsEntity(data.source) and NPC.GetUnitName and NPC.GetUnitName(data.source) == "npc_dota_hero_mirana") then
 		return
 	end
 	if fname:find("base_attack", 1, true) or fname:match("_attack%.vpcf$") or ((not data.source) and fname:find("puck", 1, true)) then
@@ -16492,8 +16583,8 @@ function script.OnParticleDestroy(data)
 	state.orb_particles[data.index] = nil
 end
 
-pcall(H.migrate_escape_items_once)
-pcall(H.migrate_interrupt_coil_once)
-pcall(H.migrate_exit_hp_385)
+if type(H.migrate_escape_items_once) == "function" then H.migrate_escape_items_once() end
+if type(H.migrate_interrupt_coil_once) == "function" then H.migrate_interrupt_coil_once() end
+if type(H.migrate_exit_hp_385) == "function" then H.migrate_exit_hp_385() end
 
 return script
