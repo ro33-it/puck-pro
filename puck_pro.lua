@@ -358,6 +358,9 @@ local localization = qLocalization.new({
 		pkp_coil_key = "Dream Coil Combo Key",
 		pkp_coil_key_tip = "Hold: Blink + optimal Dream Coil + Waning Rift, then seamlessly continues into the unified Pro Combo.",
 		pkp_bind_coil = "Puck Pro: Dream Coil Combo",
+		pkp_poke_key = "Harass Without Ult (Poke Combo)",
+		pkp_poke_key_tip = "Full-send Poke Combo! Dumps ALL enabled offensive spells and items (including Ethereal Blade and active offensive neutral items) EXCEPT Dream Coil (ult), Refresher Orb, and channeling items like Meteor Hammer / Starforge.",
+		pkp_bind_poke = "Puck Pro: Harass Without Ult",
 		pkp_coil_cursor_lock = "Dream Coil Key: Aim at Cursor Target",
 		pkp_coil_cursor_lock_tip = "When holding the Dream Coil Combo key, force Dream Coil to catch the enemy hero closest to your mouse cursor (still catching nearby allies around them) instead of jumping to another group.",
 		pkp_builtin_warn = "DISABLE BUILT-IN PUCK SCRIPT!",
@@ -701,6 +704,9 @@ local localization = qLocalization.new({
 		pkp_coil_key = "Прокаст через Dream Coil",
 		pkp_coil_key_tip = "Удерживайте: Blink + лучший Dream Coil + Waning Rift, после чего автоматически продолжается единый про-прокаст.",
 		pkp_bind_coil = "Puck Pro: Прокаст через Dream Coil",
+		pkp_poke_key = "Харасс без ульта (Poke Combo)",
+		pkp_poke_key_tip = "Poke Combo в полном и наглом варианте! Пак выкидывал ВООБЩЕ ВСЕ включённые атакующие скиллы и предметы (включая Ethereal Blade и активные атакующие нейтралки), КРОМЕ Dream Coil (ульта), Refresher Orb и ченнелинг-предметов вроде Meteor Hammer / Starforge",
+		pkp_bind_poke = "Puck Pro: Харасс без ульта",
 		pkp_coil_cursor_lock = "Coil по цели под курсором",
 		pkp_coil_cursor_lock_tip = "При удержании клавиши Прокаста через Dream Coil ульта гарантированно цепляет врага ближе к вашему курсору (со смещением на соседних врагов рядом с ним), вместо того чтобы улетать в другую группу героев.",
 		pkp_builtin_warn = "ВЫКЛЮЧИ ОСНОВНОЙ СКРИПТ!",
@@ -979,7 +985,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.26",
+	VERSION = "v3.8.37",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -993,13 +999,85 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Трекер летящей Illusory Orb (v3.8.26): добавлено живое отслеживание частицы орбы через OnParticleCreate/OnParticleUpdate/OnParticleUpdateEntity/OnParticleDestroy (реальная позиция и след закрученной Curveball-орбы без смещения к vec_end) + прогноз дальнейшей дуги по живой угловой скорости поворота",
+			"Обновлено описание (ToolTip) бинда «Харасс без ульта (Poke Combo)» (v3.8.37)",
 		},
 		en = {
-			"Live Illusory Orb Tracker (v3.8.26): added real-time Orb particle tracking via OnParticleCreate/OnParticleUpdate/OnParticleUpdateEntity/OnParticleDestroy for true Curveball arc & position (fixes straight chord & crooked vec_end pullback) plus live angular-rate Curveball forecast",
+			"Updated tooltip description for Harass Without Ult (Poke Combo) (v3.8.37)",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.37",
+			ru = {
+				"Обновлено описание (ToolTip) бинда «Харасс без ульта (Poke Combo)»",
+			},
+			en = {
+				"Updated tooltip description for Harass Without Ult (Poke Combo)",
+			},
+		},
+		{
+			ver = "v3.8.36",
+			ru = {
+				"Фикс Poke Combo без Blink: учёт полной дальности каста + радиуса Waning Rift без лимита 620u",
+			},
+			en = {
+				"Fixed Poke Combo without Blink: uses full Waning Rift cast + AoE reach instead of 620u cap",
+			},
+		},
+		{
+			ver = "v3.8.35",
+			ru = {
+				"Фикс Poke Combo без Blink Dagger: строгая проверка дистанции каста перед запуском цепочки",
+			},
+			en = {
+				"Fixed Poke Combo without Blink Dagger: strict cast-range gate before launching Orb/burst chain",
+			},
+		},
+		{
+			ver = "v3.8.34",
+			ru = {
+				"Фикс Threat-Aware Blink на внешний край (независимо от ui.blink_mode / 700u) и живая проверка BKB / циклона / КД орбы для запрета Blink в Poke Combo",
+			},
+			en = {
+				"Fixed Poke Combo Threat-Aware outer-rim Blink (independent of ui.blink_mode / 700u) and live entity BKB / Cyclone / Orb-CD Blink prevention",
+			},
+		},
+		{
+			ver = "v3.8.33",
+			ru = {
+				"Фикс отсечки 0.35с+ping, диспела Manta/Lotus, цепочки Phase Shift -> Jaunt и жёсткий запрет Blink при КД орбы или в BKB/циклон",
+			},
+			en = {
+				"Fixed 0.35s+ping cutoff, Manta/Lotus dispel, Phase Shift -> Jaunt chain, and strict Blink guard against Orb CD or BKB/Cyclone",
+			},
+		},
+		{
+			ver = "v3.8.32",
+			ru = {
+				"Расширен «Харасс без ульта (Poke Combo)» на базе комбо: без Refresher/Meteor Hammer/Starforge, Сейв-Орба -> Blink -> полный прокаст (Ethereal до Rift/Dagon) -> безусловный Jaunt (0.35с + ping)",
+			},
+			en = {
+				"Expanded Poke Combo on top of unified combo: excluded Refresher/channeling hammers, Safe Orb -> Blink -> full dump (Ethereal before Rift/Dagon) -> no-greed Jaunt (0.35s + ping)",
+			},
+		},
+		{
+			ver = "v3.8.31",
+			ru = {
+				"Добавлен «Харасс без ульта (Poke Combo)» (ui.poke_key): точная копия Клавиши комбо без каста Dream Coil",
+			},
+			en = {
+				"Added Harass Without Ult (Poke Combo, ui.poke_key): exact Combo Key behavior without Dream Coil",
+			},
+		},
+		{
+			ver = "v3.8.30",
+			ru = {
+				"Полное удаление режима «Харасс без ульта (Poke Combo)» и бинда ui.poke_key",
+			},
+			en = {
+				"Completely removed Harass Without Ult (Poke Combo) mode and ui.poke_key bind",
+			},
+		},
 		{
 			ver = "v3.8.26",
 			ru = {
@@ -2814,6 +2892,10 @@ do
 	ui.coil_cursor_lock = g_combo:Switch("pkp_coil_cursor_lock", true, "\u{f245}")
 	ui.coil_cursor_lock:ToolTip("pkp_coil_cursor_lock_tip")
 
+	ui.poke_key = g_combo:Bind("pkp_poke_key", Enum.ButtonCode.KEY_NONE, K.SPELLS.orb.icon)
+	ui.poke_key:ToolTip("pkp_poke_key_tip")
+	ui.poke_key:Properties(L("pkp_bind_poke"))
+
 	ui.combo_abilities = g_combo:MultiSelect("pkp_combo_abilities", {
 		{ K.SPELLS.orb.menu, K.SPELLS.orb.icon, true },
 		{ K.SPELLS.rift.menu, K.SPELLS.rift.icon, true },
@@ -3219,6 +3301,7 @@ do
 		ui.keep_phase:Disabled(not on)
 		ui.combo_key:Disabled(not binds_on)
 		ui.coil_key:Disabled(not binds_on)
+		ui.poke_key:Disabled(not binds_on)
 		ui.full_dmg_eblade_first:Disabled(not on)
 		ui.scepter_coil_first:Disabled(not on)
 		ui.scepter_block_eblade:Disabled(not on)
@@ -3463,6 +3546,9 @@ local state = {
 	escape_jaunted_at = 0,
 	escape_invis_at = 0,
 	was_in_escape = false,
+	poke_no_coil = false,
+	poke_orb_thrown_at = 0,
+	poke_exit_phase = false,
 	fountain_jaunt = nil,
 	fountain_cache = nil,
 	dodge_phase_until = 0,
@@ -5815,7 +5901,7 @@ function H.pick_smart_item(me, target, dist, tr, now, pre_spell_only, allow_in_p
 
 	local has_breaker = (not tr.linken) or (H.pick_linken_breaker(me, target, tr, now, allow_in_phase) ~= nil)
 	local has_scepter = NPC.HasScepter(me)
-	local scepter_block_eb = has_scepter and ui.scepter_block_eblade:Get()
+	local scepter_block_eb = (not state.poke_no_coil) and has_scepter and ui.scepter_block_eblade:Get()
 	local coil_ready_soon = false
 	if scepter_block_eb and ui.combo_abilities:Get(K.SPELLS.coil.menu) then
 		local c_ab = H.get_action_entity(me, "coil")
@@ -5855,7 +5941,7 @@ function H.pick_smart_item(me, target, dist, tr, now, pre_spell_only, allow_in_p
 				end
 				if (not pre_spell_only) or is_pre_spell then
 					local is_ch_hammer = (id == "meteor_hammer" or id == "starforge")
-					if not (safe_mode and is_ch_hammer) and ((not invuln and not oog) or is_ch_hammer) then
+					if (not is_ch_hammer or (not safe_mode and not state.poke_no_coil)) and ((not invuln and not oog) or is_ch_hammer) then
 						local ok, ent = H.can_cast_action(me, id, allow_in_phase)
 						if ok and ent and not H.shield_blocks_action(me, id, ent, def, target, tr, now)
 							and not (def.target == "enemy" and tr.dormant) then
@@ -5886,7 +5972,7 @@ function H.pick_smart_item(me, target, dist, tr, now, pre_spell_only, allow_in_p
 										item_ok = false
 									end
 								elseif id == "atos" or id == "gleipnir" then
-									if air_rem > 0.25 or (eff_cc_rem > 0.35 and not allow_root_in_hex) then
+									if air_rem > 0.25 or ((not state.poke_no_coil) and eff_cc_rem > 0.35 and not allow_root_in_hex) then
 										item_ok = false
 									end
 								elseif id == "orchid" or id == "bloodthorn" then
@@ -6550,7 +6636,7 @@ function H.select_target(me, combo_active, now)
 		eff_rad = math.max(eff_rad, 1550)
 	end
 	local coil_ab = H.get_action_entity(me, "coil")
-	if coil_ab and Ability.GetLevel(coil_ab) > 0 and Ability.GetCooldown(coil_ab) <= 0.15 then
+	if (not state.poke_no_coil) and coil_ab and Ability.GetLevel(coil_ab) > 0 and Ability.GetCooldown(coil_ab) <= 0.15 then
 		eff_rad = math.max(eff_rad, 1150)
 	end
 
@@ -8757,7 +8843,10 @@ function H.combo_build_ctx(me, target, now, break_phase)
 
 	local ok_rift, rift = H.can_cast_action(me, "rift", break_phase)
 	local r_dist, r_rad = H.get_rift_stats(me, rift or H.get_action_entity(me, "rift"))
-	local ok_coil, coil = H.can_cast_action(me, "coil", break_phase)
+	local ok_coil, coil = false, nil
+	if not state.poke_no_coil then
+		ok_coil, coil = H.can_cast_action(me, "coil", break_phase)
+	end
 	local c_range, c_rad = H.get_coil_stats(me, coil or H.get_action_entity(me, "coil"))
 	local ok_orb, orb = H.can_cast_action(me, "orb", break_phase)
 	local ok_jaunt, jaunt = H.can_cast_action(me, "jaunt", true)
@@ -8800,7 +8889,7 @@ function H.combo_build_ctx(me, target, now, break_phase)
 		enemy_attacking_near = enemy_attacking_near,
 		incoming_threat = incoming_threat,
 		closest_enemy_d = closest_enemy_d,
-		use_coil = ui.combo_abilities:Get(K.SPELLS.coil.menu),
+		use_coil = (not state.poke_no_coil) and ui.combo_abilities:Get(K.SPELLS.coil.menu),
 		use_rift = ui.combo_abilities:Get(K.SPELLS.rift.menu),
 		use_orb = ui.combo_abilities:Get(K.SPELLS.orb.menu),
 		use_jaunt = ui.combo_abilities:Get(K.SPELLS.jaunt.menu),
@@ -8929,7 +9018,7 @@ function H.combo_cast_ethereal_direct(ctx)
 	if ctx.air_rem > 0.25 or H.is_eblade_in_flight(ctx.target, ctx.now) then return false end
 	if NPC.HasModifier(ctx.target, "modifier_item_ethereal_blade_ethereal") then return false end
 
-	if ctx.has_scepter and ui.scepter_block_eblade:Get() then
+	if (not state.poke_no_coil) and ctx.has_scepter and ui.scepter_block_eblade:Get() then
 		local recent_coil = (ctx.now - (state.coil_cast_at or 0)) <= 6.2
 		local coil_ready = ctx.use_coil and ctx.ok_coil
 		local low_finish = (Entity.GetHealth(ctx.target) or 9999) <= 350 and H.can_magic_kill_now(ctx.me, ctx.target, ctx.tr)
@@ -8951,11 +9040,46 @@ function H.combo_cast_ethereal_direct(ctx)
 	return false
 end
 
+function H.poke_is_target_blocked(target, tr, now)
+	if not target or not tr then return true end
+	if tr.immune or tr.invuln or tr.out_of_game or ((tr.cyclone_end or 0) > now) then
+		return true
+	end
+	if Entity.IsEntity(target) and not Entity.IsDormant(target) then
+		local ms = Enum.ModifierState
+		if NPC.HasState(target, ms.MODIFIER_STATE_DEBUFF_IMMUNE)
+			or NPC.HasState(target, ms.MODIFIER_STATE_MAGIC_IMMUNE)
+			or NPC.HasState(target, ms.MODIFIER_STATE_INVULNERABLE)
+			or NPC.HasState(target, ms.MODIFIER_STATE_OUT_OF_GAME)
+			or H.has_any_mod(target, K.CYCLONE_MODS)
+			or H.has_any_mod(target, K.BANISH_MODS)
+			or NPC.HasModifier(target, "modifier_black_king_bar_immune")
+			or NPC.HasModifier(target, "modifier_life_stealer_rage")
+			or NPC.HasModifier(target, "modifier_juggernaut_blade_fury") then
+			return true
+		end
+	end
+	return false
+end
+
 function H.combo_cast_blink_in(ctx)
-	local b_ok, b_ent = H.is_blink_ready(ctx.me, ctx.break_phase)
-	if not b_ok or not b_ent or not ctx.tr or ctx.tr.dormant then return false end
+	local b_ok, b_ent
+	if state.poke_no_coil then
+		local orb_live = (state.orb ~= nil)
+			and (state.orb.is_escape == true or (ctx.now - (state.poke_orb_thrown_at or 0)) <= 1.25)
+			and ctx.orb_rem > (0.35 + H.ping())
+		if (not orb_live) or H.poke_is_target_blocked(ctx.target, ctx.tr, ctx.now) then
+			return false
+		end
+		if H.is_rooted_or_leashed(ctx.me) then return false end
+		b_ok, b_ent = H.can_cast_action(ctx.me, "blink", ctx.break_phase)
+		if not b_ok or not b_ent or not ctx.tr or ctx.tr.dormant then return false end
+	else
+		b_ok, b_ent = H.is_blink_ready(ctx.me, ctx.break_phase)
+		if not b_ok or not b_ent or not ctx.tr or ctx.tr.dormant then return false end
+	end
 	local bm = ui.blink_mode:Get() -- 0=Off, 1=Initiate, 2=Smart
-	if bm == 0 then return false end
+	if (not state.poke_no_coil) and bm == 0 then return false end
 
 	local atk_r = (NPC.GetAttackRange(ctx.me) or 550) + (NPC.GetAttackRangeBonus(ctx.me) or 0)
 	local base_off = H.clamp(ui.blink_safe_dist:Get(), 0, 350)
@@ -8973,7 +9097,8 @@ function H.combo_cast_blink_in(ctx)
 	if ui.items_enable:Get() then
 		for _, mname in ipairs(ui.items:ListEnabled() or {}) do
 			local iid, idef = H.find_item_by_menu(mname)
-			if iid and idef and K.PRE_SPELL_ITEMS[iid] then
+			if iid and idef and ((state.poke_no_coil and (idef.range or 0) >= 350 and iid ~= "refresher" and iid ~= "eul" and iid ~= "wind_waker" and iid ~= "meteor_hammer" and iid ~= "starforge")
+				or ((not state.poke_no_coil) and K.PRE_SPELL_ITEMS[iid])) then
 				local iok, ient = H.can_cast_action(ctx.me, iid, ctx.break_phase)
 				if iok and ient then
 					local ir = H.spell_cast_range(ctx.me, ient, idef, iid)
@@ -8983,9 +9108,12 @@ function H.combo_cast_blink_in(ctx)
 		end
 	end
 
-	-- Safe outer-edge Blink: lands at 320-380u (inside all spells/items & Rift Back-Hop range) without face-hugging melee!
+	-- Safe outer-edge Blink: lands on outer cast edge (380-520u in Poke Combo; 320-440u in normal Combo)
 	local desired_off
-	if ui.safe_rift_hop:Get() and ctx.use_rift and ctx.ok_rift then
+	if state.poke_no_coil then
+		local poke_cap = math.min(base_reach, min_item_r - 40)
+		desired_off = H.clamp(math.max(380, poke_cap), 380, 520)
+	elseif ui.safe_rift_hop:Get() and ctx.use_rift and ctx.ok_rift then
 		desired_off = math.min(math.max(base_off, 320), math.max(280, ctx.r_rad - 60))
 	else
 		desired_off = math.max(base_off, math.min(440, math.min(base_reach - 40, min_item_r - 35)))
@@ -8993,7 +9121,9 @@ function H.combo_cast_blink_in(ctx)
 	local smart_reach = math.max(700, math.min(base_reach, min_item_r))
 
 	local want_blink = false
-	if bm == 1 then
+	if state.poke_no_coil then
+		want_blink = (not state.combo_engaged) and ctx.dist > (desired_off + 75) and ctx.dist <= (b_range + 320)
+	elseif bm == 1 then
 		want_blink = (not state.combo_engaged) and ctx.dist > (desired_off + 150) and ctx.dist <= (b_range + 320)
 	elseif bm == 2 then
 		want_blink = ctx.dist > smart_reach and ctx.dist <= (b_range + 320)
@@ -9002,8 +9132,9 @@ function H.combo_cast_blink_in(ctx)
 
 	local pred_tp = H.predict_enemy_pos(ctx.target, 0.08 + H.ping(), ctx.now) or ctx.tp
 	local blink_pt
-	if ui.pos_threat_blink and ui.pos_threat_blink:Get() then
-		blink_pt = H.find_best_blink_pos(ctx.me, ctx.mp, ctx.target, ctx.tr, pred_tp, desired_off, b_range, ctx.esc_pos, ctx.now, true)
+	if state.poke_no_coil or (ui.pos_threat_blink and ui.pos_threat_blink:Get()) then
+		local safe_esc = state.poke_no_coil and ((ui.escape_dir and ui.escape_dir:Get() == 1) and H.get_fountain_pos(ctx.me) or ctx.esc_pos) or ctx.esc_pos
+		blink_pt = H.find_best_blink_pos(ctx.me, ctx.mp, ctx.target, ctx.tr, pred_tp, desired_off, b_range, safe_esc, ctx.now, not state.poke_no_coil)
 	else
 		local eff_off = H.get_adaptive_spacing(ctx.me, ctx.target, ctx.tr, pred_tp, desired_off, math.min(540, b_range - 50))
 		local pred_d = H.dist2d(ctx.mp, pred_tp)
@@ -9076,8 +9207,8 @@ function H.combo_cast_rift(ctx)
 	-- Wait for Ethereal Blade projectile impact so Rift gets full +30% magic amp
 	if H.is_eblade_in_flight(ctx.target, ctx.now) then return false end
 
-	-- Avoid overlapping active Hex/stun or silence (except lethal execute or frame-0 cyclone/banish landing)
-	local can_kill = ctx.sit and (ctx.sit.can_kill_now or ctx.sit.simple_kill)
+	-- Avoid overlapping active Hex/stun or silence (except lethal execute, Poke Combo, or frame-0 cyclone/banish landing)
+	local can_kill = (state.poke_no_coil == true) or (ctx.sit and (ctx.sit.can_kill_now or ctx.sit.simple_kill))
 	if (not can_kill) and (not cyclone_land) then
 		if ctx.hard_rem > 0.35 or (ctx.tr.silenced and not ctx.tr.is_coiled) then
 			return false
@@ -9328,7 +9459,7 @@ function H.handle_reincarnation_window(me, now, cast_only)
 	local esc_pos = H.get_escape_target_pos(me)
 
 	if best_rem <= lead then
-		if ui.combo_abilities:Get(K.SPELLS.coil.menu) then
+		if (not state.poke_no_coil) and ui.combo_abilities:Get(K.SPELLS.coil.menu) then
 			local ok_c, coil = H.can_cast_action(me, "coil", false)
 			if ok_c and coil then
 				local c_range, c_rad = H.get_coil_stats(me, coil)
@@ -9388,6 +9519,11 @@ end
 -- UNIFIED PRO PUCK COMBO (Full Damage Inside Full Safe Logic!)
 -- ============================================================================
 function H.run_combo_pro(ctx)
+	-- 0. Poke Combo Hard Cutoff inside pro loop: >=0.35s + ping forces instant Ethereal Jaunt
+	if state.poke_no_coil and state.orb and ctx.orb_rem <= (0.35 + H.ping()) then
+		if H.poke_exit_step(ctx) then return end
+	end
+
 	local sit = ctx.sit
 	local emergency = (ctx.exit_hp > 0) and (ctx.my_hp <= ctx.exit_hp) and (ctx.danger_close or ctx.dist <= 950)
 	local use_auto_repop = ui.elusive_auto_exit:Get()
@@ -9428,7 +9564,7 @@ function H.run_combo_pro(ctx)
 	end
 
 	-- 2. ACTIVE CURVED ORB REPOSITION & CHASE JAUNT (lets Orb reach safe ~600u+ flank before Jaunt; queues Wind Waker / Eul right after Jaunt!)
-	if state.orb and (not state.orb.is_manual) and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt then
+	if (not state.poke_no_coil) and state.orb and (not state.orb.is_manual) and ctx.use_jaunt and ctx.ok_jaunt and ctx.jaunt then
 		local orb_age = ctx.now - (state.orb.cast_time or ctx.now)
 		local ww_ready = use_ww and (H.can_cast_action(ctx.me, "wind_waker", true) or H.can_cast_action(ctx.me, "eul", true))
 		if (use_auto_repop or ww_ready) and orb_age >= 0.70 and ctx.orb_dist >= 380 then
@@ -9473,8 +9609,79 @@ function H.run_combo_pro(ctx)
 		end
 	end
 
+	-- 2B. POKE COMBO PRE-ENGAGE: Safe Escape Illusory Orb BEFORE Blinking in (forbids Blink if Orb on CD or target in BKB/Cyclone, checks real reach without Blink!)
+	if state.poke_no_coil and (not state.combo_engaged) then
+		if H.poke_is_target_blocked(ctx.target, ctx.tr, ctx.now) then
+			if ctx.now - state.last_move_at >= 0.14 and H.queue_len() < 2 then
+				local cp = Input.GetWorldCursorPos()
+				if cp then
+					NPC.MoveTo(ctx.me, cp, false, false, false, false, K.ORDER_ID, false)
+					state.last_move_at = ctx.now
+				end
+			end
+			return
+		end
+		local b_ok_p, b_ent_p = H.can_cast_action(ctx.me, "blink", true)
+		local b_rng = (b_ok_p and b_ent_p and not H.is_rooted_or_leashed(ctx.me)) and H.get_blink_max_range(ctx.me, b_ent_p) or 0
+		local no_blink_reach = 0
+		if ctx.use_rift and ctx.ok_rift then
+			local rooted_p = H.is_rooted_or_leashed(ctx.me)
+			no_blink_reach = rooted_p and math.max(250, ctx.r_rad - 30) or math.max(380, ctx.r_dist + ctx.r_rad - 45)
+		elseif ui.items_enable:Get() then
+			for _, mname in ipairs(ui.items:ListEnabled() or {}) do
+				local iid, idef = H.find_item_by_menu(mname)
+				if iid and idef and iid ~= "refresher" and iid ~= "blink" and iid ~= "meteor_hammer" and iid ~= "starforge" and iid ~= "eul" and iid ~= "wind_waker" then
+					local iok, ient = H.can_cast_action(ctx.me, iid, ctx.break_phase)
+					if iok and ient then
+						local ir = H.spell_cast_range(ctx.me, ient, idef, iid)
+						local eff_ir = ((idef.target == "point") and (ir + (idef.aoe_edge or 0)) or ir) - 15
+						if eff_ir > no_blink_reach then
+							no_blink_reach = eff_ir
+						end
+					end
+				end
+			end
+		end
+		local max_eng = (b_rng > 0) and (b_rng + 340) or no_blink_reach
+		local no_blink_pad = (ctx.use_rift and ctx.ok_rift) and 10 or 15
+
+		if not state.orb then
+			local orb_ent_raw = H.get_action_entity(ctx.me, "orb")
+			local orb_launching = ((ctx.now - (state.poke_orb_thrown_at or 0)) <= 0.55)
+				or (orb_ent_raw ~= nil and Ability.IsInAbilityPhase(orb_ent_raw))
+			if orb_launching then
+				return
+			end
+			if ctx.use_orb and ctx.ok_orb then
+				if max_eng > 0 and ctx.dist <= max_eng then
+					local safe_esc = (ui.escape_dir and ui.escape_dir:Get() == 1) and H.get_fountain_pos(ctx.me) or ctx.esc_pos
+					if H.cast_smart_escape_orb(ctx.me, ctx.mp, safe_esc, ctx.fwd, ctx.now, false, ctx.target, ctx.tp) then
+						state.poke_orb_thrown_at = ctx.now
+						H.dbg("Poke Combo: Safe Escape Illusory Orb launched!")
+						return
+					end
+				end
+				H.try_attack_or_move(ctx.me, ctx.target, ctx.tr, ctx.now, ctx.break_phase, false)
+				return
+			end
+			-- Orb on CD & no active Orb -> forbid Blink & hold safely outside engage
+			if ctx.now - state.last_move_at >= 0.14 and H.queue_len() < 2 then
+				local cp = Input.GetWorldCursorPos()
+				if cp then
+					NPC.MoveTo(ctx.me, cp, false, false, false, false, K.ORDER_ID, false)
+					state.last_move_at = ctx.now
+				end
+			end
+			return
+		elseif (b_rng == 0 or ctx.dist > (b_rng + 320)) and (no_blink_reach <= 0 or ctx.dist > (no_blink_reach + no_blink_pad)) then
+			-- Orb already flying, but NO Blink in range and target is still outside real cast range -> walk closer, do NOT dump/Jaunt prematurely!
+			H.try_attack_or_move(ctx.me, ctx.target, ctx.tr, ctx.now, ctx.break_phase, false)
+			return
+		end
+	end
+
 	-- 3. CLOSE-RANGE REACTIVE PRO DODGE (enemy right in melee <= 430u & not CC'd -> Rift Back-Hop or instant Phase Shift, NEVER slow Orb before Phase!)
-	local enemy_in_face = (ctx.dist <= 430 or ctx.closest_enemy_d <= 390) and (ctx.hard_rem <= 0.20) and not ctx.tr.invuln
+	local enemy_in_face = (not state.poke_no_coil) and (ctx.dist <= 430 or ctx.closest_enemy_d <= 390) and (ctx.hard_rem <= 0.20) and not ctx.tr.invuln
 	if enemy_in_face then
 		if ui.safe_rift_hop:Get() and ctx.use_rift and ctx.ok_rift
 			and (not H.combo_has_instant_cc(ctx))
@@ -9492,6 +9699,9 @@ function H.run_combo_pro(ctx)
 
 	-- 5. Enemy in Cyclone or Banish: Meteor Hammer (if safe) or frame-0 landing Coil / Rift Back-Hop!
 	if (ctx.tr.invuln or ctx.tr.out_of_game) and ctx.air_rem > 0 then
+		if state.poke_no_coil and state.combo_engaged and state.orb then
+			if H.poke_exit_step(ctx) then return end
+		end
 		if ctx.closest_enemy_d > 520 and H.combo_cast_item_pass(ctx, false, true) then return end
 		if ctx.air_rem <= (0.14 + H.ping()) then
 			if H.combo_cast_coil(ctx) then return end
@@ -9512,7 +9722,10 @@ function H.run_combo_pro(ctx)
 		if bkb_ending and H.combo_cast_rift(ctx) then return end
 		if H.try_off_target_control(ctx) then return end
 		if H.combo_cast_item_pass(ctx, false, false) then return end
-		if (not state.orb) and ctx.use_orb and ctx.ok_orb and ctx.dist <= 680 then
+		if state.poke_no_coil and state.combo_engaged and state.orb then
+			if H.poke_exit_step(ctx) then return end
+		end
+		if (not state.poke_no_coil) and (not state.orb) and ctx.use_orb and ctx.ok_orb and ctx.dist <= 680 then
 			if H.combo_cast_pro_orb(ctx, false) then return end
 		end
 		if reeng and (not bkb_ending) and ctx.dist < 470 and ctx.now - state.last_move_at >= 0.12 and H.queue_len() < 2 then
@@ -9535,7 +9748,7 @@ function H.run_combo_pro(ctx)
 	H.combo_fire_instant_amps(ctx)
 
 	-- 7B. Situational Opener Control (Hex / Abyssal / Nullifier / Bloodthorn / Orchid)
-	local scepter_coil_now = ctx.has_scepter and ui.scepter_coil_first:Get()
+	local scepter_coil_now = ctx.use_coil and ctx.has_scepter and ui.scepter_coil_first:Get()
 	local minor_ch = ctx.tr.channel_name and K.NO_COIL_INTERRUPT_CHANNELS[ctx.tr.channel_name]
 	local major_chan = sit.is_channeling and not minor_ch
 	if (not ctx.target_locked) and (not H.combo_has_instant_cc(ctx))
@@ -9580,8 +9793,15 @@ function H.run_combo_pro(ctx)
 	end
 
 	-- 7D. Ethereal Before Spells (fires Ethereal right before Coil/Rift/Orb/Dagon for max magic amp!)
-	if ui.full_dmg_eblade_first:Get() then
+	if state.poke_no_coil or ui.full_dmg_eblade_first:Get() then
 		if H.combo_cast_ethereal_direct(ctx) then return end
+	end
+	if state.poke_no_coil and H.is_eblade_in_flight(ctx.target, ctx.now) then
+		if ctx.orb_rem <= (0.35 + H.ping()) then
+			if H.poke_exit_step(ctx) then return end
+		else
+			return
+		end
 	end
 
 	-- 7E. Dream Coil + Waning Rift Back-Hop
@@ -9603,17 +9823,17 @@ function H.run_combo_pro(ctx)
 	if H.try_off_target_control(ctx) then return end
 
 	-- 7F. Max-Damage Curved Pro Illusory Orb (full 100° Curveball arc through target for MAX damage + clean flank Jaunt!)
-	if (not state.orb) and ctx.use_orb and ctx.ok_orb and ctx.dist <= 1250 then
+	if (not state.poke_no_coil) and (not state.orb) and ctx.use_orb and ctx.ok_orb and ctx.dist <= 1250 then
 		if H.combo_cast_pro_orb(ctx, false) then return end
 	end
 
 	-- 7G. Full Remaining Burst Items & Offensive Neutrals (Dagon synced to Ethereal, Gleipnir/Atos, Vessel, Halberd, Fallen Sky, safe Meteor Hammer)
-	local safe_for_hammer = (ctx.closest_enemy_d > 480) and (ctx.hard_rem >= 1.2 or ctx.tr.is_coiled)
+	local safe_for_hammer = (not state.poke_no_coil) and (ctx.closest_enemy_d > 480) and (ctx.hard_rem >= 1.2 or ctx.tr.is_coiled)
 	if H.combo_cast_item_pass(ctx, false, safe_for_hammer) then return end
 	if H.run_auto_coil_break(ctx.me, ctx.now) then return end
 
 	-- 7H. Safe Flank Refresher -> Jump to safe flank (Jaunt / Blink) before Refresher unless 2+ enemies are caught in Dream Coil!
-	if (not sit.simple_kill) and ctx.my_hp > ctx.exit_hp then
+	if (not state.poke_no_coil) and (not sit.simple_kill) and ctx.my_hp > ctx.exit_hp then
 		local want_ref, ref_ent = H.should_cast_refresher(ctx.me, ctx.target, ctx.tr, ctx.dist, ctx.now, ctx.break_phase)
 		if want_ref and ref_ent then
 			local coiled_cnt = 0
@@ -9657,7 +9877,7 @@ function H.run_combo_pro(ctx)
 	end
 
 	-- 7H-2. Post-Burst Flank Blink fallback (prefer Blink over 2.5s self-cyclone when safe & ready!)
-	if use_auto_repop and (not ctx.ok_rift) and (not state.orb) and ctx.ok_blink
+	if (not state.poke_no_coil) and use_auto_repop and (not ctx.ok_rift) and (not state.orb) and ctx.ok_blink
 		and (not H.combo_dagon_waiting(ctx)) and not H.is_phased(ctx.me)
 		and (((not ctx.target_locked) and ctx.closest_enemy_d <= 540) or (ctx.nearby_enemies >= 2 and ctx.closest_enemy_d <= 650)) then
 		if H.combo_cast_reposition_blink(ctx, false, false) then return end
@@ -9698,15 +9918,89 @@ function H.run_combo_pro(ctx)
 		state.safe_casts = 0
 	end
 
-	-- 8. Units + Continuous Pro Hit-and-Kite (keeps enemy at max attack range & harasses nonstop!)
+	-- 8. Poke Combo Exit OR Continuous Pro Hit-and-Kite
+	if state.poke_no_coil and state.orb then
+		if H.poke_exit_step(ctx) then return end
+	end
 	H.control_units(ctx.me, ctx.target, ctx.now)
 	H.try_attack_or_move(ctx.me, ctx.target, ctx.tr, ctx.now, ctx.break_phase, false)
+end
+
+function H.poke_exit_step(ctx)
+	if not ctx or not state.orb then return false end
+	local ping = H.ping()
+	local cutoff = 0.35 + ping
+	local at_cutoff = (ctx.orb_rem or H.orb_remaining_time(ctx.now)) <= cutoff
+	if at_cutoff then
+		return H.poke_try_dispel_and_jaunt(ctx.me, ctx.mp, ctx.now)
+	end
+	if H.is_eblade_in_flight(ctx.target, ctx.now) then
+		return false
+	end
+	local imp_eta, has_thr = H.escape_imminent_threat_eta(ctx.me, ctx.mp, ctx.now)
+	local threat_now = has_thr or ctx.incoming_threat or ctx.enemy_attacking_near or imp_eta <= (0.28 + ping)
+	if threat_now and (ctx.orb_rem or H.orb_remaining_time(ctx.now)) > (0.53 + ping) and not H.is_phased(ctx.me) then
+		local ok_ph, ph_ent = H.can_cast_action(ctx.me, "phase", false)
+		if ok_ph and ph_ent then
+			local sent_ph, ent_ph = H.cast_order(ctx.me, "phase", nil, nil, true)
+			if sent_ph then
+				state.dodge_phase_until = ctx.now + 0.16
+				state.poke_exit_phase = true
+				H.begin_pending_cast(ctx.me, "phase", ent_ph, nil, nil, ctx.now, false)
+				H.dbg("Poke Combo: Threat -> Phase Shift -> Jaunt!")
+				return true
+			end
+		end
+	end
+	return H.poke_try_dispel_and_jaunt(ctx.me, ctx.mp, ctx.now)
+end
+
+function H.poke_try_dispel_and_jaunt(me, mp, now)
+	local silenced = NPC.HasState(me, Enum.ModifierState.MODIFIER_STATE_SILENCED)
+	local rooted = H.is_rooted_or_leashed(me)
+	local dispelled = false
+	if (silenced or rooted) and mp then
+		local ok_m, ent_m = H.can_cast_action(me, "manta", false)
+		if ok_m and ent_m and H.cast_order(me, "manta", nil, mp, true) then
+			dispelled = true
+			H.dbg("Poke Combo: Manta dispel before Jaunt!")
+		end
+		local ok_l, ent_l = H.can_cast_action(me, "lotus", false)
+		if ok_l and ent_l and H.cast_order(me, "lotus", me, mp, true) then
+			dispelled = true
+			H.dbg("Poke Combo: Lotus dispel before Jaunt!")
+		end
+	end
+	local ok_j, j_ent = H.can_cast_action(me, "jaunt", true)
+	if ok_j and j_ent then
+		local sent, sent_ent = H.cast_order(me, "jaunt", nil, nil, true)
+		if sent then
+			state.poke_exit_phase = false
+			state.safe_casts = 0
+			state.safe_used = {}
+			H.begin_pending_cast(me, "jaunt", sent_ent, nil, nil, now, false)
+			H.dbg("Poke Combo: Ethereal Jaunt out!")
+			return true
+		end
+	end
+	return dispelled
 end
 
 -- ============================================================================
 -- Main Combo Entrypoint
 -- ============================================================================
 function H.run_combo(me, target, now)
+	-- 0. Poke Combo Hard Orb Timer Cutoff (~0.35s + ping): abort waits & EBlade flight and Jaunt out immediately!
+	if state.poke_no_coil and state.orb and H.orb_remaining_time(now) <= (0.35 + H.ping()) then
+		if state.pending_cast and state.pending_cast.id ~= "jaunt" then
+			state.pending_cast = nil
+		end
+		state.pending_linken = nil
+		local mp_c = Entity.GetAbsOrigin(me)
+		if mp_c and H.poke_try_dispel_and_jaunt(me, mp_c, now) then
+			return
+		end
+	end
 	-- 1. Target-switch cleanup
 	if target ~= state.combo_last_target then
 		state.combo_engaged = false
@@ -9754,6 +10048,15 @@ function H.run_combo(me, target, now)
 	end
 
 	-- 5. Active Phase Shift controller (holds during active dodge Phase Shift, chains Scepter Coil -> Wind Waker/Eul at phase end)
+	if state.poke_no_coil and state.poke_exit_phase and state.orb and H.is_phased(me) then
+		if (state.dodge_phase_until or 0) <= now or H.orb_remaining_time(now) <= (0.35 + H.ping()) then
+			local mp_j = Entity.GetAbsOrigin(me)
+			if mp_j and H.poke_try_dispel_and_jaunt(me, mp_j, now) then
+				return
+			end
+		end
+		return
+	end
 	local phase_handled, break_phase = H.combo_handle_phase(me, target, now)
 	if phase_handled then
 		if ui.elusive_use_windwaker:Get() and H.is_phased(me) and H.phase_remaining(me) <= (0.18 + H.ping())
@@ -9833,6 +10136,10 @@ function H.run_combo(me, target, now)
 	local tr = target and state.enemies[target] or nil
 	local tp = (target and tr) and H.target_pos(target, tr) or nil
 	if not target or not tr or not tp then
+		if state.poke_no_coil and state.orb and state.combo_engaged then
+			local mp_e = Entity.GetAbsOrigin(me)
+			if mp_e and H.poke_try_dispel_and_jaunt(me, mp_e, now) then return end
+		end
 		if H.handle_reincarnation_window(me, now, false) then return end
 		H.try_attack_or_move(me, nil, nil, now, break_phase, false)
 		return
@@ -13598,6 +13905,7 @@ function H.reset_combo_transient()
 	state.safe_casts = 0
 	state.safe_used = {}
 	state.coil_combo_cast_at = 0
+	state.poke_exit_phase = false
 	state.sit_cache = nil
 	state.last_attack_at = 0
 	state.last_atk_target = nil
@@ -13608,6 +13916,9 @@ function H.reset_state()
 	state.locked_target = nil
 	state.preview_target = nil
 	state.was_in_combo = false
+	state.poke_no_coil = false
+	state.poke_orb_thrown_at = 0
+	state.poke_exit_phase = false
 	state.last_game_time = nil
 	state.combo_last_target = nil
 	H.reset_combo_transient()
@@ -15214,6 +15525,7 @@ function script.OnUpdate()
 		state.fountain_jaunt = nil
 		state.was_in_combo = false
 		state.was_in_escape = false
+		state.poke_no_coil = false
 		H.reset_combo_transient()
 		return
 	end
@@ -15238,10 +15550,18 @@ function script.OnUpdate()
 	local combo_down = (not input_blocked) and ui.combo_key:IsDown()
 	local escape_down = (not input_blocked) and ui.escape_key:IsDown()
 	local coil_down = (not input_blocked) and ui.coil_key:IsDown()
+	local poke_down = (not input_blocked) and ui.poke_key:IsDown()
 	local fj_down = (not input_blocked) and ui.fountain_jaunt_key:IsDown()
 	local wave_down = (not input_blocked) and ui.wave_clear_key:IsDown()
-	local any_combo_down = combo_down or coil_down
+	local any_combo_down = combo_down or coil_down or poke_down
 	local active_key = any_combo_down or escape_down or wave_down
+	local prev_poke_nc = state.poke_no_coil == true
+	state.poke_no_coil = poke_down and (not combo_down) and (not coil_down)
+	if state.poke_no_coil ~= prev_poke_nc then
+		state.combo_engaged = false
+		state.safe_casts = 0
+		state.safe_used = {}
+	end
 
 	-- Combo / Dream Coil Combo press & release edge cleanup
 	if any_combo_down and not state.was_in_combo then
@@ -15282,10 +15602,14 @@ function script.OnUpdate()
 	local coil_use_cursor = coil_down and (ui.coil_cursor_lock and ui.coil_cursor_lock:Get())
 	H.compute_best_coil(me, coil_down or ui.auto_coil_blink:Get(), now, coil_down, coil_use_cursor)
 
-	-- Emergency Auto Phase Shift Dodger + Wheel Turn-Away + Anti-Storm Rift run before combos (except during Escape / Fountain-Jaunt / stealth!)
+	-- Emergency Auto Phase Shift Dodger + Wheel Turn-Away + Anti-Storm Rift run before combos (except during Escape / Fountain-Jaunt / Poke forced Jaunt exit / stealth!)
 	local fj_busy = state.fountain_jaunt ~= nil and (state.fountain_jaunt.stage == "channeling" or state.fountain_jaunt.stage == "refill")
 	local dodge_allow_phase = (not any_combo_down) or ui.combo_abilities:Get(K.SPELLS.phase.menu)
-	if (not escape_down) and (not fj_busy) and (not H.is_stealth_protected(me, now)) then
+	local poke_force_exit = state.poke_no_coil and state.orb and (
+		H.orb_remaining_time(now) <= (0.35 + H.ping())
+		or (state.poke_exit_phase and H.is_phased(me) and (state.dodge_phase_until or 0) <= now)
+	)
+	if (not escape_down) and (not fj_busy) and (not poke_force_exit) and (not H.is_stealth_protected(me, now)) then
 		if H.run_auto_dodge(me, active_key or (state.fountain_jaunt ~= nil), now, dodge_allow_phase) then
 			return
 		end
@@ -15343,7 +15667,7 @@ function script.OnUpdate()
 		return
 	end
 
-	if combo_down then
+	if combo_down or poke_down then
 		local target = H.select_target(me, true, now)
 		H.run_combo(me, target, now)
 		return
@@ -15926,7 +16250,7 @@ function script.OnModifierDestroy(npc, mod)
 		state.post_phase_fast_until = now + 0.35
 		if ui.enable:Get() and Entity.IsAlive(me) and not H.is_self_cycloned(me)
 			and (not H.is_stealth_protected(me, now)) and (state.fountain_jaunt == nil) then
-			local in_combo = (not Input.IsInputCaptured()) and (ui.combo_key:IsDown() or ui.coil_key:IsDown())
+			local in_combo = (not Input.IsInputCaptured()) and (ui.combo_key:IsDown() or ui.coil_key:IsDown() or ui.poke_key:IsDown())
 			H.try_self_items(me, now, true, in_combo, true)
 			H.try_neutral_saves(me, in_combo, now, true, true)
 		end

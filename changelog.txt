@@ -1,3 +1,53 @@
+[v3.8.37]
+ru:
+- Обновлено описание (ToolTip) бинда «Харасс без ульта (Poke Combo)»
+en:
+- Updated tooltip description for Harass Without Ult (Poke Combo)
+[v3.8.36]
+ru:
+- Фикс Poke Combo без Blink: учёт полной дальности каста + радиуса Waning Rift без лимита 620u
+en:
+- Fixed Poke Combo without Blink: uses full Waning Rift cast + AoE reach instead of 620u cap
+[v3.8.35]
+ru:
+- Фикс Poke Combo без Blink Dagger: строгая проверка дистанции каста перед запуском цепочки
+en:
+- Fixed Poke Combo without Blink Dagger: strict cast-range gate before launching Orb/burst chain
+[v3.8.34]
+ru:
+- Фикс Threat-Aware Blink на внешний край (независимо от ui.blink_mode / 700u) и живая проверка BKB / циклона / КД орбы для запрета Blink в Poke Combo
+en:
+- Fixed Poke Combo Threat-Aware outer-rim Blink (independent of ui.blink_mode / 700u) and live entity BKB / Cyclone / Orb-CD Blink prevention
+[v3.8.33]
+ru:
+- Фикс отсечки 0.35с+ping, диспела Manta/Lotus, цепочки Phase Shift -> Jaunt и жёсткий запрет Blink при КД орбы или в BKB/циклон
+en:
+- Fixed 0.35s+ping cutoff, Manta/Lotus dispel, Phase Shift -> Jaunt chain, and strict Blink guard against Orb CD or BKB/Cyclone
+[v3.8.32]
+ru:
+- Расширен «Харасс без ульта (Poke Combo)» на базе комбо: без Refresher/Meteor Hammer/Starforge, Сейв-Орба -> Blink -> полный прокаст (Ethereal до Rift/Dagon) -> безусловный Jaunt (0.35с + ping)
+en:
+- Expanded Poke Combo on top of unified combo: excluded Refresher/channeling hammers, Safe Orb -> Blink -> full dump (Ethereal before Rift/Dagon) -> no-greed Jaunt (0.35s + ping)
+[v3.8.31]
+ru:
+- Добавлен «Харасс без ульта (Poke Combo)» (ui.poke_key): точная копия Клавиши комбо без каста Dream Coil
+en:
+- Added Harass Without Ult (Poke Combo, ui.poke_key): exact Combo Key behavior without Dream Coil
+[v3.8.30]
+ru:
+- Полное удаление режима «Харасс без ульта (Poke Combo)» и бинда ui.poke_key
+en:
+- Completely removed Harass Without Ult (Poke Combo) mode and ui.poke_key bind
+[v3.8.26]
+ru:
+- Фикс трекера Illusory Orb при закручивании (Curveball): живой трекинг частицы орбы в реальном времени и прогноз дуги по фактической угловой скорости
+en:
+- Fixed Curveball Illusory Orb tracker: real-time particle tracking and live turn-rate arc projection
+[v3.8.25]
+ru:
+- Фикс визуала «Трекер летящей Illusory Orb»: реальная траектория орбы (в т.ч. Curveball), единая плоскость ground_z, интерполяция в OnDraw и фикс Render.Circle
+en:
+- Fixed Live Illusory Orb Tracker visuals: true Orb & Curveball trajectory, unified ground_z alignment, OnDraw interpolation, and Render.Circle fix
 [v3.8.24]
 ru:
 - Фикс дальнего холостого Blink в авто-Coil: при расчёте с Blink убран лишний допуск +c_rad в фильтре целей, из-за которого прыжок срабатывал за 2066–2200u и приземлялся в 1050u от врага
