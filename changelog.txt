@@ -1,3 +1,23 @@
+[v3.8.42]
+ru:
+- Полностью убран триггер Phase Shift на Static Remnant из доджера скрипта (оставлены правила игнорирования по всем каналам и пре-эмптив защита от Ball Lightning + Orchid/Bloodthorn)
+en:
+- Completely removed Static Remnant Phase Shift triggers from the script dodger (kept ignore guards across all channels and pre-emptive Ball Lightning + Orchid/Bloodthorn Phase Shift)
+[v3.8.41]
+ru:
+- Фикс Static Remnant: исключён из линейных/loc-снарядов и классификатора кастов H.classify_enemy_cast
+en:
+- Static Remnant fix: excluded from linear/loc projectiles and H.classify_enemy_cast
+[v3.8.40]
+ru:
+- Расширен порог упреждающего Phase Shift при залёте Storm Spirit в Ball Lightning с готовым Orchid/Bloodthorn (940 + closing_spd * ping, предзамер prev_d в фазе каста и удержание Quick-Release во время полёта Шторма)
+en:
+- Expanded pre-emptive Phase Shift window against Storm Spirit Ball Lightning + ready Orchid/Bloodthorn (940 + closing_spd * ping, cast-phase prev_d init and Quick-Release hold while Storm zips)
+[v3.8.39]
+ru:
+- storm_spirit_static_remnant добавлен в K.NON_DODGE_ENEMY_CASTS; добавлен пре-эмптив Phase Shift в H.run_anti_storm_rift против Ball Lightning + Orchid/Bloodthorn без изменения контр-Waning Rift на выходе
+en:
+- Added storm_spirit_static_remnant to K.NON_DODGE_ENEMY_CASTS; added pre-emptive Phase Shift in H.run_anti_storm_rift vs Ball Lightning + Orchid/Bloodthorn while preserving landing Waning Rift
 [v3.8.38]
 ru:
 - Фикс доджера: отложенный сидстеп больше не глушит остальные угрозы под Phase Shift и не режет ping, мгновенная очистка сбитых линейных снарядов, сохранение серверного maxImpactTime, фикс двойного таймера Centaur Hoof Stomp, 64-битный H.has_behavior и прямые проверки API без защитных обёрток

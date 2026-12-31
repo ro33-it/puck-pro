@@ -985,7 +985,7 @@ local K = {
 	HERO_ICON = "panorama/images/heroes/icons/npc_dota_hero_puck_png.vtex_c",
 	ORDER_ID = "pkp_cast",
 	DB_KEY = "puck_pro",
-	VERSION = "v3.8.38",
+	VERSION = "v3.8.42",
 	UPD_HEAD_API = "https://api.github.com/repos/ro33-it/puck-pro/git/ref/heads/main",
 	UPD_MIRRORS = {
 		{ name = "GitHub Raw", base = "https://raw.githubusercontent.com/ro33-it/puck-pro/", bust = true },
@@ -999,13 +999,49 @@ local K = {
 	UPD_CHECK_SEC = 300,
 	CHANGELOG = {
 		ru = {
-			"Фикс доджера (v3.8.38): отложенный сидстеп без блокировки остальных угроз и без урезания ping, очистка пропавших линейных снарядов, сохранение server_max_t, фикс Centaur Hoof Stomp в scan_enemy_casts, 64-битный has_behavior + прямые проверки API, а также передача Stifling Dagger (PA) и Sacred Arrow (Mirana) встроенному доджеру Umbrella",
+			"Фикс Static Remnant (v3.8.42): полностью убран ближний триггер Phase Shift на Static Remnant (удалена секция 2G и трекинг remnant_particles), оставлены только фильтры игнорирования Static Remnant + упреждающий Phase Shift на Ball Lightning + Orchid/Bloodthorn",
 		},
 		en = {
-			"Dodger fixes (v3.8.38): deferred sidestepping without blocking Phase Shift threats or trimming ping, ghost linear-projectile cleanup, server_max_t preservation, Centaur Hoof Stomp scan dedupe, 64-bit has_behavior + direct API guards, and delegated Stifling Dagger & Sacred Arrow to Umbrella's built-in dodger",
+			"Static Remnant fix (v3.8.42): completely removed Static Remnant Phase Shift triggers from the dodger (removed 2G and remnant_particles tracking), keeping all Static Remnant ignore guards and pre-emptive Ball Lightning + Orchid/Bloodthorn Phase Shift",
 		},
 	},
 	CHANGELOG_HISTORY = {
+		{
+			ver = "v3.8.42",
+			ru = {
+				"Убран триггер Phase Shift на Static Remnant из доджера скрипта (оставлены фильтры игнорирования и пре-эмптив защита от Ball Lightning + Orchid)",
+			},
+			en = {
+				"Removed Static Remnant Phase Shift triggers from the script dodger (kept ignore guards and pre-emptive Ball Lightning + Orchid Phase Shift)",
+			},
+		},
+		{
+			ver = "v3.8.41",
+			ru = {
+				"Фикс ложного Phase Shift на Static Remnant: фильтрация в линейных/loc-снарядах, классификаторе кастов и исключение привязки частицы Remnant к герою Storm",
+			},
+			en = {
+				"Fixed false Phase Shift on Static Remnant: filtered linear/loc projectiles, cast classifier, and prevented particle tracking from binding to Storm Hero",
+			},
+		},
+		{
+			ver = "v3.8.40",
+			ru = {
+				"Фикс Storm Spirit: трекинг Static Remnant через частицы и thinker-юниты (260 + hull) + расширенный порог и удержание фазы при залёте Storm в Ball Lightning с Orchid/Bloodthorn",
+			},
+			en = {
+				"Storm Spirit fixes: Static Remnant particle + thinker unit tracking (260 + hull) and expanded pre-emptive Phase Shift window/hold vs Ball Lightning + Orchid/Bloodthorn",
+			},
+		},
+		{
+			ver = "v3.8.39",
+			ru = {
+				"Storm Spirit: исключён каст Static Remnant, добавлен пре-эмптив Phase Shift против Ball Lightning + Orchid/Bloodthorn и ближняя защита от юнита Remnant (260 + hull)",
+			},
+			en = {
+				"Storm Spirit: ignored Static Remnant cast, added pre-emptive Phase Shift vs Ball Lightning + Orchid/Bloodthorn, and added close-range Remnant unit dodge (260 + hull)",
+			},
+		},
 		{
 			ver = "v3.8.38",
 			ru = {
@@ -2228,6 +2264,7 @@ local K = {
 		ringmaster_wheel = true,
 		windrunner_powershot = true,
 		storm_spirit_ball_lightning = true,
+		storm_spirit_static_remnant = true,
 		sniper_assassinate = true,
 		sniper_shrapnel = true,
 		sniper_take_aim = true,
@@ -11264,6 +11301,7 @@ function H.classify_enemy_cast(ab, aname)
 	local info = K.DANGEROUS_AOE_CASTS[aname]
 	if info then return info end
 	if K.NON_DODGE_ENEMY_CASTS[aname] then return nil end
+	if aname:find("static_remnant", 1, true) then return nil end
 	if aname:sub(1, 5) == "item_" then return nil end
 
 	local cached = state.dynamic_cast_cache[aname]
@@ -11918,6 +11956,8 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 								or (lp.source and Entity.IsEntity(lp.source) and NPC.GetUnitName and NPC.GetUnitName(lp.source) == "npc_dota_hero_mirana") == true
 							if is_mirana_arrow then
 								-- Let Umbrella built-in dodger handle Mirana Sacred Arrow
+							elseif lp_low:find("static_remnant", 1, true) or lp_low:find("stormspirit_remnant", 1, true) then
+								-- Handled strictly at <= 260 + hull in 2G (do not early-dodge sliding Remnant outside trigger radius)
 							elseif lp_low:find("assassinate", 1, true) or lp_low:find("crosshair", 1, true) then
 								-- Ignore Sniper Assassinate aim/tracer visuals; bullet is tracked via OnProjectile
 							elseif lp_low:find("ringmaster_wheel_projectile", 1, true) and not lp_low:find("dagger", 1, true) then
@@ -12088,6 +12128,20 @@ function H.run_auto_dodge(me, in_active_action, now, allow_phase)
 				for _, md in pairs(state.mod_dodges) do
 					local eta = (md.hit_time or now) - now
 					if eta <= 0.28 and eta >= -0.05 then still_danger = true; break end
+				end
+			end
+			if not still_danger and state.storm_ball_units then
+				for sh, sb_q in pairs(state.storm_ball_units) do
+					if type(sb_q) == "table" and sb_q.in_ball and Entity.IsEntity(sh) and Entity.IsAlive(sh) then
+						local shp = Entity.GetAbsOrigin(sh)
+						if shp and H.dist2d(mp, shp) <= 980 then
+							local orc_q = NPC.GetItem(sh, "item_bloodthorn", true) or NPC.GetItem(sh, "item_orchid", true)
+							if orc_q and (Ability.GetCooldown(orc_q) or 0) <= 0.15 and (NPC.GetMana(sh) or 0) >= (Ability.GetManaCost(orc_q) or 0) then
+								still_danger = true
+								break
+							end
+						end
+					end
 				end
 			end
 			if not still_danger and H.has_active_shriek_threat(me, mp, now) then
@@ -12604,15 +12658,57 @@ function H.run_anti_storm_rift(me, now)
 				local in_ball = NPC.HasModifier(h, "modifier_storm_spirit_ball_lightning")
 				local sb = state.storm_ball_units[h]
 				if in_ball then
+					local sp_b = Entity.GetAbsOrigin(h) or tr.pos
+					local cur_d = sp_b and H.dist2d(mp, sp_b) or nil
 					if type(sb) ~= "table" then
-						sb = { in_ball = true, wait_until = now + 4.5 }
+						sb = { in_ball = true, wait_until = now + 4.5, prev_d = cur_d, prev_t = now }
 						state.storm_ball_units[h] = sb
-					else
-						sb.in_ball = true
-						sb.wait_until = now + 4.5
+					end
+					local dt_b = now - (sb.prev_t or now)
+					local closing_spd = (sb.prev_d and cur_d and dt_b > 0.005) and ((sb.prev_d - cur_d) / dt_b) or 0
+					local first_ball_face = (sb.prev_d == nil) and (cur_d ~= nil and cur_d <= 950) and H.is_facing_pos(h, mp, 0.45)
+					sb.in_ball = true
+					sb.wait_until = now + 4.5
+					sb.prev_d = cur_d
+					sb.prev_t = now
+					local trig_ball_d = math.min(1150, 940 + math.max(0, closing_spd) * H.ping())
+					if cur_d and cur_d <= trig_ball_d and (closing_spd > 150 or first_ball_face)
+						and ui.auto_dodge and ui.auto_dodge:Get()
+						and (not H.is_phased(me)) and (not H.is_self_cycloned(me))
+						and (not H.is_hero_channelling(me)) and (not H.is_hard_disabled(me, false)) then
+						local in_c = (not Input.IsInputCaptured()) and (ui.combo_key:IsDown() or ui.coil_key:IsDown() or ui.poke_key:IsDown())
+						local allow_ph = (not in_c) or ui.combo_abilities:Get(K.SPELLS.phase.menu)
+						if allow_ph then
+							local orc = NPC.GetItem(h, "item_bloodthorn", true)
+							if not (orc and (Ability.GetCooldown(orc) or 0) <= 0.15) then
+								orc = NPC.GetItem(h, "item_orchid", true)
+							end
+							local mana_h = NPC.GetMana(h) or 0
+							if orc and (Ability.GetCooldown(orc) or 0) <= 0.15 and mana_h >= (Ability.GetManaCost(orc) or 0)
+								and (not tr.stunned) and (not tr.is_hex) then
+								local eta = math.max(0.05, math.min(0.45, cur_d / math.max(600, closing_spd)))
+								if H.trigger_dodge(me, mp, eta, 0.45, "Storm Ball + Orchid d=" .. tostring(math.floor(cur_d)), true, now, true) then
+									return true
+								end
+							end
+						end
+					end
+				elseif Ability.IsInAbilityPhase(bl) then
+					local sp_b = Entity.GetAbsOrigin(h) or tr.pos
+					local cur_d = sp_b and H.dist2d(mp, sp_b) or nil
+					if cur_d and cur_d <= 1500 then
+						if type(sb) ~= "table" then
+							sb = { in_ball = false, wait_until = now + 2.0, prev_d = cur_d, prev_t = now }
+							state.storm_ball_units[h] = sb
+						else
+							sb.prev_d = cur_d
+							sb.prev_t = now
+						end
 					end
 				elseif type(sb) == "table" then
 					sb.in_ball = false
+					sb.prev_d = nil
+					sb.prev_t = nil
 					if now > (sb.wait_until or 0) or (tr.pos and H.dist2d(mp, tr.pos) > 1500) then
 						state.storm_ball_units[h] = nil
 					elseif (not tr.silenced) and (not NPC.IsSilenced(h)) then
@@ -16038,7 +16134,8 @@ function script.OnLinearProjectileCreate(data)
 	local vlen = data.velocity:Length2D()
 	if vlen < 10 then return end
 
-	if fname:find("assassinate", 1, true) or fname:find("crosshair", 1, true) then
+	if fname:find("assassinate", 1, true) or fname:find("crosshair", 1, true)
+		or fname:find("static_remnant", 1, true) or fname:find("stormspirit_remnant", 1, true) then
 		return
 	end
 	if fname:find("mirana_arrow", 1, true)
@@ -16134,7 +16231,8 @@ function script.OnProjectileLoc(data)
 	end
 
 	local fname = tostring(data.fullName or data.name or ""):lower()
-	if fname:find("assassinate", 1, true) or fname:find("crosshair", 1, true) then
+	if fname:find("assassinate", 1, true) or fname:find("crosshair", 1, true)
+		or fname:find("static_remnant", 1, true) or fname:find("stormspirit_remnant", 1, true) then
 		return
 	end
 	if fname:find("mirana_arrow", 1, true)
